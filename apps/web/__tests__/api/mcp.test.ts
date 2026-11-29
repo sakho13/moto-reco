@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest'
+import { prisma } from '@repo/database'
+import { MAINTENANCE_ITEMS_MASTER } from '@repo/shared-types'
 import { createGuestUser, createTestUser } from '../helpers/authHelper'
 import { createTestUserBike } from '../helpers/bikeHelper'
 import { createTestMaintenanceLog } from '../helpers/maintenanceLogHelper'
 import { issueTestMcpAccessToken, setTestUserPlan } from '../helpers/mcpHelper'
 import { createTestSpot, createTestTouring } from '../helpers/touringHelper'
-import { MAINTENANCE_ITEMS_MASTER } from '@/lib/api/server/constants/maintenanceItems'
 import { mcpApp } from '@/lib/api/server/mcpApp'
 
 async function postMcp(body: unknown, accessToken?: string) {
@@ -152,6 +153,74 @@ describe('POST /api/mcp', () => {
     const json = await res.json()
     expect(json.result.isError).toBeUndefined()
     expect(JSON.parse(json.result.content[0].text)).toEqual([])
+  })
+
+  test('list_bikesツール呼び出し → ETC車載器の搭載状況（etcType）が含まれ、未設定はnullになる', async () => {
+    const user = await createTestUser()
+    const accessToken = await issueTestMcpAccessToken(user.userId)
+    const { myUserBikeId: etc2BikeId } = await createTestUserBike(user.token, {
+      displacement: 400,
+      etcType: 'ETC2',
+    })
+    const { myUserBikeId: unsetBikeId } = await createTestUserBike(user.token, {
+      displacement: 250,
+    })
+
+    const res = await postMcp(
+      {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: 'list_bikes', arguments: {} },
+      },
+      accessToken
+    )
+
+    expect(res.status).toBe(200)
+    const json = await res.json()
+    expect(json.result.isError).toBeUndefined()
+    const bikes = JSON.parse(json.result.content[0].text) as {
+      myUserBikeId: string
+      etcType: string | null
+    }[]
+    expect(bikes.find((b) => b.myUserBikeId === etc2BikeId)?.etcType).toBe(
+      'ETC2'
+    )
+    expect(
+      bikes.find((b) => b.myUserBikeId === unsetBikeId)?.etcType
+    ).toBeNull()
+  })
+
+  test('get_touring_planツール呼び出し → 対象バイクのETC車載器の搭載状況（bikeEtcType）が含まれる', async () => {
+    const user = await createTestUser()
+    const accessToken = await issueTestMcpAccessToken(user.userId)
+    const { myUserBikeId } = await createTestUserBike(user.token, {
+      displacement: 400,
+      etcType: 'NONE',
+    })
+    const plan = await prisma.tUserMyBikeTouringPlan.create({
+      data: { userMyBikeId: myUserBikeId, title: 'ETC確認用プラン' },
+    })
+
+    const res = await postMcp(
+      {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: {
+          name: 'get_touring_plan',
+          arguments: { myUserBikeId, touringPlanId: plan.id },
+        },
+      },
+      accessToken
+    )
+
+    expect(res.status).toBe(200)
+    const json = await res.json()
+    expect(json.result.isError).toBeUndefined()
+    const data = JSON.parse(json.result.content[0].text)
+    expect(data.title).toBe('ETC確認用プラン')
+    expect(data.bikeEtcType).toBe('NONE')
   })
 
   test('get_touring_historyツール呼び出し → 立ち寄りスポットが含まれる', async () => {
@@ -611,5 +680,73 @@ describe('POST /api/mcp', () => {
     expect(res.status).toBe(200)
     const json = await res.json()
     expect(json.error ?? json.result?.isError).toBeTruthy()
+  })
+})
+
+describe('POST /api/mcp の呼び出し記録', () => {
+  test('tools/call → ユーザー・連携元・ツール名・成否が記録される', async () => {
+    const user = await createTestUser()
+    const accessToken = await issueTestMcpAccessToken(user.userId)
+
+    const res = await postMcp(
+      {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: 'list_bikes', arguments: {} },
+      },
+      accessToken
+    )
+
+    expect(res.status).toBe(200)
+    const logs = await prisma.tMcpToolCallLog.findMany({
+      where: { userId: user.userId },
+      include: { client: { select: { clientName: true } } },
+    })
+    expect(logs).toHaveLength(1)
+    expect(logs[0]).toMatchObject({
+      toolName: 'list_bikes',
+      isError: false,
+      client: { clientName: 'Test Client' },
+    })
+    expect(logs[0]!.durationMs).toBeGreaterThanOrEqual(0)
+  })
+
+  test('ツールの呼び出しが失敗 → isError: true で記録される', async () => {
+    const user = await createTestUser()
+    const accessToken = await issueTestMcpAccessToken(user.userId, ['READ'])
+
+    await postMcp(
+      {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: {
+          name: 'create_touring_plan',
+          arguments: { myUserBikeId: 'dummy', title: 'テスト' },
+        },
+      },
+      accessToken
+    )
+
+    const logs = await prisma.tMcpToolCallLog.findMany({
+      where: { userId: user.userId },
+    })
+    expect(logs).toHaveLength(1)
+    expect(logs[0]).toMatchObject({
+      toolName: 'create_touring_plan',
+      isError: true,
+    })
+  })
+
+  test('tools/list → 記録されない', async () => {
+    const user = await createTestUser()
+    const accessToken = await issueTestMcpAccessToken(user.userId)
+
+    await postMcp({ jsonrpc: '2.0', id: 1, method: 'tools/list' }, accessToken)
+
+    await expect(
+      prisma.tMcpToolCallLog.count({ where: { userId: user.userId } })
+    ).resolves.toBe(0)
   })
 })

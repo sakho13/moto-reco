@@ -1,4 +1,5 @@
 import type { ProviderType } from '../domain/authprovider'
+import type { EtcDeviceType } from '../domain/bike'
 import type { GoodsCategory } from '../domain/goods'
 import type {
   MaintenanceCategory,
@@ -91,10 +92,14 @@ export type ApiResponseNotificationEmailVerify = {
   notificationEmail: string
 }
 
-/** 退会処理完了時に復帰用トークンを返す（サインアウト後の復帰用URL表示ページに引き継ぐため） */
-export type ApiResponseUserQuit = {
-  recoveryToken: string
-}
+/**
+ * 退会処理完了時のレスポンス
+ *
+ * @remarks
+ * 復帰用トークンは無認証で退会アカウントを復帰できるため、レスポンスには含めず
+ * 案内メールでのみ届ける（ブラウザ履歴やログに平文が残らないようにする）。
+ */
+export type ApiResponseUserQuit = Record<string, never>
 
 /** 復帰処理も完了メッセージのみを返す（非認証の公開エンドポイントのため個人情報は含めない） */
 export type ApiResponseUserRecover = Record<string, never>
@@ -184,6 +189,7 @@ export type ApiResponseUserBikeList = {
     purchaseDate: string | null
     purchasePrice: number | null
     purchaseMileage: number | null
+    etcType: EtcDeviceType | null
     totalMileage: number
     displacement: number
     modelYear: number | null
@@ -204,6 +210,7 @@ export type ApiResponseUserBikeDetail = {
   purchaseDate: string | null
   purchasePrice: number | null
   purchaseMileage: number | null
+  etcType: EtcDeviceType | null
   totalMileage: number
   displacement: number
   modelYear: number | null
