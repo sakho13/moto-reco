@@ -2,6 +2,7 @@ import { expect, test as base, type Page } from '@playwright/test'
 import { createTestUserAndGetToken } from '../helpers/authHelper'
 import { createRandomEmail } from '../helpers/createRandomEmail'
 import { BASE_URL } from '../helpers/env'
+import { dismissGuideTour } from '../helpers/guideTourHelper'
 
 const TEST_PASSWORD = 'password123'
 
@@ -12,6 +13,8 @@ type AuthenticatedFixtures = {
   testUserEmail: string
   /** テストユーザーの Firebase ID トークン */
   authToken: string
+  /** ログイン前に使い方の案内を閉じた状態にするか（既定: true。案内自体のテストでは false にする） */
+  isGuideTourDismissed: boolean
 }
 
 /**
@@ -23,6 +26,8 @@ type AuthenticatedFixtures = {
  * テストごとに独立したユーザーを作成するため、テスト間の干渉がない。
  */
 export const test = base.extend<AuthenticatedFixtures>({
+  isGuideTourDismissed: [true, { option: true }],
+
   testUserEmail: async ({}, use) => {
     const email = createRandomEmail()
     await use(email)
@@ -33,7 +38,10 @@ export const test = base.extend<AuthenticatedFixtures>({
     await use(token)
   },
 
-  authenticatedPage: async ({ page, testUserEmail, authToken }, use) => {
+  authenticatedPage: async (
+    { page, testUserEmail, authToken, isGuideTourDismissed },
+    use
+  ) => {
     // 1. アプリにユーザーを登録
     const registerRes = await fetch(`${BASE_URL}/api/v1/user/auth/register`, {
       method: 'POST',
@@ -48,6 +56,10 @@ export const test = base.extend<AuthenticatedFixtures>({
       throw new Error(
         `ユーザー登録失敗: ${registerRes.status} ${await registerRes.text()}`
       )
+    }
+
+    if (isGuideTourDismissed) {
+      await dismissGuideTour(authToken)
     }
 
     // 2. UIログインフローで認証済みページを取得
