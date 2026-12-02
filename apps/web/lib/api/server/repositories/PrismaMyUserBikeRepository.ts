@@ -107,6 +107,7 @@ export class PrismaMyUserBikeRepository
           select: {
             fuelLogs: true,
             tourings: true,
+            maintenanceLogs: true,
           },
         },
       },
@@ -137,6 +138,7 @@ export class PrismaMyUserBikeRepository
       updatedAt: myUserBike.updatedAt,
       fuelLogCount: myUserBike._count.fuelLogs,
       touringCount: myUserBike._count.tourings,
+      maintenanceLogCount: myUserBike._count.maintenanceLogs,
     }))
   }
 
@@ -288,6 +290,7 @@ export class PrismaMyUserBikeRepository
           select: {
             fuelLogs: true,
             tourings: true,
+            maintenanceLogs: true,
           },
         },
       },
@@ -319,6 +322,7 @@ export class PrismaMyUserBikeRepository
       updatedAt: myUserBike.updatedAt,
       fuelLogCount: myUserBike._count.fuelLogs,
       touringCount: myUserBike._count.tourings,
+      maintenanceLogCount: myUserBike._count.maintenanceLogs,
     }
   }
 

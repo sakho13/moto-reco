@@ -79,6 +79,11 @@ export type ApiResponseUserProfile = {
   plan: UserPlan | null
 }
 
+export type ApiResponseGuideTour = {
+  /** 使い方の案内を最後まで見た、またはスキップした日時（ISO 8601）。閉じていなければ null */
+  dismissedAt: string | null
+}
+
 export type ApiResponseUserPlanHistory = {
   id: string
   plan: UserPlan
@@ -197,6 +202,7 @@ export type ApiResponseUserBikeList = {
     updatedAt: string
     fuelLogCount: number
     touringCount: number
+    maintenanceLogCount: number
   }[]
 }
 
@@ -218,6 +224,7 @@ export type ApiResponseUserBikeDetail = {
   updatedAt: string
   fuelLogCount: number
   touringCount: number
+  maintenanceLogCount: number
 }
 
 export type ApiResponsePublicBikeList = {
