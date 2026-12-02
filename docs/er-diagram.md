@@ -239,6 +239,11 @@ erDiagram
     datetime updatedAt
   }
 
+  TUserGuideTourDismissal {
+    string   userId      PK, FK
+    datetime dismissedAt
+  }
+
   TUserFollow {
     string   id          PK
     string   followerId  FK
@@ -271,6 +276,7 @@ erDiagram
   MUser             ||--o{ TUserMyBike             : "owns (1:N)"
   MUser             ||--o{ TUserMyBikeHistory      : "has (1:N)"
   MUser             ||--o| TUserQuit               : "quits (1:0..1)"
+  MUser             ||--o| TUserGuideTourDismissal : "dismisses guide tour (1:0..1)"
   MUser             ||--o{ TUserFollow             : "follows as follower (1:N)"
   MUser             ||--o{ TUserFollow             : "followed as following (1:N)"
   MUser             ||--o{ TNotification           : "receives (1:N)"

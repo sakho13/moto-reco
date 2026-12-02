@@ -46,6 +46,7 @@ model MUser {
   histories                      TUserMyBikeHistory[]
   photos                         TUserPhoto[]
   userQuit                       TUserQuit?
+  guideTourDismissal             TUserGuideTourDismissal?
   notificationEmailVerifications TUserNotificationEmailVerification[]
   followers                      TUserFollow[]                        @relation("UserFollowing")
   following                      TUserFollow[]                        @relation("UserFollowers")
@@ -573,6 +574,14 @@ model TUserQuit {
 
   @@unique([userId])
   @@index([status, purgeAt])
+}
+
+// 使い方の案内（吹き出しツアー）を最後まで見た、またはスキップした記録 (閉じたユーザーだけ記録)
+model TUserGuideTourDismissal {
+  userId      String   @id @map("user_id")
+  dismissedAt DateTime @map("dismissed_at") @db.Timestamptz
+
+  user MUser @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // 通知メールアドレス変更時の所有確認トークン。確認が完了するまで MUser.notificationEmail は更新しない。

@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import styles from './NavigationButton.module.css'
+import { UnusedFeatureBadge } from '@/components/guideTour/UnusedFeatureBadge'
+import type { GuideTourTarget } from '@/lib/guideTour/guideTourTargets'
 
 interface NavigationButtonProps {
   href: string
@@ -15,6 +17,12 @@ interface NavigationButtonProps {
    * - `rail`: デスクトップサイドバーの横積みインデックス行
    */
   variant?: 'tab' | 'rail'
+  /** 使い方の案内で指し示すときの目印 */
+  guideTourTarget?: GuideTourTarget
+  /** 未使用の機能の印を出すか */
+  showUnusedBadge?: boolean
+  /** 未使用の機能の印を PC幅（1024px〜）では出さない */
+  hideUnusedBadgeOnDesktop?: boolean
 }
 
 export function NavigationButton({
@@ -23,6 +31,9 @@ export function NavigationButton({
   icon: Icon,
   showLabel = false,
   variant = 'tab',
+  guideTourTarget,
+  showUnusedBadge = false,
+  hideUnusedBadgeOnDesktop = false,
 }: NavigationButtonProps) {
   const pathname = usePathname()
   const isActive = pathname === href || pathname.startsWith(href + '/')
@@ -34,9 +45,13 @@ export function NavigationButton({
       aria-label={label}
       aria-current={isActive ? 'page' : undefined}
       title={label}
+      data-guide-tour={guideTourTarget}
     >
       <Icon />
       {showLabel && <span className={styles.label}>{label}</span>}
+      {showUnusedBadge && (
+        <UnusedFeatureBadge hideOnDesktop={hideUnusedBadgeOnDesktop} />
+      )}
     </Link>
   )
 }

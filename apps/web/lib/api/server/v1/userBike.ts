@@ -65,6 +65,7 @@ const toApiResponseUserBikeDetail = (
   updatedAt: detail.updatedAt.toISOString(),
   fuelLogCount: detail.fuelLogCount,
   touringCount: detail.touringCount,
+  maintenanceLogCount: detail.maintenanceLogCount,
 })
 
 userBike.post(
