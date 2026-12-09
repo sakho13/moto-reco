@@ -165,6 +165,39 @@ function buildMaintenanceSteps(
   ]
 }
 
+const getStepIdOf = (step: DriveStep): GuideTourStepId | undefined =>
+  (step.data as GuideTourStepData | undefined)?.stepId
+
+/**
+ * 画面幅が変わって組み立て直したステップのうち、どこから案内を続けるかを決める
+ *
+ * @remarks
+ * 表示中のステップと同じ要素を指すステップがあれば、そこから続ける。
+ * なければ、ホームにいるときに限り、同じ機能の最初のステップから続ける。
+ *
+ * @param steps - 新しい画面幅で組み立て直したステップ
+ * @param activeStep - 表示中のステップ
+ * @param isOnHome - ホームを表示しているか
+ * @returns 続けるステップの位置。続けられないときは null
+ */
+export function findGuideTourResumeIndex(
+  steps: readonly DriveStep[],
+  activeStep: DriveStep,
+  isOnHome: boolean
+): number | null {
+  const sameElementIndex = steps.findIndex(
+    (step) => step.element === activeStep.element
+  )
+  if (sameElementIndex !== -1) return sameElementIndex
+  if (!isOnHome) return null
+
+  const stepId = getStepIdOf(activeStep)
+  const sameFeatureIndex = steps.findIndex(
+    (step) => getStepIdOf(step) === stepId
+  )
+  return sameFeatureIndex === -1 ? null : sameFeatureIndex
+}
+
 /**
  * 使い方の案内のステップを driver.js の形に組み立てる
  *

@@ -108,6 +108,30 @@ test.describe('使い方の案内(#704)', () => {
       await expect(guideTour.progressText).toHaveText('1 / 2')
     })
 
+    test('案内の途中で画面幅を変えると、新しい画面の操作先を指し直す', async ({
+      authenticatedPage: page,
+      authToken,
+    }) => {
+      await registerTestBike(authToken, { nickname: '案内テスト号' })
+      await new HomePage(page).goto()
+
+      const guideTour = new GuideTourPage(page)
+      await expect(guideTour.dialogTitled('給油は「記録」から')).toBeVisible()
+      await expect(guideTour.progressText).toHaveText('1 / 3')
+      await expect(
+        guideTour.highlightedTarget('record-button-sidebar')
+      ).toBeVisible()
+
+      await page.setViewportSize({ width: 390, height: 844 })
+
+      await expect(guideTour.dialogTitled('給油は「記録」から')).toBeVisible()
+      await expect(guideTour.progressText).toHaveText('1 / 5')
+      await expect(
+        guideTour.highlightedTarget('record-button-nav')
+      ).toBeVisible()
+      expect(await fetchGuideTourDismissedAt(authToken)).toBeNull()
+    })
+
     test.describe('モバイル幅', () => {
       test.use({ viewport: { width: 390, height: 844 } })
 
@@ -150,6 +174,46 @@ test.describe('使い方の案内(#704)', () => {
         await expect(guideTour.dialogTitled('整備を記録')).toBeVisible()
         await guideTour.doneButton.click()
         await expect(guideTour.dialog).toBeHidden()
+      })
+
+      test('愛車ページの案内中にタブレット幅へ変えても、同じ箇所から続く', async ({
+        authenticatedPage: page,
+        authToken,
+      }) => {
+        const myUserBikeId = await registerTestBike(authToken, {
+          nickname: '案内テスト号',
+        })
+        await new HomePage(page).goto()
+
+        const guideTour = new GuideTourPage(page)
+        await expect(guideTour.dialogTitled('給油は「記録」から')).toBeVisible()
+        await guideTour.nextButton.click()
+        await guideTour.nextButton.click()
+        await expect(
+          guideTour.dialogTitled('整備は「愛車」から記録')
+        ).toBeVisible()
+        await guideTour.nextButton.click()
+        await expect(page).toHaveURL(`/app/my-bike/${myUserBikeId}`)
+        await expect(
+          guideTour.dialogTitled('「メンテナンス」を開く')
+        ).toBeVisible()
+
+        await page.setViewportSize({ width: 800, height: 1000 })
+
+        await expect(
+          guideTour.dialogTitled('「メンテナンス」を開く')
+        ).toBeVisible()
+        await expect(guideTour.progressText).toHaveText('4 / 5')
+        await expect(
+          guideTour.highlightedTarget('bike-maintenance-link')
+        ).toBeVisible()
+
+        await guideTour.nextButton.click()
+        await expect(page).toHaveURL(
+          `/app/my-bike/${myUserBikeId}/maintenance-logs`
+        )
+        await expect(guideTour.dialogTitled('整備を記録')).toBeVisible()
+        await expect(guideTour.progressText).toHaveText('5 / 5')
       })
 
       test('案内の途中でブラウザの「戻る」を押すと案内を閉じ、再読み込みするとまた出る', async ({

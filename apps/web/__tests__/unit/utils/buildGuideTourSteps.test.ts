@@ -1,6 +1,9 @@
 import type { Driver, DriveStep, HookOpts } from 'driver.js'
 import { describe, expect, test, vi } from 'vitest'
-import { buildGuideTourSteps } from '@/lib/guideTour/buildGuideTourSteps'
+import {
+  buildGuideTourSteps,
+  findGuideTourResumeIndex,
+} from '@/lib/guideTour/buildGuideTourSteps'
 
 const elementsOf = (steps: DriveStep[]) => steps.map((step) => step.element)
 
@@ -104,5 +107,46 @@ describe('buildGuideTourSteps', () => {
 
     expect(elementsOf(steps)).toEqual(['[data-guide-tour="my-bike-nav"]'])
     expect(steps[0]?.popover?.onNextClick).toBeUndefined()
+  })
+})
+
+describe('findGuideTourResumeIndex', () => {
+  const build = (layout: 'mobile' | 'tablet' | 'desktop') =>
+    buildGuideTourSteps({
+      stepIds: ['fuel', 'touring', 'maintenance'],
+      layout,
+      activeBikeId: 'bike-1',
+      navigate: vi.fn(),
+    })
+
+  test('同じ要素を指すステップがあれば、そこから続ける', () => {
+    const mobileSteps = build('mobile')
+    const tabletSteps = build('tablet')
+    const activeStep = mobileSteps[3]!
+
+    expect(activeStep.element).toBe('[data-guide-tour="bike-maintenance-link"]')
+    expect(findGuideTourResumeIndex(tabletSteps, activeStep, false)).toBe(3)
+  })
+
+  test('ホームでは、同じ要素がなければ同じ機能の最初のステップから続ける', () => {
+    const desktopSteps = build('desktop')
+    const mobileSteps = build('mobile')
+
+    expect(findGuideTourResumeIndex(mobileSteps, desktopSteps[0]!, true)).toBe(
+      0
+    )
+    expect(findGuideTourResumeIndex(mobileSteps, desktopSteps[2]!, true)).toBe(
+      2
+    )
+    expect(elementsOf(mobileSteps)[2]).toBe('[data-guide-tour="my-bike-nav"]')
+  })
+
+  test('ホーム以外で同じ要素がなければ、続けられない', () => {
+    const tabletSteps = build('tablet')
+    const desktopSteps = build('desktop')
+
+    expect(
+      findGuideTourResumeIndex(desktopSteps, tabletSteps[3]!, false)
+    ).toBeNull()
   })
 })

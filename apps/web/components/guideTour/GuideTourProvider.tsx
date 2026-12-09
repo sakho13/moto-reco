@@ -27,10 +27,14 @@ import { trackEvent } from '@/lib/analytics'
 import { apiGet, apiPost } from '@/lib/api/client'
 import {
   buildGuideTourSteps,
+  findGuideTourResumeIndex,
   type GuideTourLayout,
   type GuideTourStepData,
 } from '@/lib/guideTour/buildGuideTourSteps'
-import { getGuideTourStepIds } from '@/lib/guideTour/guideTourProgress'
+import {
+  getGuideTourStepIds,
+  type GuideTourStepId,
+} from '@/lib/guideTour/guideTourProgress'
 import { useGuideTourProgress } from '@/lib/guideTour/useGuideTourProgress'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
 import { useAuth } from '@/lib/hooks/useAuth'
@@ -49,6 +53,12 @@ const HOME_PATH = '/app/home'
 const GUIDE_TOUR_KEY = '/api/v1/user/guide-tour'
 const ONGOING_TOURINGS_KEY = '/api/v1/user-bike/bikes/ongoing-tourings'
 const SKIP_BUTTON_ATTRIBUTE = 'data-guide-tour-skip'
+
+/** 表示中の案内の内容 */
+type GuideTourPlan = {
+  stepIds: readonly GuideTourStepId[]
+  isReplay: boolean
+}
 
 /** 利用者が案内を閉じたときの理由 */
 const USER_CLOSE_REASONS: readonly DestroyReason[] = [
@@ -99,6 +109,7 @@ function renderSkipButton(popover: PopoverDOM, { driver: tour }: HookOpts) {
  * @remarks
  * ログイン後のレイアウトに置き、ページをまたぐ案内の状態を保つ。
  * 案内を閉じた日時がまだなく、未使用の機能があるときにホームで案内を始める。
+ * 案内の途中で画面幅の区分が変わったら、ステップを組み立て直して同じ箇所から続ける。
  */
 export function GuideTourProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
@@ -119,6 +130,10 @@ export function GuideTourProvider({ children }: { children: React.ReactNode }) {
 
   const [isReplayRequested, setIsReplayRequested] = useState(false)
   const tourRef = useRef<Driver | null>(null)
+  /** 表示中の案内の内容。画面幅が変わったときにステップを組み立て直すのに使う */
+  const tourPlanRef = useRef<GuideTourPlan | null>(null)
+  /** 最後に確認した画面幅の区分 */
+  const layoutRef = useRef<GuideTourLayout>(layout)
   /** 案内が表示を想定しているページのパス。ほかのページへ移ったら案内を閉じる */
   const expectedPathRef = useRef<string>(HOME_PATH)
   /** この画面を開いている間に、利用者が案内を完了・スキップしたか、案内の途中で別のページへ移ったか */
@@ -137,6 +152,73 @@ export function GuideTourProvider({ children }: { children: React.ReactNode }) {
       // 保存に失敗しても、この画面を開いている間は案内を出さない
     }
   }, [])
+
+  const navigate = useCallback(
+    (href: string) => {
+      expectedPathRef.current = href
+      router.push(href)
+    },
+    [router]
+  )
+
+  /** 案内を作り、`startIndex` のステップから表示する */
+  const driveTour = useCallback(
+    (plan: GuideTourPlan, steps: DriveStep[], startIndex: number) => {
+      const { isReplay } = plan
+      const tour = driver({
+        steps,
+        showProgress: steps.length > 1,
+        progressText: '{{current}} / {{total}}',
+        showButtons: ['next', 'close'],
+        nextBtnText: '次へ',
+        doneBtnText: '完了',
+        closeBtnLabel: '案内を閉じる',
+        allowClose: true,
+        allowKeyboardControl: true,
+        overlayClickBehavior: 'none',
+        overlayColor: 'oklch(from var(--color-background) 0.12 c h)',
+        overlayOpacity: 0.8,
+        stagePadding: 6,
+        stageRadius: 8,
+        popoverOffset: 16,
+        disableActiveInteraction: true,
+        popoverClass: styles.popover,
+        onPopoverRender: renderSkipButton,
+        onHighlighted: (_element, step) => {
+          trackEvent('guide_tour_step_view', {
+            step_id: getStepId(step),
+            is_replay: isReplay,
+          })
+        },
+        onDestroyed: (_element, step, { reason }) => {
+          if (tourRef.current !== tour) return
+          tourRef.current = null
+          tourPlanRef.current = null
+          setIsReplayRequested(false)
+
+          if (reason === 'done') {
+            isClosedInSessionRef.current = true
+            trackEvent('guide_tour_complete', { is_replay: isReplay })
+            if (!isReplay) void dismissGuideTour()
+            return
+          }
+          if (reason && USER_CLOSE_REASONS.includes(reason)) {
+            isClosedInSessionRef.current = true
+            trackEvent('guide_tour_skip', {
+              step_id: getStepId(step),
+              is_replay: isReplay,
+            })
+            if (!isReplay) void dismissGuideTour()
+          }
+        },
+      })
+
+      tourRef.current = tour
+      tourPlanRef.current = plan
+      tour.drive(startIndex)
+    },
+    [dismissGuideTour]
+  )
 
   const isTouringOngoing =
     ongoingTourings?.bikes.some((bike) => bike.ongoingTouring !== null) ?? true
@@ -168,65 +250,15 @@ export function GuideTourProvider({ children }: { children: React.ReactNode }) {
       stepIds,
       layout,
       activeBikeId,
-      navigate: (href) => {
-        expectedPathRef.current = href
-        router.push(href)
-      },
+      navigate,
     })
 
-    const tour = driver({
-      steps,
-      showProgress: steps.length > 1,
-      progressText: '{{current}} / {{total}}',
-      showButtons: ['next', 'close'],
-      nextBtnText: '次へ',
-      doneBtnText: '完了',
-      closeBtnLabel: '案内を閉じる',
-      allowClose: true,
-      allowKeyboardControl: true,
-      overlayClickBehavior: 'none',
-      overlayColor: 'oklch(from var(--color-background) 0.12 c h)',
-      overlayOpacity: 0.8,
-      stagePadding: 6,
-      stageRadius: 8,
-      popoverOffset: 16,
-      disableActiveInteraction: true,
-      popoverClass: styles.popover,
-      onPopoverRender: renderSkipButton,
-      onHighlighted: (_element, step) => {
-        trackEvent('guide_tour_step_view', {
-          step_id: getStepId(step),
-          is_replay: isReplay,
-        })
-      },
-      onDestroyed: (_element, step, { reason }) => {
-        tourRef.current = null
-        setIsReplayRequested(false)
-
-        if (reason === 'done') {
-          isClosedInSessionRef.current = true
-          trackEvent('guide_tour_complete', { is_replay: isReplay })
-          if (!isReplay) void dismissGuideTour()
-          return
-        }
-        if (reason && USER_CLOSE_REASONS.includes(reason)) {
-          isClosedInSessionRef.current = true
-          trackEvent('guide_tour_skip', {
-            step_id: getStepId(step),
-            is_replay: isReplay,
-          })
-          if (!isReplay) void dismissGuideTour()
-        }
-      },
-    })
-
-    tourRef.current = tour
     expectedPathRef.current = HOME_PATH
     trackEvent('guide_tour_start', {
       step_count: stepIds.length,
       is_replay: isReplay,
     })
-    tour.drive()
+    driveTour({ stepIds, isReplay }, steps, 0)
   }, [
     pathname,
     isProgressReady,
@@ -239,9 +271,38 @@ export function GuideTourProvider({ children }: { children: React.ReactNode }) {
     activeBikeId,
     isReplayRequested,
     layout,
-    router,
-    dismissGuideTour,
+    navigate,
+    driveTour,
   ])
+
+  useEffect(() => {
+    if (layoutRef.current === layout) return
+    layoutRef.current = layout
+
+    const tour = tourRef.current
+    const plan = tourPlanRef.current
+    const activeStep = tour?.getActiveStep()
+    if (!tour || !plan || !activeStep) return
+
+    const steps = buildGuideTourSteps({
+      stepIds: plan.stepIds,
+      layout,
+      activeBikeId,
+      navigate,
+    })
+    const resumeIndex = findGuideTourResumeIndex(
+      steps,
+      activeStep,
+      pathname === HOME_PATH
+    )
+
+    tour.destroy()
+    if (resumeIndex === null) {
+      isClosedInSessionRef.current = true
+      return
+    }
+    driveTour(plan, steps, resumeIndex)
+  }, [layout, activeBikeId, navigate, pathname, driveTour])
 
   useEffect(() => {
     const tour = tourRef.current

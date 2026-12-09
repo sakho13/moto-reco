@@ -30,6 +30,13 @@ export class GuideTourPage {
     return this.page.getByRole('dialog', { name: title })
   }
 
+  /** 案内が指している `data-guide-tour` 属性の要素を取得する */
+  highlightedTarget(target: string): Locator {
+    return this.page.locator(
+      `[data-guide-tour="${target}"].driver-active-element`
+    )
+  }
+
   /** `data-guide-tour` 属性の要素に付いた未使用の印を取得する */
   unusedBadgeOf(target: string): Locator {
     return this.page.locator(
