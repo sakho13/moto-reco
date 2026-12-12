@@ -15,6 +15,7 @@ import {
 import { ModalBase } from '@/components/common/ModalBase'
 import { trackEvent } from '@/lib/analytics'
 import { apiPost, authenticatedFetch } from '@/lib/api/client'
+import { mutateActiveBikeList } from '@/lib/api/mutateHistory'
 
 type MaintenanceLogRegisterModalProps = {
   bikeId: string
@@ -72,6 +73,7 @@ export function MaintenanceLogRegisterModal({
       await mutate(`/api/v1/user-bike/bike/${bikeId}/maintenance-logs`).catch(
         () => {}
       )
+      await mutateActiveBikeList()
       toast.success('メンテナンス履歴を登録しました')
       onSuccess()
     } catch (err) {

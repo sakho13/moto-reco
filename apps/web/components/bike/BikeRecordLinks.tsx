@@ -8,11 +8,17 @@ import type {
   SuccessResponse,
 } from '@repo/shared-types'
 import styles from './BikeRecordLinks.module.css'
+import { UnusedFeatureBadge } from '@/components/guideTour/UnusedFeatureBadge'
 import { FuelIcon } from '@/components/icons/FuelIcon'
 import { GoodsIcon } from '@/components/icons/GoodsIcon'
 import { TouringIcon } from '@/components/icons/TouringIcon'
 import { WrenchIcon } from '@/components/icons/WrenchIcon'
 import { authenticatedFetch } from '@/lib/api/client'
+import {
+  GUIDE_TOUR_TARGET,
+  type GuideTourTarget,
+} from '@/lib/guideTour/guideTourTargets'
+import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
 import { useMaintenanceLogCount } from '@/lib/hooks/useMaintenanceLogCount'
 import { formatRecordCount } from '@/lib/recordCount'
 
@@ -20,6 +26,15 @@ import { formatRecordCount } from '@/lib/recordCount'
 // 近似値とする。`AttachedGoodsSection` / メンテナンス履歴画面の「項目別ビュー」で
 // 使われているのと同じ回避策（新しいAPIは追加しない）
 const COUNT_FETCH_SIZE = 100
+
+type RecordLinkItem = {
+  href: string
+  icon: React.ReactNode
+  label: string
+  count: string
+  guideTourTarget?: GuideTourTarget
+  showUnusedBadge?: boolean
+}
 
 type Props = {
   bikeId: string
@@ -59,8 +74,9 @@ export function BikeRecordLinks({
 }: Props) {
   const maintenanceLogCount = useMaintenanceLogCount(bikeId)
   const goodsCount = useGoodsCount(bikeId, isAdmin)
+  const isMaintenanceUnused = useIsUnusedFeature('maintenance')
 
-  const items = [
+  const items: RecordLinkItem[] = [
     {
       href: `/app/my-bike/${bikeId}/fuel-logs`,
       icon: <FuelIcon />,
@@ -78,6 +94,8 @@ export function BikeRecordLinks({
       icon: <WrenchIcon />,
       label: 'メンテナンス',
       count: formatRecordCount(maintenanceLogCount),
+      guideTourTarget: GUIDE_TOUR_TARGET.BIKE_MAINTENANCE_LINK,
+      showUnusedBadge: isMaintenanceUnused,
     },
     ...(isAdmin
       ? [
@@ -94,9 +112,15 @@ export function BikeRecordLinks({
   return (
     <nav className={styles.list} data-testid="bike-record-links">
       {items.map((item) => (
-        <Link key={item.href} href={item.href} className={styles.row}>
+        <Link
+          key={item.href}
+          href={item.href}
+          className={styles.row}
+          data-guide-tour={item.guideTourTarget}
+        >
           <span className={styles.icon}>{item.icon}</span>
           <span className={styles.label}>{item.label}</span>
+          {item.showUnusedBadge && <UnusedFeatureBadge placement="inline" />}
           <span className={styles.count}>{item.count}</span>
           <ChevronRight
             className={styles.chevron}

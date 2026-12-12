@@ -3,9 +3,12 @@
 import { useState } from 'react'
 import { Button } from '@repo/ui/button'
 import styles from './WriteMoreActions.module.css'
+import { UnusedFeatureBadge } from '@/components/guideTour/UnusedFeatureBadge'
 import { WrenchIcon } from '@/components/icons/WrenchIcon'
 import { MaintenanceLogRegisterModal } from '@/components/maintenance-log/MaintenanceLogRegisterModal'
 import { mutateMaintenanceSchedule } from '@/lib/api/mutateHistory'
+import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
+import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
 
 /**
@@ -20,6 +23,7 @@ import { useActiveBike } from '@/lib/hooks/useActiveBike'
  */
 export function WriteMoreActions() {
   const { activeBike } = useActiveBike()
+  const isMaintenanceUnused = useIsUnusedFeature('maintenance')
   const [isMaintenanceModalOpen, setIsMaintenanceModalOpen] = useState(false)
 
   if (!activeBike) return null
@@ -45,11 +49,13 @@ export function WriteMoreActions() {
         outline
         fullWidth
         onClick={() => setIsMaintenanceModalOpen(true)}
+        data-guide-tour={GUIDE_TOUR_TARGET.WRITE_MAINTENANCE}
       >
         <span className={styles.buttonContent}>
           <WrenchIcon />
           整備を記録
         </span>
+        {isMaintenanceUnused && <UnusedFeatureBadge />}
       </Button>
     </div>
   )

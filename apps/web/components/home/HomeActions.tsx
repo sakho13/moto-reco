@@ -9,11 +9,15 @@ import { Button } from '@repo/ui/button'
 import { toast } from '@repo/ui/sonner'
 import styles from './HomeActions.module.css'
 import { FuelLogRegisterModal } from '@/components/fuel-log/FuelLogRegisterModal'
+import { UnusedFeatureBadge } from '@/components/guideTour/UnusedFeatureBadge'
 import { FuelIcon } from '@/components/icons/FuelIcon'
 import { TouringIcon } from '@/components/icons/TouringIcon'
 import { trackEvent } from '@/lib/analytics'
 import { apiPost } from '@/lib/api/client'
+import { mutateActiveBikeList } from '@/lib/api/mutateHistory'
 import { getBikeDisplayName } from '@/lib/bike'
+import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
+import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { useGeolocation } from '@/lib/hooks/useGeolocation'
@@ -32,6 +36,7 @@ export function HomeActions() {
   const { isGuest } = useAuth()
   const { activeBike, bikes, isLoading, error } = useActiveBike()
   const { getCurrentPosition } = useGeolocation()
+  const isTouringUnused = useIsUnusedFeature('touring')
 
   const [isFuelModalOpen, setIsFuelModalOpen] = useState(false)
   const [isStartingTouring, setIsStartingTouring] = useState(false)
@@ -82,6 +87,7 @@ export function HomeActions() {
 
       toast.success('ツーリングを開始しました')
       await mutate('/api/v1/user-bike/bikes/ongoing-tourings').catch(() => {})
+      await mutateActiveBikeList()
     } catch (err) {
       trackEvent('touring_error', {
         operation: 'start',
@@ -151,7 +157,11 @@ export function HomeActions() {
     return (
       <div className={styles.container} data-testid="home-actions">
         <p className={styles.message}>バイクを登録してください</p>
-        <Button onClick={() => router.push('/app/bike/register')} size="sm">
+        <Button
+          onClick={() => router.push('/app/bike/register')}
+          size="sm"
+          data-guide-tour={GUIDE_TOUR_TARGET.REGISTER_BIKE}
+        >
           バイクを登録
         </Button>
       </div>
@@ -204,11 +214,13 @@ export function HomeActions() {
         disabled={isStartingTouring || isAtGuestTouringLimit}
         onClick={handleOpenMileageModal}
         className={styles.secondaryButton}
+        data-guide-tour={GUIDE_TOUR_TARGET.START_TOURING}
       >
         <span className={styles.buttonContent}>
           <TouringIcon />
           {isStartingTouring ? '開始中...' : 'ツーリングを開始'}
         </span>
+        {isTouringUnused && <UnusedFeatureBadge />}
       </Button>
       {isAtGuestTouringLimit && (
         <p className={styles.limitNote}>
