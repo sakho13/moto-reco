@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import './sonner-custom.css'
 import './globals.css'
 import { FirebaseAnalytics } from '@/components/FirebaseAnalytics'
+import { GaOptOutScript } from '@/components/GaOptOutScript'
 import { APP_NAME, SITE_URL } from '@/lib/statics'
 
 export const metadata: Metadata = {
@@ -36,6 +37,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja" suppressHydrationWarning={true}>
+      <head>
+        <GaOptOutScript />
+      </head>
       <body>
         {children}
         <FirebaseAnalytics />

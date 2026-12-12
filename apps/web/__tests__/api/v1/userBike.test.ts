@@ -19,6 +19,7 @@ import {
   createTestFuelLog,
   createMultipleFuelLogs,
 } from '../../helpers/fuelLogHelper'
+import { createTestMaintenanceLog } from '../../helpers/maintenanceLogHelper'
 import {
   createMultipleTourings,
   createTestTouring,
@@ -411,6 +412,33 @@ describe('UserBike API Endpoints', () => {
           expect(typeof bike.updatedAt).toBe('string')
         }
       )
+    })
+
+    test('給油・ツーリング・整備の記録件数を返す', async () => {
+      const { token: countToken } = await createTestUser()
+      const { myUserBikeId } = await createTestUserBike(countToken, {
+        displacement: 250,
+        totalMileage: 1000,
+      })
+      await createTestMaintenanceLog(countToken, myUserBikeId, {
+        performedAt: '2024-01-01T00:00:00.000Z',
+        mileage: 1000,
+        items: [{ maintenanceType: 'ENGINE_OIL', value: 1 }],
+      })
+
+      const res = await app.request('/api/v1/user-bike/bikes', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${countToken}` },
+      })
+
+      const json = await res.json()
+      expect(res.status).toBe(200)
+      expect(json.data.bikes).toHaveLength(1)
+      expect(json.data.bikes[0]).toMatchObject({
+        fuelLogCount: 0,
+        touringCount: 0,
+        maintenanceLogCount: 1,
+      })
     })
 
     test('デフォルトでupdatedAtの降順でソートされる（パラメータなし）', async () => {

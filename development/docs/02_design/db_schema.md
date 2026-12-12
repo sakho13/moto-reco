@@ -7,6 +7,7 @@ erDiagram
     MUser ||--|| MAuthProvider : "認証"
     MUser ||--o{ TMyBike : "所有"
     MUser ||--o| TUserQuit : "退会"
+    MUser ||--o| TUserGuideTourDismissal : "使い方の案内を閉じた記録"
     MUser ||--o{ TUserNotificationEmailVerification : "通知メール確認"
     MUser ||--o{ TUserGoods : "購入グッズ"
 
@@ -167,6 +168,11 @@ erDiagram
         UserQuitStatus status "QUIT / RECOVERED"
     }
 
+    TUserGuideTourDismissal {
+        string userId PK, FK
+        datetime dismissedAt "案内を最後まで見た、またはスキップした日時"
+    }
+
     TUserNotificationEmailVerification {
         string id PK
         string userId FK
@@ -207,6 +213,12 @@ erDiagram
 - 復帰時（`POST /api/v1/user/auth/recover`、非認証の公開エンドポイント）: 受け取ったトークンをハッシュ化して`recoveryTokenHash`と照合し、`purgeAt`を超過していなければ`MUser`/`MAuthProvider`を有効化し`TUserQuit.status`を`RECOVERED`にしてワンタイム化する。
 - 完全削除バッチ（`POST /api/v1/internal/purge-quit-users`、週次でGitHub Actionsから呼び出し）: `status=QUIT AND purgeAt <= now()`の`TUserQuit`を対象に、Storage実ファイル・DB（Cascade）・Firebase Authアカウントを完全に物理削除する。このAPIは`MSystemApiKey`のハッシュ照合による専用ミドルウェアで保護する（管理者専用API/UIで発行・失効を行う）。
 
+### 使い方の案内を閉じた記録（TUserGuideTourDismissal）
+
+- 使い方の案内（吹き出しツアー）を最後まで見た、またはスキップしたユーザーだけ1行を持つ。行がなければ、未使用の機能がある間はホームで案内を出す。
+- 記録（`POST /api/v1/user/guide-tour/dismiss`）は最初の日時を保持し、2回目以降は上書きしない。プロフィールの「使い方の案内を見る」からの再表示では記録しない。
+- 取得は`GET /api/v1/user/guide-tour`。
+
 ### 通知メールアドレスの所有確認（TUserNotificationEmailVerification）
 
 - 変更依頼時（`PATCH /api/v1/user/profile` で `notificationEmail` を新しいアドレスに変更）: `MUser.notificationEmail`は更新せず、確認トークンを発行して新アドレスへ確認メール（確認リンクのみ、表示名は含めない）を送る。同じユーザーの未確認トークンは`revokedAt`を設定して無効化する。
@@ -231,6 +243,7 @@ erDiagram
 | TUserMyBikeMaintenanceItem | メンテナンス項目ごとの入力値を格納するテーブル | ✅       |
 | TUserGoods       | ユーザーが購入したグッズ（マイバイクへの取り付けは任意）を格納するテーブル | ✅       |
 | TUserQuit        | ユーザーの退会・復帰・完全削除予定日時を管理するテーブル | ✅       |
+| TUserGuideTourDismissal | ユーザーが使い方の案内を閉じた日時を記録するテーブル（閉じたユーザーだけ1行） | ✅       |
 | TUserNotificationEmailVerification | 通知メールアドレス変更時の所有確認トークン・送信レート制限の履歴 | ✅       |
 | MSystemApiKey    | 内部バッチAPI保護用のシステム共通APIキーを管理するマスターテーブル | ✅       |
 

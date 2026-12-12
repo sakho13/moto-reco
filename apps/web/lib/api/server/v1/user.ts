@@ -3,6 +3,7 @@ import { prisma } from '@repo/database'
 import { EmailService, EmailType, ResendEmailRepository } from '@repo/email'
 import { ApiV1Error } from '@repo/shared-domain'
 import {
+  ApiResponseGuideTour,
   ApiResponseNotificationEmailVerify,
   ApiResponseUserProfile,
   ApiResponseUserPlanHistory,
@@ -20,11 +21,13 @@ import {
   UserProfilePatchRequestSchema,
   createUserId,
 } from '@repo/shared-types'
+import { getCurrentDate } from '@repo/shared-utils'
 import { honoAuthMiddleware } from '../middlewares/honoAuth'
 import { zodValidateJson } from '../middlewares/zodValidation'
 import { FirebaseAuthRepository } from '../repositories/FirebaseAuthRepository'
 import { PrismaAuthProviderRepository } from '../repositories/PrismaAuthProviderRepository'
 import { PrismaNotificationEmailVerificationRepository } from '../repositories/PrismaNotificationEmailVerificationRepository'
+import { PrismaUserGuideTourRepository } from '../repositories/PrismaUserGuideTourRepository'
 import { PrismaUserPlanHistoryRepository } from '../repositories/PrismaUserPlanHistoryRepository'
 import { PrismaUserQuitRepository } from '../repositories/PrismaUserQuitRepository'
 import { PrismaUserRepository } from '../repositories/PrismaUserRepository'
@@ -523,6 +526,49 @@ user.post(
     )
   }
 )
+
+/**
+ * 使い方の案内を閉じた日時を取得するエンドポイント
+ *
+ * @remarks
+ * - 認証必須
+ * - 閉じていなければ dismissedAt は null
+ */
+user.get('/guide-tour', honoAuthMiddleware, async (c) => {
+  const { userEntity } = c.var.user!
+
+  const guideTourRepo = new PrismaUserGuideTourRepository(prisma)
+  const dismissedAt = await guideTourRepo.findDismissedAt(userEntity.id)
+
+  return c.json<SuccessResponse<ApiResponseGuideTour>>({
+    status: 'success',
+    data: { dismissedAt: dismissedAt?.toISOString() ?? null },
+    message: '使い方の案内の状態取得成功',
+  })
+})
+
+/**
+ * 使い方の案内を閉じた日時を記録するエンドポイント
+ *
+ * @remarks
+ * - 認証必須
+ * - 記録済みのときは最初の日時を返し、上書きしない
+ */
+user.post('/guide-tour/dismiss', honoAuthMiddleware, async (c) => {
+  const { userEntity } = c.var.user!
+
+  const guideTourRepo = new PrismaUserGuideTourRepository(prisma)
+  const dismissedAt = await guideTourRepo.saveDismissedAt(
+    userEntity.id,
+    getCurrentDate()
+  )
+
+  return c.json<SuccessResponse<ApiResponseGuideTour>>({
+    status: 'success',
+    data: { dismissedAt: dismissedAt.toISOString() },
+    message: '使い方の案内を閉じました',
+  })
+})
 
 /**
  * 自分のプラン変更履歴を取得するエンドポイント

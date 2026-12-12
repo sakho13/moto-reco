@@ -11,6 +11,7 @@
 }
 
 .iconCircle {
+  position: relative;
   width: 3.25rem;
   height: 3.25rem;
   margin-top: -1.25rem;

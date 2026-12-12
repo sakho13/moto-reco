@@ -4,6 +4,7 @@ import Link from 'next/link'
 import useSWR from 'swr'
 import { BaseCard } from '@repo/ui/baseCard'
 import { FooterCard } from '@/components/FooterCard'
+import { useGuideTour } from '@/components/guideTour/GuideTourProvider'
 import { LogoutButton } from '@/components/Navigation/LogoutButton'
 import { ProfileCard } from '@/components/ProfileCard'
 import { apiGet } from '@/lib/api/client'
@@ -13,6 +14,7 @@ import { canUsePhotos } from '@/lib/utils/photoAccess'
 
 function ProfileEditPage() {
   const { isGuest } = useAuth()
+  const { startReplay } = useGuideTour()
 
   const { data } = useSWR('/api/v1/user/profile', async (url) => {
     const response = await apiGet(url)
@@ -51,6 +53,14 @@ function ProfileEditPage() {
               <span style={{ color: 'var(--color-inkLight)' }}>›</span>
             </Link>
           )}
+          <button
+            type="button"
+            onClick={startReplay}
+            className="flex justify-between items-center text-sm py-2 border-b last:border-b-0 text-left cursor-pointer"
+          >
+            <span>使い方の案内を見る</span>
+            <span style={{ color: 'var(--color-inkLight)' }}>›</span>
+          </button>
           <Link
             href="/docs/mcp"
             className="flex justify-between items-center text-sm py-2 border-b last:border-b-0"

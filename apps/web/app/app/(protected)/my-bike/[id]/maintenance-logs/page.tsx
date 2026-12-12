@@ -19,6 +19,7 @@ import { MaintenanceLogEditModal } from '@/components/maintenance-log/Maintenanc
 import { MaintenanceLogListSection } from '@/components/maintenance-log/MaintenanceLogListSection'
 import { MaintenanceLogRegisterModal } from '@/components/maintenance-log/MaintenanceLogRegisterModal'
 import { authenticatedFetch } from '@/lib/api/client'
+import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
 import { withAuth } from '@/lib/hoc/withAuth'
 
 const PER_SIZE = 20
@@ -171,7 +172,11 @@ function MaintenanceLogsPage() {
           ← 戻る
         </Button>
 
-        <Button onClick={() => setIsRegisterModalOpen(true)} variant="primary">
+        <Button
+          onClick={() => setIsRegisterModalOpen(true)}
+          variant="primary"
+          data-guide-tour={GUIDE_TOUR_TARGET.REGISTER_MAINTENANCE}
+        >
           メンテナンスを登録
         </Button>
       </div>

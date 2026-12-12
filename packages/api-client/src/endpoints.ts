@@ -1,4 +1,5 @@
 import type {
+  ApiResponseGuideTour,
   ApiResponseUserProfile,
   ApiResponseUserPlanHistory,
   ApiResponseManufacturer,
@@ -42,6 +43,12 @@ export type ApiEndpoints = {
   '/api/v1/user/profile': {
     GET: SuccessResponse<ApiResponseUserProfile>
     PATCH: SuccessResponse<ApiResponseUserProfile>
+  }
+  '/api/v1/user/guide-tour': {
+    GET: SuccessResponse<ApiResponseGuideTour>
+  }
+  '/api/v1/user/guide-tour/dismiss': {
+    POST: SuccessResponse<ApiResponseGuideTour>
   }
   '/api/v1/user/plan/histories': {
     GET: SuccessResponse<ApiResponseUserPlanHistory>

@@ -1,5 +1,6 @@
 import styles from './layout.module.css'
 import { GuestBanner } from '@/components/GuestBanner'
+import { GuideTourProvider } from '@/components/guideTour/GuideTourProvider'
 import { DesktopHeader } from '@/components/Navigation/DesktopHeader'
 import { DesktopSidebar } from '@/components/Navigation/DesktopSidebar'
 import { MobileHeader } from '@/components/Navigation/MobileHeader'
@@ -13,19 +14,21 @@ type Props = {
 export default function Layout({ children }: Props) {
   return (
     <ActiveBikeProvider>
-      <div className={styles.appRoot}>
-        <MobileHeader />
-        <DesktopHeader />
-        <DesktopSidebar />
-        <MobileNavigation />
+      <GuideTourProvider>
+        <div className={styles.appRoot}>
+          <MobileHeader />
+          <DesktopHeader />
+          <DesktopSidebar />
+          <MobileNavigation />
 
-        <div className={styles.shell}>
-          <div className={styles.page}>
-            <GuestBanner />
-            {children}
+          <div className={styles.shell}>
+            <div className={styles.page}>
+              <GuestBanner />
+              {children}
+            </div>
           </div>
         </div>
-      </div>
+      </GuideTourProvider>
     </ActiveBikeProvider>
   )
 }
