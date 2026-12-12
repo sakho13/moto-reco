@@ -40,6 +40,7 @@ import { buildFuelEfficiencyMapsByBike } from '../utils/fuelEfficiencyMap'
 import userBikeFuelLogs from './userBike/fuelLogs'
 import userBikeMaintenanceLogs from './userBike/maintenanceLogs'
 import userBikeMaintenanceSchedule from './userBike/maintenanceSchedule'
+import userBikeMaintenanceSettings from './userBike/maintenanceSettings'
 import userBikeTouringPlans from './userBike/touringPlans'
 import userBikeTourings from './userBike/tourings'
 
@@ -565,6 +566,8 @@ userBike.get(
 userBike.route('/', userBikeMaintenanceLogs)
 
 userBike.route('/', userBikeMaintenanceSchedule)
+
+userBike.route('/', userBikeMaintenanceSettings)
 
 userBike.route('/', userBikeTourings)
 

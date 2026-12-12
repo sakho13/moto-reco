@@ -1,7 +1,9 @@
 import {
   ApiV1Error,
   IMaintenanceLogRepository,
+  IMaintenanceSettingRepository,
   IMyUserBikeRepository,
+  MaintenanceItemResolutionService,
   MaintenanceScheduleCalculationService,
 } from '@repo/shared-domain'
 import type {
@@ -27,16 +29,16 @@ type GetMaintenanceScheduleParams = {
  * 算出そのものは `@repo/shared-domain` の
  * `MaintenanceScheduleCalculationService`（純粋なドメインロジック）に委譲し、
  * このクラスはリポジトリからの取得・アクセス権限チェック・
- * マスタデータの引き渡しのみを担う。
- *
- * #151（メンテナンス項目マスタのDB管理化）が完了した際は、
- * `MAINTENANCE_ITEMS_MASTER`（定数）の参照箇所をリポジトリ経由の取得に
- * 差し替えるだけでよい。
+ * 項目の引き渡しのみを担う。
+ * 項目はマイバイクの設定（点検間隔）を反映したもので、
+ * 通知オフ（`isEnabled === false`）の項目は算出の対象から除く。
  */
 export class MaintenanceScheduleService {
   constructor(
     private myUserBikeRepository: IMyUserBikeRepository,
     private maintenanceLogRepository: IMaintenanceLogRepository,
+    private maintenanceSettingRepository: IMaintenanceSettingRepository,
+    private resolutionService: MaintenanceItemResolutionService = new MaintenanceItemResolutionService(),
     private calculationService: MaintenanceScheduleCalculationService = new MaintenanceScheduleCalculationService()
   ) {}
 
@@ -57,10 +59,18 @@ export class MaintenanceScheduleService {
       'desc'
     )
 
+    const settings =
+      await this.maintenanceSettingRepository.findMaintenanceSettings(
+        params.myUserBikeId
+      )
+    const enabledItems = this.resolutionService
+      .resolve(MAINTENANCE_ITEMS_MASTER, settings)
+      .filter((item) => item.isEnabled)
+
     const forecasts = this.calculationService.calculate({
       currentMileage: myUserBike.totalMileage,
       now: params.now ?? new Date(),
-      masterItems: MAINTENANCE_ITEMS_MASTER,
+      masterItems: enabledItems,
       maintenanceLogs: logs.map((log) => ({
         performedAt: log.performedAt,
         mileage: log.mileage,

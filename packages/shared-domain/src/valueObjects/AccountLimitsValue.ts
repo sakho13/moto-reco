@@ -46,6 +46,7 @@ const PREMIUM_MESSAGES: LimitMessages = {
 /** 機能が利用できないときのメッセージ */
 const FEATURE_DENIED_MESSAGES: Record<FeatureKey, string> = {
   hostEvent: 'イベントの開催はプレミアムプランで利用できます',
+  editMaintenanceSetting: '点検間隔の設定は本登録すると利用できます',
 }
 
 /**
