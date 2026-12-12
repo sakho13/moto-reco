@@ -231,6 +231,7 @@ erDiagram
 - `isEnabled=false`の項目は、点検予定（`GET /api/v1/user-bike/bike/{id}/maintenance-schedule`）と通知の対象から外す。整備記録の登録には影響しない。
 - マイバイク（TMyBike）に紐づけるため、バイクを売却しても次のオーナーには引き継がれない。
 - 編集（`PUT` / `DELETE /api/v1/user-bike/bike/{id}/maintenance-settings/{maintenanceType}`）はFREE・PREMIUM・ADMINのみ。ゲストは閲覧だけできる（`PLAN_FEATURES.editMaintenanceSetting`）。
+- 管理画面からは`GET /api/admin/my-bikes/{id}`（`maintenanceSettings`）で読み、`PUT` / `DELETE /api/admin/my-bikes/{id}/maintenance-settings/{maintenanceType}`で書く。入力の範囲は利用者向けAPIと同じ`MaintenanceSettingUpdateRequestSchema`で検証する。
 
 ### 使い方の案内を閉じた記録（TUserGuideTourDismissal）
 
