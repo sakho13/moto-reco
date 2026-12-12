@@ -1,4 +1,5 @@
 export * from './constants/planLimits'
+export * from './bikeLimitText'
 export * from './errors/ApiV1Error'
 export * from './entities/AuthProviderEntity'
 export * from './entities/BikeEntity'

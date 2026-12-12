@@ -57,7 +57,7 @@ export default function NewFuelLogScreen() {
     return (
       <MessageView
         title="愛車が登録されていません"
-        description="給油を記録するには、先に Web 版で愛車を登録してください。"
+        description="給油を記録するには、先に愛車を登録してください。"
       />
     )
   }

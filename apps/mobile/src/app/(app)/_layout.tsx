@@ -29,6 +29,18 @@ export default function AppLayout() {
             name="fuel-logs/[fuelLogId]"
             options={{ title: '給油の記録' }}
           />
+          <Stack.Screen
+            name="bikes/new"
+            options={{ title: '愛車を登録', presentation: 'modal' }}
+          />
+          <Stack.Screen
+            name="bikes/[myUserBikeId]/index"
+            options={{ title: '愛車の詳細' }}
+          />
+          <Stack.Screen
+            name="bikes/[myUserBikeId]/edit"
+            options={{ title: '愛車を編集', presentation: 'modal' }}
+          />
         </Stack>
       </FuelLogsProvider>
     </ActiveBikeProvider>
