@@ -1,4 +1,4 @@
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import {
   FUEL_EFFICIENCY_STATUS_MESSAGES,
   type LiveGaugeResult,
@@ -17,6 +17,7 @@ import {
 } from './fuelLogFormat'
 import { AppTextField } from '@/components/ui/AppTextField'
 import { DateTimeField } from '@/components/ui/DateTimeField'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { FONTS, useAppTheme } from '@/theme'
 
 type FuelLogFormFieldsProps = {
@@ -33,67 +34,11 @@ type FuelLogFormFieldsProps = {
   gauge?: LiveGaugeResult | null
 }
 
-/** 満タン・継ぎ足しの切り替え */
-function FullTankToggle({
-  isFullTank,
-  onChange,
-  disabled,
-}: {
-  isFullTank: boolean
-  onChange: (isFullTank: boolean) => void
-  disabled: boolean
-}) {
-  const { colors, spacing, radius, fontSizes, fontWeights } = useAppTheme()
-  const options = [
-    { label: '満タン', value: true },
-    { label: '継ぎ足し', value: false },
-  ] as const
-
-  return (
-    <View
-      accessibilityRole="radiogroup"
-      accessibilityLabel="満タン・継ぎ足しの切り替え"
-      style={{
-        flexDirection: 'row',
-        borderWidth: 1.5,
-        borderColor: colors.cloudActive,
-        borderRadius: radius.md,
-        overflow: 'hidden',
-      }}
-    >
-      {options.map((option) => {
-        const selected = option.value === isFullTank
-        return (
-          <Pressable
-            key={option.label}
-            accessibilityRole="radio"
-            accessibilityState={{ selected, disabled }}
-            disabled={disabled}
-            onPress={() => onChange(option.value)}
-            style={{
-              flex: 1,
-              minHeight: 44,
-              alignItems: 'center',
-              justifyContent: 'center',
-              paddingVertical: spacing[2],
-              backgroundColor: selected ? colors.product : 'transparent',
-            }}
-          >
-            <Text
-              style={{
-                color: selected ? colors.productInk : colors.ink,
-                fontSize: fontSizes.sm,
-                fontWeight: selected ? fontWeights.bold : fontWeights.normal,
-              }}
-            >
-              {option.label}
-            </Text>
-          </Pressable>
-        )
-      })}
-    </View>
-  )
-}
+/** 満タン・継ぎ足しの選択肢 */
+const FULL_TANK_OPTIONS = [
+  { label: '満タン', value: true },
+  { label: '継ぎ足し', value: false },
+] as const
 
 /** 入力中の値から算出した目安の1マス */
 function GaugeCell({ label, value }: { label: string; value: string }) {
@@ -232,8 +177,10 @@ export function FuelLogFormFields({
         placeholder="1500"
         editable={!disabled}
       />
-      <FullTankToggle
-        isFullTank={values.isFullTank}
+      <SegmentedControl
+        accessibilityLabel="満タン・継ぎ足しの切り替え"
+        options={FULL_TANK_OPTIONS}
+        value={values.isFullTank}
         onChange={(isFullTank) => onChange({ ...values, isFullTank })}
         disabled={disabled}
       />
