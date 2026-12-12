@@ -9,6 +9,7 @@ import { type Locator, type Page } from '@playwright/test'
  */
 export class MaintenanceSettingPage {
   readonly page: Page
+  readonly backButton: Locator
   readonly heading: Locator
   readonly list: Locator
   readonly mileageInput: Locator
@@ -19,6 +20,7 @@ export class MaintenanceSettingPage {
 
   constructor(page: Page) {
     this.page = page
+    this.backButton = page.getByRole('button', { name: '戻る' })
     this.heading = page.getByRole('heading', { name: '点検間隔の設定' })
     this.list = page.getByTestId('maintenance-setting-list')
     this.mileageInput = page.getByLabel('走行距離の間隔（km）')

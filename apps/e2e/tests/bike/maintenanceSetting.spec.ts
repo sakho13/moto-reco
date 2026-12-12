@@ -96,7 +96,7 @@ test.describe('点検間隔の設定', () => {
     await expect(settingPage.editDialog('エンジンオイル')).toBeVisible()
   })
 
-  test('メンテナンス履歴がないバイクでも、履歴画面から設定ページへ移動できる', async ({
+  test('メンテナンス履歴がないバイクでも、履歴画面から設定ページへ移動でき、戻るで履歴画面に戻る', async ({
     authenticatedPage,
     authToken,
   }) => {
@@ -115,8 +115,12 @@ test.describe('点検間隔の設定', () => {
     await expect(authenticatedPage).toHaveURL(
       new RegExp(`/app/my-bike/${bikeId}/maintenance-settings`)
     )
-    await expect(
-      authenticatedPage.getByRole('heading', { name: '点検間隔の設定' })
-    ).toBeVisible()
+    const settingPage = new MaintenanceSettingPage(authenticatedPage)
+    await expect(settingPage.heading).toBeVisible()
+
+    await settingPage.backButton.click()
+    await expect(authenticatedPage).toHaveURL(
+      new RegExp(`/app/my-bike/${bikeId}/maintenance-logs$`)
+    )
   })
 })

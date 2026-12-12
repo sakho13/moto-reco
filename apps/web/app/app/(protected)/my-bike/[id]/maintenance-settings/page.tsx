@@ -28,7 +28,7 @@ function MaintenanceSettingsPage() {
 
   const backButton = (
     <Button
-      onClick={() => router.push(`/app/my-bike/${bikeId}`)}
+      onClick={() => router.push(`/app/my-bike/${bikeId}/maintenance-logs`)}
       variant="cloud"
     >
       ← 戻る
