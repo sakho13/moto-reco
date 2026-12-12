@@ -40,9 +40,9 @@
 .itemStatic {
   width: 100%;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-3);
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-1);
   /* タップ目標の下限 44px */
   min-height: 2.75rem;
   padding: var(--spacing-2) 0;
@@ -67,12 +67,19 @@
   outline-offset: 2px;
 }
 
+.itemHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+}
+
 .itemMain {
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--spacing-1);
+  gap: var(--spacing-2);
 }
 
 .itemName {
@@ -87,22 +94,80 @@
   font-variant-numeric: tabular-nums;
 }
 
-.customizedTag,
-.disabledTag {
+/* 押印風の印（ツーリングの「完走」と同じ傾き・書体） */
+.stamp {
   display: inline-block;
-  padding: 1px var(--spacing-1);
+  padding: 0 0.375rem;
+  transform: rotate(-6deg);
+  border: 1.5px solid currentColor;
   border-radius: var(--radius-sm);
-  font-size: 0.625rem;
+  font-family: var(--font-family-display);
+  font-size: 0.6875rem;
   font-weight: var(--font-weight-bold);
+  line-height: 1.4;
   white-space: nowrap;
 }
 
-.customizedTag {
-  background-color: var(--color-product);
-  color: var(--color-productInk);
+.stampCustomized {
+  color: var(--color-product);
 }
 
-.disabledTag {
-  border: 1px solid var(--color-inkLight);
+.stampOff {
   color: var(--color-inkLight);
+}
+
+/* 前回から次の点検までのレール。右端の印が次の点検 */
+.rail {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin-top: var(--spacing-1);
+  border-radius: var(--radius-full);
+  background: var(--color-cloud);
+}
+
+.rail::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: -1px;
+  width: 2px;
+  height: 14px;
+  background: var(--color-product);
+}
+
+.railFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: inherit;
+  background: var(--color-ink);
+}
+
+.railOverdue .railFill {
+  background: var(--color-product);
+}
+
+.railOff .railFill,
+.railOff::after {
+  background: var(--color-cloudHover);
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+  font-variant-numeric: tabular-nums;
+}
+
+.remaining {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+
+.remainingOverdue {
+  color: var(--color-product);
 }

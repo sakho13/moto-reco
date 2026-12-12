@@ -35,6 +35,14 @@ interface ModalBaseProps {
    * 省略時（既定 `false`）は既存の挙動（常にタイトルを表示）のまま変わらない。
    */
   hideTitleOnDesktop?: boolean
+  /**
+   * スマホ幅（〜767px）での出し方
+   *
+   * @remarks
+   * `full` は画面全体を覆う。`sheet` は画面下からせり上がるシートにし、
+   * 高さは中身に合わせる。768px以上はどちらも中央のモーダルになる。
+   */
+  layout?: 'full' | 'sheet'
 }
 
 export function ModalBase({
@@ -43,6 +51,7 @@ export function ModalBase({
   children,
   size = 'md',
   hideTitleOnDesktop = false,
+  layout = 'full',
 }: ModalBaseProps) {
   useEffect(() => {
     if (scrollLockCount === 0) {
@@ -66,9 +75,12 @@ export function ModalBase({
   const titleId = useId()
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
+    <div
+      className={`${styles.overlay} ${layout === 'sheet' ? styles.overlaySheet : ''}`}
+      onClick={onClose}
+    >
       <div
-        className={`${styles.modal} ${size === 'sm' ? styles.modalSm : ''} ${size === 'lg' ? styles.modalLg : ''}`}
+        className={`${styles.modal} ${size === 'sm' ? styles.modalSm : ''} ${size === 'lg' ? styles.modalLg : ''} ${layout === 'sheet' ? styles.modalSheet : ''}`}
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"

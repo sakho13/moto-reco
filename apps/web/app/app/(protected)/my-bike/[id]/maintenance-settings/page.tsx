@@ -1,15 +1,17 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ApiV1Error } from '@repo/shared-domain'
 import type { MaintenanceItem } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
 import styles from './page.module.css'
-import { MaintenanceSettingEditModal } from '@/components/maintenance-setting/MaintenanceSettingEditModal'
+import { MaintenanceSettingEditSheet } from '@/components/maintenance-setting/MaintenanceSettingEditSheet'
+import { buildRowForecast } from '@/components/maintenance-setting/maintenanceSettingForecast'
 import { MaintenanceSettingList } from '@/components/maintenance-setting/MaintenanceSettingList'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useCanEditMaintenanceSetting } from '@/lib/hooks/useCanEditMaintenanceSetting'
+import { useMaintenanceForecastSource } from '@/lib/hooks/useMaintenanceForecastSource'
 import { useMaintenanceItems } from '@/lib/hooks/useMaintenanceItems'
 
 function MaintenanceSettingsPage() {
@@ -25,6 +27,21 @@ function MaintenanceSettingsPage() {
   const [editingType, setEditingType] = useState<
     MaintenanceItem['type'] | null
   >(null)
+  const { scheduleLogs, currentMileage } = useMaintenanceForecastSource(bikeId)
+  const [now] = useState(() => new Date())
+
+  const forecasts = useMemo(() => {
+    if (!data || !scheduleLogs || currentMileage === null) return null
+    return new Map(
+      data.maintenanceItems.map((item) => [
+        item.type,
+        buildRowForecast(item, scheduleLogs, currentMileage, now),
+      ])
+    )
+  }, [data, scheduleLogs, currentMileage, now])
+  const hasItemWithoutRecord = forecasts
+    ? [...forecasts.values()].some((forecast) => forecast.kind === 'noRecord')
+    : false
 
   const backButton = (
     <Button
@@ -68,10 +85,12 @@ function MaintenanceSettingsPage() {
   return (
     <div className={styles.page}>
       {editingItem && (
-        <MaintenanceSettingEditModal
+        <MaintenanceSettingEditSheet
           key={editingItem.type}
           bikeId={bikeId}
           item={editingItem}
+          scheduleLogs={scheduleLogs}
+          currentMileage={currentMileage}
           onClose={() => setEditingType(null)}
         />
       )}
@@ -85,14 +104,23 @@ function MaintenanceSettingsPage() {
           {deniedMessage}
         </p>
       )}
-      {canEdit && (
+      {(canEdit || currentMileage !== null) && (
         <p className={styles.description}>
-          項目をタップすると、このバイクの点検間隔と通知を変更できます。
+          {currentMileage !== null &&
+            `いま ${currentMileage.toLocaleString('ja-JP')}km。`}
+          {canEdit &&
+            '項目をタップすると、このバイクの点検間隔と通知を変更できます。'}
+        </p>
+      )}
+      {hasItemWithoutRecord && (
+        <p className={styles.description}>
+          整備を記録した項目には、次の点検までの進み具合が出ます。
         </p>
       )}
 
       <MaintenanceSettingList
         items={data.maintenanceItems}
+        forecasts={forecasts}
         canEdit={canEdit}
         onSelect={(item) => setEditingType(item.type)}
       />

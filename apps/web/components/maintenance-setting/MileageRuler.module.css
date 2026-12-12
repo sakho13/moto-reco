@@ -1,0 +1,140 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  margin-top: var(--spacing-2);
+}
+
+/*
+ * 縦の配置（上から）: 旗 0〜36px、目盛り 20〜34px、基線 34〜36px、
+ * 札「前回」「いま」 39px〜
+ */
+.ruler {
+  position: relative;
+  height: 4.25rem;
+  margin: 0 var(--spacing-1);
+}
+
+.track {
+  position: absolute;
+  top: 1.25rem;
+  left: 0;
+  right: 0;
+  box-sizing: border-box;
+  height: 1rem;
+  border-bottom: 2px solid var(--color-ink);
+  background-image:
+    linear-gradient(90deg, var(--color-ink) 0 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-ink) 0 1px, transparent 1px);
+  background-repeat: repeat-x;
+  background-position:
+    left bottom,
+    left bottom;
+}
+
+.done {
+  position: absolute;
+  top: calc(2.25rem - 3px);
+  left: 0;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-product);
+  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.lastLabel,
+.now {
+  position: absolute;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+}
+
+.lastLabel {
+  top: 2.6rem;
+  left: 0;
+  color: var(--color-inkLight);
+}
+
+.now {
+  top: 2.4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translateX(-50%);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+  transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.now::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 5px solid var(--color-ink);
+}
+
+/* 旗竿。札は旗竿の右に出し、右端に近いときは左に出す */
+.flag {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 2.25rem;
+  background: var(--color-product);
+  transition: left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.flagLabel {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  padding: 1px 6px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--color-product);
+  color: var(--color-productInk);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.flag[data-side='left'] .flagLabel {
+  left: auto;
+  right: 2px;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .done,
+  .now,
+  .flag {
+    transition: none;
+  }
+}
+
+.caption {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+  font-variant-numeric: tabular-nums;
+}
+
+.result {
+  margin: 0;
+  font-size: var(--font-size-md);
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.resultValue {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.overdue {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-product);
+}

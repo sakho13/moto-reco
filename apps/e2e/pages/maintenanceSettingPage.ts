@@ -14,6 +14,7 @@ export class MaintenanceSettingPage {
   readonly list: Locator
   readonly mileageInput: Locator
   readonly periodInput: Locator
+  readonly mileageStepUpButton: Locator
   readonly notifyCheckbox: Locator
   readonly saveButton: Locator
   readonly resetButton: Locator
@@ -25,6 +26,9 @@ export class MaintenanceSettingPage {
     this.list = page.getByTestId('maintenance-setting-list')
     this.mileageInput = page.getByLabel('走行距離の間隔（km）')
     this.periodInput = page.getByLabel('期間の間隔（ヶ月）')
+    this.mileageStepUpButton = page.getByRole('button', {
+      name: '500km増やす',
+    })
     this.notifyCheckbox = page.getByLabel('この項目を通知する')
     this.saveButton = page.getByRole('button', { name: '保存' })
     this.resetButton = page.getByRole('button', { name: '既定に戻す' })
@@ -42,18 +46,18 @@ export class MaintenanceSettingPage {
     })
   }
 
-  /** 項目名から開いた編集モーダルを取得する */
+  /** 項目名から開いた編集シートを取得する */
   editDialog(typeName: string): Locator {
     return this.page.getByRole('dialog', { name: `${typeName}の点検間隔` })
   }
 
-  /** 項目の行をタップして編集モーダルを開く */
+  /** 項目の行をタップして編集シートを開く */
   async openItem(typeName: string): Promise<void> {
     await this.itemRow(typeName).click()
     await this.editDialog(typeName).waitFor()
   }
 
-  /** 編集モーダルに点検間隔を入力して保存し、モーダルが閉じるのを待つ */
+  /** 編集シートに点検間隔を入力して保存し、シートが閉じるのを待つ */
   async saveInterval(
     typeName: string,
     mileage: string,

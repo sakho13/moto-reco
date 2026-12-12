@@ -1,5 +1,6 @@
 import { expect, test } from '../../fixtures/authenticatedPage'
 import { registerTestBike } from '../../helpers/bikeHelper'
+import { registerTestMaintenanceLog } from '../../helpers/maintenanceLogHelper'
 import { MaintenanceLogListPage } from '../../pages/maintenanceLogListPage'
 import { MaintenanceSettingPage } from '../../pages/maintenanceSettingPage'
 
@@ -34,7 +35,7 @@ test.describe('点検間隔の設定', () => {
     await expect(
       settingPage
         .editDialog('エンジンオイル')
-        .getByText('既定: 3,000km / 6ヶ月')
+        .getByText('既定は 3,000km か 6ヶ月')
     ).toBeVisible()
     await expect(settingPage.resetButton).toBeHidden()
 
@@ -71,6 +72,37 @@ test.describe('点検間隔の設定', () => {
     await expect(settingPage.itemRow('エンジンオイル')).toContainText(
       '通知オフ'
     )
+  })
+
+  test('整備記録があると一覧に次の点検が出て、シートの＋で次の距離が変わる', async ({
+    authenticatedPage,
+    authToken,
+  }) => {
+    const bikeId = await registerTestBike(authToken, {
+      displacement: 400,
+      totalMileage: 10000,
+      nickname: 'テスト号',
+    })
+    await registerTestMaintenanceLog(authToken, bikeId, {
+      performedAt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString(),
+      mileage: 8500,
+    })
+
+    const settingPage = new MaintenanceSettingPage(authenticatedPage)
+    await settingPage.goto(bikeId)
+
+    const engineOilRow = settingPage.itemRow('エンジンオイル')
+    await expect(engineOilRow).toContainText('次は 11,500km')
+    await expect(engineOilRow).toContainText('あと 1,500km')
+
+    await settingPage.openItem('エンジンオイル')
+    const dialog = settingPage.editDialog('エンジンオイル')
+    await expect(dialog).toContainText('次は 11,500km、あと 1,500km')
+
+    await settingPage.mileageStepUpButton.click()
+    await settingPage.mileageStepUpButton.click()
+    await expect(settingPage.mileageInput).toHaveValue('4000')
+    await expect(dialog).toContainText('次は 12,500km、あと 2,500km')
   })
 
   test('範囲外の値を入力すると項目の下にエラーが表示され、保存されない', async ({

@@ -1,0 +1,139 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-inkLight);
+}
+
+.dial {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.stepButton {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.meter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--spacing-1);
+}
+
+/* オドメーターの数字窓。地色の数字を墨の窓に抜く */
+.meterInput {
+  box-sizing: border-box;
+  padding: 2px var(--spacing-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--color-ink);
+  color: var(--color-background);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+  caret-color: var(--color-warning);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  appearance: textfield;
+}
+
+.meterInput::-webkit-outer-spin-button,
+.meterInput::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.meterInput::placeholder {
+  color: oklch(from var(--color-background) l c h / 0.55);
+}
+
+.meterInput:focus-visible {
+  outline: 2px solid var(--color-product);
+  outline-offset: 2px;
+}
+
+.meterInput[aria-invalid='true'] {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
+}
+
+.meterInput:disabled {
+  opacity: 0.6;
+}
+
+.meterWide {
+  width: 7.5ch;
+}
+
+.meterNarrow {
+  width: 4ch;
+}
+
+.unit {
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+}
+
+.aside {
+  margin-left: auto;
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+  text-align: right;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+
+.chip {
+  min-height: 2.25rem;
+  padding: 0 var(--spacing-2);
+  border: 1.5px solid var(--color-cloudHover);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .chip:hover:not(:disabled, [aria-pressed='true']) {
+    background-color: var(--color-cloud);
+  }
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-background);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--color-product);
+  outline-offset: 2px;
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
