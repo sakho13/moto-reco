@@ -5,6 +5,8 @@ import { NavigationButton } from './NavigationButton'
 import { navigationItems } from './navigationItems'
 import { RecordButton } from './RecordButton'
 import { SidebarBikeRecordLinks } from './SidebarBikeRecordLinks'
+import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
+import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
 import { APP_NAME } from '@/lib/statics'
 
 /**
@@ -20,6 +22,7 @@ import { APP_NAME } from '@/lib/statics'
  */
 export function DesktopSidebar() {
   const [homeItem, myBikeItem] = navigationItems
+  const isMaintenanceUnused = useIsUnusedFeature('maintenance')
 
   return (
     <nav className={styles.sidebar} aria-label="メインナビゲーション">
@@ -41,6 +44,9 @@ export function DesktopSidebar() {
           label={myBikeItem.label}
           icon={myBikeItem.icon}
           showLabel
+          guideTourTarget={GUIDE_TOUR_TARGET.MY_BIKE_SIDEBAR}
+          showUnusedBadge={isMaintenanceUnused}
+          hideUnusedBadgeOnDesktop
         />
       </div>
 

@@ -26,6 +26,7 @@ export type MyUserBikeDetail = {
   updatedAt: Date
   fuelLogCount: number
   touringCount: number
+  maintenanceLogCount: number
 }
 
 export interface IMyUserBikeRepository {

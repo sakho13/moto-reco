@@ -202,6 +202,80 @@ describe('User API Endpoints', () => {
     })
   })
 
+  describe('使い方の案内', () => {
+    const getGuideTour = (token: string) =>
+      app.request('/api/v1/user/guide-tour', {
+        method: 'GET',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+
+    const dismissGuideTour = (token: string) =>
+      app.request('/api/v1/user/guide-tour/dismiss', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      })
+
+    test('GET はAuthorizationヘッダーが未指定の場合にエラーとなる', async () => {
+      await testAuthRequired('/api/v1/user/guide-tour', 'GET')
+    })
+
+    test('POST はAuthorizationヘッダーが未指定の場合にエラーとなる', async () => {
+      await testAuthRequired('/api/v1/user/guide-tour/dismiss', 'POST')
+    })
+
+    test('登録直後は案内を閉じた日時が null になる', async () => {
+      const { token } = await createTestUser()
+
+      const res = await getGuideTour(token)
+
+      const json = await res.json()
+      expect(res.status).toBe(200)
+      expect(json).toEqual({
+        status: 'success',
+        data: { dismissedAt: null },
+        message: expect.any(String),
+      })
+    })
+
+    test('案内を閉じた日時を記録し、取得できる', async () => {
+      const { token } = await createTestUser()
+
+      const res = await dismissGuideTour(token)
+
+      const json = await res.json()
+      expect(res.status).toBe(200)
+      expect(json).toEqual({
+        status: 'success',
+        data: { dismissedAt: expect.any(String) },
+        message: expect.any(String),
+      })
+
+      const getJson = await (await getGuideTour(token)).json()
+      expect(getJson.data.dismissedAt).toBe(json.data.dismissedAt)
+    })
+
+    test('2回目以降は最初に記録した日時を返す', async () => {
+      const { token } = await createTestUser()
+
+      const firstJson = await (await dismissGuideTour(token)).json()
+      const second = await dismissGuideTour(token)
+      const secondJson = await second.json()
+
+      expect(second.status).toBe(200)
+      expect(secondJson.data.dismissedAt).toBe(firstJson.data.dismissedAt)
+    })
+
+    test('ゲストユーザーも案内を閉じた日時を記録できる', async () => {
+      const { token } = await createGuestUser()
+
+      const res = await dismissGuideTour(token)
+
+      const json = await res.json()
+      expect(res.status).toBe(200)
+      expect(json.data.dismissedAt).toEqual(expect.any(String))
+    })
+  })
+
   describe('通知メールアドレスの変更（所有確認）', () => {
     const patchProfile = (token: string, body: Record<string, unknown>) =>
       app.request('/api/v1/user/profile', {

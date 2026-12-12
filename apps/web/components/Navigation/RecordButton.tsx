@@ -4,7 +4,10 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import styles from './RecordButton.module.css'
 import { FuelLogRegisterModal } from '@/components/fuel-log/FuelLogRegisterModal'
+import { UnusedFeatureBadge } from '@/components/guideTour/UnusedFeatureBadge'
 import { FuelIcon } from '@/components/icons/FuelIcon'
+import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
+import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
 
 type RecordButtonProps = {
@@ -33,6 +36,7 @@ export function RecordButton({
 }: RecordButtonProps) {
   const router = useRouter()
   const { activeBike, bikes, isLoading } = useActiveBike()
+  const isFuelUnused = useIsUnusedFeature('fuel')
   const [isOpen, setIsOpen] = useState(false)
 
   const handleClick = () => {
@@ -57,8 +61,16 @@ export function RecordButton({
         aria-label="記録"
         title="記録"
       >
-        <span className={styles.iconCircle}>
+        <span
+          className={styles.iconCircle}
+          data-guide-tour={
+            variant === 'sidebar'
+              ? GUIDE_TOUR_TARGET.RECORD_BUTTON_SIDEBAR
+              : GUIDE_TOUR_TARGET.RECORD_BUTTON_NAV
+          }
+        >
           <FuelIcon />
+          {isFuelUnused && <UnusedFeatureBadge placement="circle" />}
         </span>
         {showLabel && <span className={styles.label}>記録</span>}
       </button>

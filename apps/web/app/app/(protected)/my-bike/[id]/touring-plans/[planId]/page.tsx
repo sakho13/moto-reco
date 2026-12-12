@@ -25,6 +25,7 @@ import TouringRouteMap from '@/components/touring/TouringRouteMap'
 import type { MapPoint } from '@/components/touring/TouringRouteMap'
 import { trackEvent } from '@/lib/analytics'
 import { apiGet, apiPatch, apiPost } from '@/lib/api/client'
+import { mutateActiveBikeList } from '@/lib/api/mutateHistory'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useGeolocation } from '@/lib/hooks/useGeolocation'
 import { useMapPanel } from '@/lib/hooks/useMapPanel'
@@ -274,6 +275,7 @@ function TouringPlanDetailPage() {
       })
       toast.success('ツーリングを開始しました')
       await mutate('/api/v1/user-bike/bikes/ongoing-tourings').catch(() => {})
+      await mutateActiveBikeList()
       router.push('/app/home')
     } catch (err) {
       trackEvent('touring_error', {

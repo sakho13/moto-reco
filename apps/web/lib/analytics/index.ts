@@ -43,6 +43,10 @@ export type AnalyticsEventName =
   | 'profile_error'
   | 'account_quit'
   | 'account_quit_error'
+  | 'guide_tour_start'
+  | 'guide_tour_step_view'
+  | 'guide_tour_complete'
+  | 'guide_tour_skip'
 
 /**
  * Google Analyticsにカスタムイベントを送信する

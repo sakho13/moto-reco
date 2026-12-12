@@ -1,0 +1,107 @@
+.popover:global(.driver-popover) {
+  --driver-popover-font-family: var(--font-family-body);
+  --driver-instruction-background: var(--color-cloud);
+  --driver-instruction-color: var(--color-ink);
+  --driver-instruction-indicator-color: var(--color-product);
+  --driver-instruction-padding: var(--spacing-2) var(--spacing-3);
+  --driver-instruction-radius: var(--radius-md);
+
+  min-width: 16rem;
+  max-width: min(20rem, calc(100vw - 2rem));
+  padding: var(--spacing-4);
+  color: var(--color-ink);
+  background-color: var(--color-background);
+  border: 1px solid var(--color-cloudActive);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.popover :global(.driver-popover-title) {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.popover
+  :global(.driver-popover-title:not([style*='none']))
+  + :global(.driver-popover-description) {
+  margin-top: var(--spacing-2);
+}
+
+.popover :global(.driver-popover-description) {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+}
+
+.popover :global(.driver-popover-instruction) {
+  font-size: var(--font-size-sm);
+}
+
+/* 閉じる操作はフッターの「スキップ」に置き換える */
+.popover :global(.driver-popover-close-btn) {
+  display: none !important;
+}
+
+.popover :global(.driver-popover-footer) {
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-4);
+}
+
+.popover :global(.driver-popover-progress-text) {
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+  font-variant-numeric: tabular-nums;
+}
+
+.popover :global(.driver-popover-navigation-btns) {
+  gap: var(--spacing-2);
+}
+
+.popover :global(.driver-popover-navigation-btns button + button) {
+  margin-inline-start: 0;
+}
+
+.popover :global(.driver-popover-footer-btn) {
+  padding: var(--spacing-2) var(--spacing-3);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  color: var(--color-ink);
+  background-color: var(--color-background);
+  border: 1.5px solid var(--color-cloudActive);
+  border-radius: var(--radius-md);
+  text-shadow: none;
+  transition: background-color var(--transition-base);
+}
+
+.popover :global(.driver-popover-footer-btn:hover) {
+  background-color: var(--color-cloud);
+}
+
+.popover :global(.driver-popover-footer-btn:focus-visible) {
+  outline: 2px solid var(--color-product);
+  outline-offset: 2px;
+}
+
+.popover :global(.driver-popover-next-btn) {
+  color: var(--color-productInk);
+  background-color: var(--color-product);
+  border-color: transparent;
+}
+
+.popover :global(.driver-popover-next-btn:hover) {
+  background-color: var(--color-productHover);
+}
+
+/* 指し先は暗幕の抜きで示すため、矢印は出さない */
+.popover :global(.driver-popover-arrow) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popover :global(.driver-popover-footer-btn) {
+    transition: none;
+  }
+}

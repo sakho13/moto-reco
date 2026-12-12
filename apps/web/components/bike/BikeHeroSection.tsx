@@ -7,12 +7,16 @@ import {
   ETC_DEVICE_TYPE_LABELS,
   type ApiResponseUserBikeDetail,
 } from '@repo/shared-types'
-import { formatDate, getCurrentDate, isUnsetDate } from '@repo/shared-utils'
+import {
+  formatDate,
+  getCurrentDate,
+  isUnsetDate,
+  getBikeDisplayName,
+} from '@repo/shared-utils'
 import { Button } from '@repo/ui/button'
 import styles from './BikeHeroSection.module.css'
 import { MyBikeEditModal } from './MyBikeEditModal'
 import { EditIcon } from '@/components/icons/EditIcon'
-import { getBikeDisplayName } from '@/lib/bike'
 import { ETC_ARTICLE_PATH } from '@/lib/statics'
 
 const UNSET = '未設定'

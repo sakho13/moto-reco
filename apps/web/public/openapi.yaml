@@ -92,6 +92,70 @@ paths:
         '500':
           $ref: '#/components/responses/Error500'
 
+  /api/v1/user/guide-tour:
+    get:
+      summary: 使い方の案内を閉じた日時の取得
+      description: 閉じていなければ dismissedAt は null
+      tags:
+        - user
+      responses:
+        '200':
+          description: 使い方の案内を閉じた日時の取得成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/GuideTour'
+                  message:
+                    type: string
+                    example: 使い方の案内の状態取得成功
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+
+  /api/v1/user/guide-tour/dismiss:
+    post:
+      summary: 使い方の案内を閉じた日時の記録
+      description: 記録済みのときは最初の日時を返し、上書きしない
+      tags:
+        - user
+      responses:
+        '200':
+          description: 使い方の案内を閉じた日時の記録成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/GuideTour'
+                  message:
+                    type: string
+                    example: 使い方の案内を閉じました
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+
   /api/v1/user/auth/register:
     post:
       summary: ユーザー登録（新規登録または既存ユーザー取得）
@@ -2155,6 +2219,13 @@ components:
           type: string
           minLength: 1
           maxLength: 50
+    GuideTour:
+      type: object
+      properties:
+        dismissedAt:
+          type: string
+          description: 使い方の案内を最後まで見た、またはスキップした日時（ISO 8601形式）。閉じていなければ null
+          nullable: true
     UserUpdateProfile:
       type: object
       description: 少なくとも1フィールドの指定が必須
@@ -2301,6 +2372,15 @@ components:
         updatedAt:
           type: string
           description: 最終更新日時（ISO 8601形式）
+        fuelLogCount:
+          type: integer
+          description: 給油記録の件数
+        touringCount:
+          type: integer
+          description: ツーリング記録の件数
+        maintenanceLogCount:
+          type: integer
+          description: 整備記録の件数
     UserBikeRegisterDetail:
       type: object
       anyOf:

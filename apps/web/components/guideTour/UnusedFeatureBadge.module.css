@@ -1,0 +1,35 @@
+.badge {
+  display: block;
+  width: 0.625rem;
+  height: 0.625rem;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-color: var(--color-product);
+  box-shadow: 0 0 0 2px var(--color-background);
+  pointer-events: none;
+}
+
+.corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  transform: translate(25%, -25%);
+}
+
+/* 円周上の右上（45°）は、外接する正方形の各辺から直径の約14.6%内側にある */
+.circle {
+  position: absolute;
+  top: 14.6%;
+  right: 14.6%;
+  transform: translate(50%, -50%);
+}
+
+.inline {
+  position: static;
+}
+
+@media (min-width: 1024px) {
+  .hideOnDesktop {
+    display: none;
+  }
+}

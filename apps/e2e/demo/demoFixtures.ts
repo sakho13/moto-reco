@@ -2,6 +2,7 @@ import { expect, test as base, type Page } from '@playwright/test'
 import { createTestUserAndGetToken } from '../helpers/authHelper'
 import { createRandomEmail } from '../helpers/createRandomEmail'
 import { BASE_URL } from '../helpers/env'
+import { dismissGuideTour } from '../helpers/guideTourHelper'
 
 const DEMO_PASSWORD = 'password123'
 const DEMO_USER_NAME = 'ゆうき'
@@ -42,6 +43,7 @@ export const test = base.extend<DemoFixtures & { demoEmail: string }>({
     if (!res.ok) {
       throw new Error(`ユーザー登録失敗: ${res.status} ${await res.text()}`)
     }
+    await dismissGuideTour(authToken)
 
     await page.goto('/app/login')
     await page.locator('#email').fill(demoEmail)
