@@ -4,6 +4,8 @@ import { DateField, Show } from '@refinedev/antd'
 import { useShow } from '@refinedev/core'
 import { Descriptions, Table, Tabs, Tag, Typography } from 'antd'
 import { getMaintenanceTypeName } from '@repo/shared-types'
+import { MaintenanceSettingTable } from '@/components/MaintenanceSettingTable'
+import type { MaintenanceSettingRecord } from '@/lib/maintenanceSettingRows'
 
 const ownStatusColor: Record<string, string> = {
   OWN: 'green',
@@ -53,7 +55,7 @@ type Touring = {
 
 export default function MyBikeShowPage() {
   const { query } = useShow({ resource: 'my-bikes' })
-  const { data, isLoading } = query
+  const { data, isLoading, refetch } = query
   const record = data?.data
 
   const bike = record?.userBike?.bike
@@ -61,6 +63,8 @@ export default function MyBikeShowPage() {
   const maintenanceLogs: MaintenanceLog[] = (record?.maintenanceLogs ??
     []) as MaintenanceLog[]
   const tourings: Touring[] = (record?.tourings ?? []) as Touring[]
+  const maintenanceSettings: MaintenanceSettingRecord[] =
+    (record?.maintenanceSettings ?? []) as MaintenanceSettingRecord[]
 
   return (
     <Show isLoading={isLoading} title={record?.nickname ?? 'マイバイク詳細'}>
@@ -225,6 +229,17 @@ export default function MyBikeShowPage() {
                 />
               </Table>
             ),
+          },
+          {
+            key: 'maintenance-settings',
+            label: `点検間隔の設定 (変更 ${maintenanceSettings.length})`,
+            children: record?.id ? (
+              <MaintenanceSettingTable
+                myBikeId={String(record.id)}
+                settings={maintenanceSettings}
+                onChanged={() => void refetch()}
+              />
+            ) : null,
           },
           {
             key: 'touring',
