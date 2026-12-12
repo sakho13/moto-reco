@@ -174,4 +174,108 @@ describe('Maintenance Schedule API Endpoints', () => {
       expectValidationError(json)
     })
   })
+
+  describe('メンテナンス項目の設定を反映した点検予定', () => {
+    type ScheduleItem = {
+      type: string
+      status: string
+      basis: string | null
+      remainingMileage: number | null
+    }
+
+    const putSetting = (body: unknown, type = 'ENGINE_OIL') =>
+      app.request(
+        `/api/v1/user-bike/bike/${myUserBikeId}/maintenance-settings/${type}`,
+        {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(body),
+        }
+      )
+
+    const getSchedule = async () => {
+      const res = await app.request(
+        `/api/v1/user-bike/bike/${myUserBikeId}/maintenance-schedule`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      const json = await res.json()
+      return json.data as ScheduleItem[]
+    }
+
+    test('点検間隔を変えると残りの走行距離が変わる', async () => {
+      await createTestMaintenanceLog(token, myUserBikeId, {
+        performedAt: '2024-01-01T00:00:00.000Z',
+        mileage: 8500,
+        items: [{ maintenanceType: 'ENGINE_OIL', value: 1 }],
+      })
+
+      await putSetting({
+        recommendedMileageInterval: 3000,
+        recommendedPeriodMonths: null,
+        isEnabled: true,
+      })
+
+      const before = (await getSchedule()).find((d) => d.type === 'ENGINE_OIL')
+      // 3000km: 次回11500km、現在10000kmなので残り1500km
+      expect(before?.remainingMileage).toBe(1500)
+
+      const putRes = await putSetting({
+        recommendedMileageInterval: 6000,
+        recommendedPeriodMonths: null,
+        isEnabled: true,
+      })
+      expect(putRes.status).toBe(200)
+
+      const after = (await getSchedule()).find((d) => d.type === 'ENGINE_OIL')
+      // 6000km: 次回14500km、残り4500km
+      expect(after?.remainingMileage).toBe(4500)
+    })
+
+    test('通知オフの項目は点検予定から除かれる', async () => {
+      await putSetting({
+        recommendedMileageInterval: 3000,
+        recommendedPeriodMonths: 6,
+        isEnabled: false,
+      })
+
+      const schedule = await getSchedule()
+      expect(schedule).toHaveLength(18)
+      expect(schedule.map((d) => d.type)).not.toContain('ENGINE_OIL')
+    })
+
+    test('通知オフの項目を除いても、limitは残りの項目から数える', async () => {
+      await putSetting({
+        recommendedMileageInterval: 3000,
+        recommendedPeriodMonths: 6,
+        isEnabled: false,
+      })
+
+      const res = await app.request(
+        `/api/v1/user-bike/bike/${myUserBikeId}/maintenance-schedule?limit=18`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      const json = await res.json()
+      expect(res.status).toBe(200)
+      expect(json.data).toHaveLength(18)
+    })
+
+    test('リセットすると再び点検予定に含まれる', async () => {
+      await putSetting({
+        recommendedMileageInterval: 3000,
+        recommendedPeriodMonths: 6,
+        isEnabled: false,
+      })
+      await app.request(
+        `/api/v1/user-bike/bike/${myUserBikeId}/maintenance-settings/ENGINE_OIL`,
+        { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } }
+      )
+
+      const schedule = await getSchedule()
+      expect(schedule).toHaveLength(19)
+      expect(schedule.map((d) => d.type)).toContain('ENGINE_OIL')
+    })
+  })
 })

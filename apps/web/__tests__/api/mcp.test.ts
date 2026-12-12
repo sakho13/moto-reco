@@ -6,6 +6,7 @@ import { createTestUserBike } from '../helpers/bikeHelper'
 import { createTestMaintenanceLog } from '../helpers/maintenanceLogHelper'
 import { issueTestMcpAccessToken, setTestUserPlan } from '../helpers/mcpHelper'
 import { createTestSpot, createTestTouring } from '../helpers/touringHelper'
+import { app } from '@/lib/api/server/app'
 import { mcpApp } from '@/lib/api/server/mcpApp'
 
 async function postMcp(body: unknown, accessToken?: string) {
@@ -265,7 +266,7 @@ describe('POST /api/mcp', () => {
     })
   })
 
-  test('list_maintenance_itemsツール呼び出し → 推奨交換間隔を含むメンテナンス項目マスタが返る', async () => {
+  test('list_maintenance_itemsツール呼び出し → 推奨交換間隔とisEnabledを含むメンテナンス項目が返る', async () => {
     const user = await createTestUser()
     const accessToken = await issueTestMcpAccessToken(user.userId)
     const { myUserBikeId } = await createTestUserBike(user.token, {
@@ -285,9 +286,65 @@ describe('POST /api/mcp', () => {
     expect(res.status).toBe(200)
     const json = await res.json()
     expect(json.result.isError).toBeUndefined()
-    expect(JSON.parse(json.result.content[0].text)).toEqual([
-      ...MAINTENANCE_ITEMS_MASTER,
-    ])
+    expect(JSON.parse(json.result.content[0].text)).toEqual(
+      MAINTENANCE_ITEMS_MASTER.map((item) => ({
+        type: item.type,
+        typeName: item.typeName,
+        category: item.category,
+        categoryName: item.categoryName,
+        recommendedMileageInterval: item.recommendedMileageInterval,
+        recommendedPeriodMonths: item.recommendedPeriodMonths,
+        description: item.description,
+        isEnabled: true,
+      }))
+    )
+  })
+
+  test('list_maintenance_itemsツール呼び出し → マイバイクの設定を反映した値が返る', async () => {
+    const user = await createTestUser()
+    const accessToken = await issueTestMcpAccessToken(user.userId)
+    const { myUserBikeId } = await createTestUserBike(user.token, {
+      displacement: 400,
+    })
+    const putRes = await app.request(
+      `/api/v1/user-bike/bike/${myUserBikeId}/maintenance-settings/ENGINE_OIL`,
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${user.token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          recommendedMileageInterval: 5000,
+          recommendedPeriodMonths: null,
+          isEnabled: false,
+        }),
+      }
+    )
+    expect(putRes.status).toBe(200)
+
+    const res = await postMcp(
+      {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'tools/call',
+        params: { name: 'list_maintenance_items', arguments: { myUserBikeId } },
+      },
+      accessToken
+    )
+
+    const json = await res.json()
+    const items = JSON.parse(json.result.content[0].text) as Array<{
+      type: string
+      recommendedMileageInterval: number | null
+      recommendedPeriodMonths: number | null
+      isEnabled: boolean
+    }>
+    expect(items.find((i) => i.type === 'ENGINE_OIL')).toMatchObject({
+      recommendedMileageInterval: 5000,
+      recommendedPeriodMonths: null,
+      isEnabled: false,
+    })
   })
 
   test('list_maintenance_logsツール呼び出し → 登録済みの整備履歴が新しい順に返る', async () => {

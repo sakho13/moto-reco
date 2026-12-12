@@ -17,12 +17,11 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000
 const UPCOMING_THRESHOLD_RATIO = 0.8
 
 /**
- * 点検予定の算出対象となるメンテナンス項目マスタ情報
+ * 点検予定の算出対象となるメンテナンス項目情報
  *
  * @remarks
- * #151（メンテナンス項目マスタのDB管理化）が完了した場合、呼び出し側が
- * 定数（`MAINTENANCE_ITEMS_MASTER`）の代わりにリポジトリから組み立てて
- * 渡せばよく、このサービス自体の変更は不要な設計としている。
+ * 呼び出し側は、マイバイクの設定を反映した推奨間隔を渡す
+ * （`MaintenanceItemResolutionService` を参照）。
  */
 export type MaintenanceScheduleMasterItem = Pick<
   MaintenanceItem,

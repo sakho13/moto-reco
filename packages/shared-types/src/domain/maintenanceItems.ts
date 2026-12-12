@@ -1,11 +1,8 @@
 import {
   MAINTENANCE_TYPES,
-  type MaintenanceItem,
+  type MaintenanceItemDefinition,
   type MaintenanceType,
 } from './maintenance'
-
-// idを除いた型を定義
-type MaintenanceItemWithoutId = Omit<MaintenanceItem, 'id'>
 
 /**
  * メンテナンス項目マスタデータ（固定値）
@@ -16,9 +13,10 @@ type MaintenanceItemWithoutId = Omit<MaintenanceItem, 'id'>
  *
  * null の場合は該当する推奨間隔がないことを示す
  *
- * 注意: idフィールドはサービス層で動的に追加されます
+ * 推奨間隔は全車種共通の既定値。マイバイクごとの設定（TUserMyBikeMaintenanceSetting）が
+ * ある項目は、サービス層で設定の値に置き換えて返す。
  */
-export const MAINTENANCE_ITEMS_MASTER: readonly MaintenanceItemWithoutId[] = [
+export const MAINTENANCE_ITEMS_MASTER: readonly MaintenanceItemDefinition[] = [
   // ブレーキ装置
   {
     type: 'BRAKE_FLUID',
@@ -205,8 +203,8 @@ export const MAINTENANCE_ITEMS_MASTER: readonly MaintenanceItemWithoutId[] = [
  * メンテナンスタイプから項目情報を取得
  */
 export function getMaintenanceItemByType(
-  type: MaintenanceItem['type']
-): MaintenanceItemWithoutId | undefined {
+  type: MaintenanceItemDefinition['type']
+): MaintenanceItemDefinition | undefined {
   return MAINTENANCE_ITEMS_MASTER.find((item) => item.type === type)
 }
 
@@ -214,8 +212,8 @@ export function getMaintenanceItemByType(
  * カテゴリでフィルタリング
  */
 export function getMaintenanceItemsByCategory(
-  category: MaintenanceItem['category']
-): MaintenanceItemWithoutId[] {
+  category: MaintenanceItemDefinition['category']
+): MaintenanceItemDefinition[] {
   return MAINTENANCE_ITEMS_MASTER.filter((item) => item.category === category)
 }
 

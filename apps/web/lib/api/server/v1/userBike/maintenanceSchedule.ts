@@ -9,6 +9,7 @@ import {
 import { honoAuthMiddleware } from '../../middlewares/honoAuth'
 import { zodValidateQuery } from '../../middlewares/zodValidation'
 import { PrismaMaintenanceLogRepository } from '../../repositories/PrismaMaintenanceLogRepository'
+import { PrismaMaintenanceSettingRepository } from '../../repositories/PrismaMaintenanceSettingRepository'
 import { PrismaMyUserBikeRepository } from '../../repositories/PrismaMyUserBikeRepository'
 import { MaintenanceScheduleService } from '../../services/MaintenanceScheduleService'
 
@@ -36,7 +37,8 @@ userBikeMaintenanceSchedule.get(
     const maintenanceLogRepo = new PrismaMaintenanceLogRepository(prisma)
     const service = new MaintenanceScheduleService(
       myUserBikeRepo,
-      maintenanceLogRepo
+      maintenanceLogRepo,
+      new PrismaMaintenanceSettingRepository(prisma)
     )
 
     const forecasts = await service.getMaintenanceSchedule({

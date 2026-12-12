@@ -307,13 +307,14 @@ model TUserMyBike {
   user     MUser     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userBike TUserBike @relation(fields: [userBikeId], references: [id], onDelete: Restrict)
 
-  fuelLogs        TUserMyBikeFuelLog[]
-  maintenanceLogs TUserMyBikeMaintenance[]
-  tourings        TUserMyBikeTouring[]
-  touringPlans    TUserMyBikeTouringPlan[]
-  histories       TUserMyBikeHistory[]
-  directPhotos    TUserMyBikeDirectPhoto[]
-  goods           TUserGoods[]
+  fuelLogs            TUserMyBikeFuelLog[]
+  maintenanceLogs     TUserMyBikeMaintenance[]
+  maintenanceSettings TUserMyBikeMaintenanceSetting[]
+  tourings            TUserMyBikeTouring[]
+  touringPlans        TUserMyBikeTouringPlan[]
+  histories           TUserMyBikeHistory[]
+  directPhotos        TUserMyBikeDirectPhoto[]
+  goods               TUserGoods[]
 
   @@index([userId, ownStatus])
   @@index([ownedAt])
@@ -375,6 +376,25 @@ model TUserMyBikeMaintenanceItem {
 
   @@unique([maintenanceId, type])
   @@index([maintenanceId])
+}
+
+// マイバイクごとのメンテナンス項目の設定。行がない項目は MAINTENANCE_ITEMS_MASTER の既定値を使う。
+// 行がある項目は、その行の点検間隔で既定値を丸ごと置き換える。
+model TUserMyBikeMaintenanceSetting {
+  id           String          @id @default(cuid(2))
+  userMyBikeId String          @map("my_bike_id")
+  type         MaintenanceType @map("maintenance_type")
+
+  recommendedMileageInterval Int?    @map("recommended_mileage_interval") // 点検間隔/km（null: 走行距離の目安なし）
+  recommendedPeriodMonths    Int?    @map("recommended_period_months") // 点検間隔/月（null: 期間の目安なし）
+  isEnabled                  Boolean @default(true) @map("is_enabled") // false: 点検予定・通知の対象外
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  userMyBike TUserMyBike @relation(fields: [userMyBikeId], references: [id], onDelete: Cascade)
+
+  @@unique([userMyBikeId, type])
 }
 
 model TUserMyBikeTouring {

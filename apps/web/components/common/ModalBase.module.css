@@ -35,6 +35,32 @@
   height: 1.25rem;
 }
 
+/* スマホ幅のシート。768px以上は後続の .overlay / .modal の指定が勝つ */
+.overlaySheet {
+  align-items: flex-end;
+}
+
+.modalSheet {
+  height: auto;
+  max-height: calc(100dvh - var(--spacing-8));
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-lg);
+  animation: modalSheetRise 0.24s ease-out;
+}
+
+@keyframes modalSheetRise {
+  from {
+    transform: translateY(1.5rem);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalSheet {
+    animation: none;
+  }
+}
+
 @media (min-width: 768px) {
   .overlay {
     align-items: center;

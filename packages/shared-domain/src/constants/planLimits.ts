@@ -45,8 +45,9 @@ export const PREMIUM_USER_LIMITS = {
  * 利用可否を判定する機能の種別
  *
  * - `hostEvent`: イベントの開催（#345）
+ * - `editMaintenanceSetting`: マイバイクのメンテナンス項目の点検間隔・通知の編集
  */
-export type FeatureKey = 'hostEvent'
+export type FeatureKey = 'hostEvent' | 'editMaintenanceSetting'
 
 /**
  * ロール・プラン別に利用できる機能（true = 利用可）
@@ -59,10 +60,10 @@ export const PLAN_FEATURES: Record<
   'GUEST' | UserPlan | 'ADMIN',
   Readonly<Record<FeatureKey, boolean>>
 > = {
-  GUEST: { hostEvent: false },
-  FREE: { hostEvent: false },
-  PREMIUM: { hostEvent: true },
-  ADMIN: { hostEvent: true },
+  GUEST: { hostEvent: false, editMaintenanceSetting: false },
+  FREE: { hostEvent: false, editMaintenanceSetting: true },
+  PREMIUM: { hostEvent: true, editMaintenanceSetting: true },
+  ADMIN: { hostEvent: true, editMaintenanceSetting: true },
 }
 
 /**

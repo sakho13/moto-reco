@@ -1008,10 +1008,11 @@ paths:
     get:
       summary: ユーザー所有バイクの点検予定取得
       description: |-
-        メンテナンス項目マスタの既定値（推奨走行距離間隔・推奨期間間隔）と、
+        マイバイクの設定を反映した点検間隔（設定がなければメンテナンス項目マスタの既定値）と、
         直近の該当整備記録・現在の総走行距離から、各項目の次回点検時期を算出して
         残りが少ない順（＝到来が早い順）に返す。
         該当する整備記録が無い項目は記録なし（NO_RECORD）として区別できる形で含まれる。
+        通知オフに設定した項目は含まれない。
       tags:
         - user-bikes
       parameters:
@@ -1049,6 +1050,139 @@ paths:
                   message:
                     type: string
                     example: 点検予定取得成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+
+  /api/v1/user-bike/bike/{my-user-bike-id}/maintenance-settings/{maintenance-type}:
+    put:
+      summary: マイバイクのメンテナンス項目設定の更新
+      description: |-
+        メンテナンス項目の点検間隔と通知の有効・無効を、マイバイクごとに設定する。
+        設定した点検間隔は既定値を丸ごと置き換える（null は目安なし）。
+        ゲストアカウントは利用できない（403）。
+      tags:
+        - user-bikes
+      parameters:
+        - in: path
+          name: my-user-bike-id
+          required: true
+          schema:
+            type: string
+          description: ユーザー所有バイクID
+        - in: path
+          name: maintenance-type
+          required: true
+          schema:
+            $ref: '#/components/schemas/MaintenanceType'
+          description: メンテナンス項目の種別
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - recommendedMileageInterval
+                - recommendedPeriodMonths
+                - isEnabled
+              properties:
+                recommendedMileageInterval:
+                  type: integer
+                  nullable: true
+                  minimum: 100
+                  maximum: 100000
+                  description: 点検間隔（km）。null は走行距離の目安なし
+                recommendedPeriodMonths:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  maximum: 120
+                  description: 点検間隔（月）。null は期間の目安なし
+                isEnabled:
+                  type: boolean
+                  description: false の場合は点検予定・通知の対象外
+      responses:
+        '200':
+          description: メンテナンス項目設定更新成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      maintenanceItem:
+                        $ref: '#/components/schemas/MyUserBikeMaintenanceItem'
+                  message:
+                    type: string
+                    example: メンテナンス項目設定更新成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+    delete:
+      summary: マイバイクのメンテナンス項目設定のリセット
+      description: |-
+        メンテナンス項目の設定を削除し、既定値に戻す。設定がなくても成功する。
+        ゲストアカウントは利用できない（403）。
+      tags:
+        - user-bikes
+      parameters:
+        - in: path
+          name: my-user-bike-id
+          required: true
+          schema:
+            type: string
+          description: ユーザー所有バイクID
+        - in: path
+          name: maintenance-type
+          required: true
+          schema:
+            $ref: '#/components/schemas/MaintenanceType'
+          description: メンテナンス項目の種別
+      responses:
+        '200':
+          description: メンテナンス項目設定リセット成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      maintenanceItem:
+                        $ref: '#/components/schemas/MyUserBikeMaintenanceItem'
+                  message:
+                    type: string
+                    example: メンテナンス項目設定リセット成功
         '400':
           $ref: '#/components/responses/Error400'
         '401':
@@ -2683,6 +2817,46 @@ components:
         mileage:
           type: integer
           description: 直近の該当整備記録の走行距離（km）
+
+    MyUserBikeMaintenanceItem:
+      type: object
+      description: マイバイクの設定を反映したメンテナンス項目
+      properties:
+        id:
+          type: string
+          description: '{userBikeId}_{maintenanceType}'
+        type:
+          $ref: '#/components/schemas/MaintenanceType'
+        category:
+          type: string
+        typeName:
+          type: string
+        categoryName:
+          type: string
+        recommendedMileageInterval:
+          type: integer
+          nullable: true
+          description: 設定を反映した点検間隔（km）
+        recommendedPeriodMonths:
+          type: integer
+          nullable: true
+          description: 設定を反映した点検間隔（月）
+        defaultRecommendedMileageInterval:
+          type: integer
+          nullable: true
+          description: 既定の点検間隔（km）
+        defaultRecommendedPeriodMonths:
+          type: integer
+          nullable: true
+          description: 既定の点検間隔（月）
+        isEnabled:
+          type: boolean
+          description: false の場合は点検予定・通知の対象外
+        isCustomized:
+          type: boolean
+          description: マイバイクの設定があるか
+        description:
+          type: string
 
     MyUserBikeMaintenanceScheduleItem:
       type: object

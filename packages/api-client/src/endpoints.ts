@@ -10,6 +10,8 @@ import type {
   ApiResponseFuelLogList,
   ApiResponseMaintenanceLogDetail,
   ApiResponseMaintenanceLogList,
+  ApiResponseMaintenanceItems,
+  ApiResponseMaintenanceSetting,
   ApiResponseUserAuthProviderSwitch,
   ApiResponseUserQuit,
   ApiResponseUserRecover,
@@ -108,6 +110,13 @@ export type ApiEndpoints = {
     GET: SuccessResponse<ApiResponseMaintenanceLogList>
     POST: SuccessResponse<ApiResponseMaintenanceLogDetail>
     PATCH: SuccessResponse<ApiResponseMaintenanceLogDetail>
+  }
+  [key: `/api/v1/user-bike/bike/${string}/maintenance-settings/${string}`]: {
+    PUT: SuccessResponse<ApiResponseMaintenanceSetting>
+    DELETE: SuccessResponse<ApiResponseMaintenanceSetting>
+  }
+  [key: `/api/v1/maintenance/items?myUserBikeId=${string}`]: {
+    GET: SuccessResponse<ApiResponseMaintenanceItems>
   }
 } & {
   [key: `/api/v1/user-bike/bike/${string}/fuel-insights`]: {

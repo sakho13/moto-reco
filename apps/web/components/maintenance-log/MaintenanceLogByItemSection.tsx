@@ -6,6 +6,7 @@ import { formatDate } from '@repo/shared-utils'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
 import styles from './MaintenanceLogByItemSection.module.css'
+import { useMaintenanceItems } from '@/lib/hooks/useMaintenanceItems'
 
 type ItemHistory = {
   performedAt: string
@@ -14,6 +15,7 @@ type ItemHistory = {
 }
 
 type MaintenanceLogByItemSectionProps = {
+  bikeId: string
   logs: ApiResponseMaintenanceLogDetail[]
   currentMileage?: number
   onRegister: () => void
@@ -73,13 +75,27 @@ const formatRecommendedInterval = (
   return parts.length > 0 ? parts.join(' / ') : null
 }
 
+/**
+ * 項目別メンテナンス状況
+ *
+ * @remarks
+ * 推奨間隔・超過判定・「あと○km」は、マイバイクの設定を反映した値
+ * （`useMaintenanceItems`）で行う。設定の取得が終わるまで（取得失敗時も）は
+ * 推奨間隔・超過・残りを出さず、最終実施日だけを表示する。
+ * 通知オフの項目には超過の警告と残りを出さない。
+ */
 export const MaintenanceLogByItemSection = ({
+  bikeId,
   logs,
   currentMileage,
   onRegister,
   noBorder,
 }: MaintenanceLogByItemSectionProps) => {
   const historyMap = buildItemHistoryMap(logs)
+  const { data: itemsData } = useMaintenanceItems(bikeId)
+  const resolvedItems = new Map(
+    (itemsData?.maintenanceItems ?? []).map((item) => [item.type, item])
+  )
 
   const categories = CATEGORY_ORDER.map((cat) => ({
     category: cat,
@@ -106,26 +122,34 @@ export const MaintenanceLogByItemSection = ({
                   const history = historyMap.get(masterItem.type)
                   const latest = history?.[0]
 
+                  const resolved = resolvedItems.get(masterItem.type)
+                  const mileageInterval =
+                    resolved?.recommendedMileageInterval ?? null
+                  const isEnabled = resolved?.isEnabled ?? true
+
                   const overMileage =
+                    isEnabled &&
                     currentMileage !== undefined &&
                     latest &&
-                    masterItem.recommendedMileageInterval !== null
-                      ? currentMileage - latest.mileage >
-                        masterItem.recommendedMileageInterval
+                    mileageInterval !== null
+                      ? currentMileage - latest.mileage > mileageInterval
                       : false
 
-                  const recommendedInterval = formatRecommendedInterval(
-                    masterItem.recommendedMileageInterval,
-                    masterItem.recommendedPeriodMonths
-                  )
+                  const recommendedInterval = resolved
+                    ? formatRecommendedInterval(
+                        mileageInterval,
+                        resolved.recommendedPeriodMonths
+                      )
+                    : null
 
                   const remainingKm =
+                    isEnabled &&
                     currentMileage !== undefined &&
                     latest &&
-                    masterItem.recommendedMileageInterval !== null
+                    mileageInterval !== null
                       ? getRemainingMileage(
                           latest.mileage,
-                          masterItem.recommendedMileageInterval,
+                          mileageInterval,
                           currentMileage
                         )
                       : null

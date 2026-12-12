@@ -39,9 +39,13 @@ export const MAINTENANCE_TYPES = [
 
 export type MaintenanceType = (typeof MAINTENANCE_TYPES)[number]
 
-// メンテナンス項目データ
-export type MaintenanceItem = {
-  id: string // ユニークID: {userBikeId}_{maintenanceType}
+/**
+ * メンテナンス項目の定義（`MAINTENANCE_ITEMS_MASTER` の1件）
+ *
+ * @remarks
+ * 推奨間隔は全車種共通の既定値。null は該当する推奨間隔がないことを表す。
+ */
+export type MaintenanceItemDefinition = {
   type: MaintenanceType
   category: MaintenanceCategory
   typeName: string
@@ -49,6 +53,21 @@ export type MaintenanceItem = {
   recommendedMileageInterval: number | null // 推奨走行距離間隔（km）
   recommendedPeriodMonths: number | null // 推奨期間間隔（月）
   description?: string
+}
+
+/**
+ * マイバイクの設定を反映したメンテナンス項目
+ *
+ * @remarks
+ * `recommendedMileageInterval` / `recommendedPeriodMonths` は設定を反映した値。
+ * 設定がない項目は既定値と同じになる。
+ */
+export type MaintenanceItem = MaintenanceItemDefinition & {
+  id: string // ユニークID: {userBikeId}_{maintenanceType}
+  defaultRecommendedMileageInterval: number | null // 既定の推奨走行距離間隔（km）
+  defaultRecommendedPeriodMonths: number | null // 既定の推奨期間間隔（月）
+  isEnabled: boolean // false: 点検予定・通知の対象外
+  isCustomized: boolean // マイバイクの設定があるか
 }
 
 // API型定義

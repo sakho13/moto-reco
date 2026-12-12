@@ -180,4 +180,32 @@ describe('AccountLimitsValue', () => {
       expect(limits.isOver('apiKey', 999)).toBe(false)
     })
   })
+
+  describe('canUse(editMaintenanceSetting)', () => {
+    test('GUEST は false', () => {
+      expect(
+        AccountLimitsValue.from('GUEST', null).canUse('editMaintenanceSetting')
+      ).toBe(false)
+    })
+
+    test('USER / FREE は true', () => {
+      expect(
+        AccountLimitsValue.from('USER', 'FREE').canUse('editMaintenanceSetting')
+      ).toBe(true)
+    })
+
+    test('USER / PREMIUM は true', () => {
+      expect(
+        AccountLimitsValue.from('USER', 'PREMIUM').canUse(
+          'editMaintenanceSetting'
+        )
+      ).toBe(true)
+    })
+
+    test('ADMIN は true', () => {
+      expect(
+        AccountLimitsValue.from('ADMIN', null).canUse('editMaintenanceSetting')
+      ).toBe(true)
+    })
+  })
 })

@@ -1,0 +1,97 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+}
+
+/* 見出しの直下に寄せる（ModalBase の見出しの下余白を詰める） */
+.defaultText {
+  margin: calc(-1 * var(--spacing-4)) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+}
+
+.lampRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding-top: var(--spacing-3);
+  border-top: 1px solid var(--color-cloud);
+}
+
+.lamp {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-height: 2.75rem;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+/* 見た目はランプが担い、操作と読み上げは重ねたチェックボックスが受ける */
+.lampInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.lampBulb {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: var(--radius-full);
+  background: var(--color-cloud);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25);
+  transition:
+    background-color var(--transition-base),
+    box-shadow var(--transition-base);
+}
+
+.lampInput:checked + .lampBulb {
+  background: var(--color-warning);
+  box-shadow:
+    0 0 0 3px oklch(from var(--color-warning) l c h / 0.3),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.2);
+}
+
+.lampInput:focus-visible + .lampBulb {
+  outline: 2px solid var(--color-product);
+  outline-offset: 3px;
+}
+
+.lampInput:disabled {
+  cursor: not-allowed;
+}
+
+.lampInput:disabled + .lampBulb {
+  opacity: 0.6;
+}
+
+.lampNote {
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+  text-align: right;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-2);
+}
+
+.actionsSingle {
+  grid-template-columns: minmax(0, 1fr);
+}
