@@ -44,16 +44,15 @@ export function useMaintenanceItems(
 }
 
 /**
- * 項目一覧と点検予定（`limit` 違いのキーを含む）のキャッシュを再検証する
+ * 項目一覧と点検予定（`limit` 違いのキーを含む）のキャッシュを、
+ * 表示中のデータを残したまま再検証する
  */
 async function revalidateMaintenanceCaches(bikeId: string): Promise<void> {
   const schedulePrefix = `/api/v1/user-bike/bike/${bikeId}/maintenance-schedule`
   await mutate(
     (key) =>
       typeof key === 'string' &&
-      (key === buildItemsKey(bikeId) || key.startsWith(schedulePrefix)),
-    undefined,
-    { revalidate: true }
+      (key === buildItemsKey(bikeId) || key.startsWith(schedulePrefix))
   ).catch(() => {})
 }
 
