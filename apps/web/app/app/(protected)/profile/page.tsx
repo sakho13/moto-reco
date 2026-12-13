@@ -35,6 +35,13 @@ function ProfileEditPage() {
             <span>認証情報</span>
             <span style={{ color: 'var(--color-inkLight)' }}>›</span>
           </Link>
+          <Link
+            href="/app/profile/notifications"
+            className="flex justify-between items-center text-sm py-2 border-b last:border-b-0"
+          >
+            <span>通知設定</span>
+            <span style={{ color: 'var(--color-inkLight)' }}>›</span>
+          </Link>
           {showsPhotos && (
             <Link
               href="/app/photos"

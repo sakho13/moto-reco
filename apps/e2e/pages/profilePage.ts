@@ -8,13 +8,14 @@ import { completeEmulatorGoogleSignIn } from '../helpers/googleEmulatorPopup'
  * /app/profile に対応。
  * - プロフィールカード (BaseCard title="プロフィール")
  * - プロフィール編集モーダル (ProfileEditModal)
- * - オプションカード (認証情報リンク、プランリンク、MCP接続方法リンク)
+ * - オプションカード (認証情報リンク、通知設定リンク、プランリンク、MCP接続方法リンク)
  * - ログアウトボタン (LogoutButton)
  */
 export class ProfilePage {
   readonly page: Page
   readonly profileCardHeading: Locator
   readonly authInfoLink: Locator
+  readonly notificationSettingsLink: Locator
   readonly planLink: Locator
   readonly logoutButton: Locator
   readonly editButton: Locator
@@ -30,6 +31,9 @@ export class ProfilePage {
       name: 'プロフィール',
     })
     this.authInfoLink = page.getByRole('link', { name: '認証情報' })
+    this.notificationSettingsLink = page.getByRole('link', {
+      name: '通知設定',
+    })
     this.planLink = page.getByRole('link', { name: 'プラン' })
     this.logoutButton = page.getByRole('button', { name: /ログアウト/ })
     this.editButton = page.getByRole('button', { name: 'プロフィールを編集' })

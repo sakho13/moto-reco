@@ -105,6 +105,21 @@
   line-height: 1.6;
 }
 
+.detailLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: var(--spacing-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-product);
+  text-decoration: none;
+}
+
+.detailLink:hover {
+  text-decoration: underline;
+}
+
 .itemTime {
   font-size: 0.6875rem;
   color: var(--color-inkLight);

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { ApiV1Error } from '@repo/shared-domain'
@@ -110,6 +111,15 @@ function MaintenanceSettingsPage() {
             `いま ${currentMileage.toLocaleString('ja-JP')}km。`}
           {canEdit &&
             '項目をタップすると、このバイクの点検間隔と通知を変更できます。'}
+        </p>
+      )}
+      {canEdit && (
+        <p className={styles.description}>
+          いつ知らせるかは
+          <Link href="/app/profile/notifications" className={styles.link}>
+            通知設定
+          </Link>
+          で変えられます。
         </p>
       )}
       {hasItemWithoutRecord && (

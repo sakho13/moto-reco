@@ -133,6 +133,8 @@ function buildBreadcrumbs(pathname: string): BreadcrumbItem[] {
       items.push({ label: '認証情報' })
     } else if (segments[2] === 'plan') {
       items.push({ label: 'プラン' })
+    } else if (segments[2] === 'notifications') {
+      items.push({ label: '通知設定' })
     }
 
     return items

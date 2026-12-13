@@ -30,6 +30,16 @@
   color: var(--color-inkLight);
 }
 
+.link {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-product);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
 .notice {
   margin: 0;
   padding: var(--spacing-3);
