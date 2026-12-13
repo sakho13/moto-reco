@@ -156,6 +156,86 @@ paths:
         '500':
           $ref: '#/components/responses/Error500'
 
+  /api/v1/user/notification-settings:
+    get:
+      summary: 通知設定の取得
+      description: |-
+        ユーザーの通知設定を取得する。保存していなければ既定値を返す。
+        ゲストアカウントも取得できる（常に既定値）。
+      tags:
+        - user
+      responses:
+        '200':
+          description: 通知設定取得成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      notificationSetting:
+                        $ref: '#/components/schemas/NotificationSetting'
+                  message:
+                    type: string
+                    example: 通知設定取得成功
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
+    put:
+      summary: 通知設定の更新
+      description: |-
+        ユーザーの通知設定を保存する。保存済みなら上書きする。
+        ゲストアカウントは利用できない（403）。
+      tags:
+        - user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationSetting'
+      responses:
+        '200':
+          description: 通知設定更新成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      notificationSetting:
+                        $ref: '#/components/schemas/NotificationSetting'
+                  message:
+                    type: string
+                    example: 通知設定更新成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
+
   /api/v1/user/auth/register:
     post:
       summary: ユーザー登録（新規登録または既存ユーザー取得）
@@ -2368,6 +2448,43 @@ components:
           type: string
           description: 使い方の案内を最後まで見た、またはスキップした日時（ISO 8601形式）。閉じていなければ null
           nullable: true
+    NotificationSetting:
+      type: object
+      required:
+        - maintenanceReminder
+      properties:
+        maintenanceReminder:
+          $ref: '#/components/schemas/MaintenanceReminderSetting'
+    MaintenanceReminderSetting:
+      type: object
+      description: メンテナンス通知の設定
+      required:
+        - inApp
+        - email
+        - mileageBefore
+        - daysBefore
+      properties:
+        inApp:
+          type: boolean
+          description: アプリ内で知らせる
+          example: true
+        email:
+          type: boolean
+          description: メールで知らせる（確認済みの通知用メールアドレスがある場合のみ届く）
+          example: true
+        mileageBefore:
+          type: integer
+          minimum: 100
+          maximum: 5000
+          multipleOf: 100
+          description: 点検の何km前に知らせるか（100km単位）
+          example: 500
+        daysBefore:
+          type: integer
+          minimum: 1
+          maximum: 60
+          description: 点検の何日前に知らせるか
+          example: 14
     UserUpdateProfile:
       type: object
       description: 少なくとも1フィールドの指定が必須

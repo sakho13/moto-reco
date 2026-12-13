@@ -36,6 +36,7 @@ import { NotificationEmailVerificationService } from '../services/NotificationEm
 import { UserPlanService } from '../services/UserPlanService'
 import { UserQuitService } from '../services/UserQuitService'
 import { UserService } from '../services/UserService'
+import userNotificationSettings from './user/notificationSettings'
 
 const user = new Hono()
 
@@ -637,5 +638,7 @@ user.patch(
     })
   }
 )
+
+user.route('/', userNotificationSettings)
 
 export default user
