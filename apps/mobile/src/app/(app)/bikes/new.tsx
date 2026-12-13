@@ -25,7 +25,7 @@ export default function NewBikeScreen() {
   const router = useRouter()
   const { colors, fontSizes } = useAppTheme()
   const { profile } = useAuth()
-  const { selectBike, refreshBikes } = useActiveBike()
+  const { refreshBikes } = useActiveBike()
   const [values, setValues] = useState(() => createEmptyBikeRegisterForm())
   const [errors, setErrors] = useState<BikeRegisterFormErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
@@ -42,10 +42,7 @@ export default function NewBikeScreen() {
 
     setSubmitting(true)
     try {
-      const myUserBikeId = await registerUserBike(
-        buildBikeRegisterRequest(result.parsed)
-      )
-      selectBike(myUserBikeId)
+      await registerUserBike(buildBikeRegisterRequest(result.parsed))
       await refreshBikes()
       router.back()
     } catch (error: unknown) {
