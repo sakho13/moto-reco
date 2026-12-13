@@ -49,7 +49,7 @@ const toNumber = (value: string): number | null => {
  * @remarks
  * メーター風の数値入力に、`step` 刻みで増減する − / ＋ と、
  * よく使う値の候補（`clearLabel` があれば「目安なし」も）を添える。
- * − / ＋ は `step` の倍数に揃え、`min`〜`max` の範囲に収める。
+ * − / ＋ と入力欄での ↑ / ↓ キーは `step` の倍数に揃え、`min`〜`max` の範囲に収める。
  */
 export function IntervalDial({
   id,
@@ -113,6 +113,11 @@ export function IntervalDial({
             value={value}
             placeholder="—"
             onChange={(event) => onChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+              event.preventDefault()
+              stepBy(event.key === 'ArrowUp' ? 1 : -1)
+            }}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
             disabled={disabled}

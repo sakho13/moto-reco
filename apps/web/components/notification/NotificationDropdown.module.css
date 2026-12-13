@@ -105,6 +105,12 @@
   line-height: 1.6;
 }
 
+/* 日付や数値の途中で折り返さない。収まらない長さの語だけ途中で折る */
+.detailBodyReminder {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 .detailLink {
   display: inline-flex;
   align-items: center;

@@ -69,8 +69,11 @@
   margin: 0 0 4px;
 }
 
-.itemBodyMultiline {
+/* 日付や数値の途中で折り返さない。収まらない長さの語だけ途中で折る */
+.itemBodyReminder {
   white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .itemTime {
@@ -79,11 +82,14 @@
   margin: 0;
 }
 
+.itemButtonWithLink {
+  padding-bottom: var(--spacing-1);
+}
+
 .itemLink {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  margin-top: calc(-1 * var(--spacing-3));
   padding: 0 1rem;
   font-size: 0.8125rem;
   font-weight: 500;

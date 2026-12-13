@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation'
 
 const TYPE_LABEL: Record<string, string> = {
   FOLLOWED: 'フォロー',
-  BIKE_MAINTENANCE_REMINDER: 'メンテナンス通知',
+  BIKE_MAINTENANCE_REMINDER: 'メンテナンス',
 }
 
 const TYPE_COLOR: Record<string, string> = {

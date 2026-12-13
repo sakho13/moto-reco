@@ -149,13 +149,13 @@ function NotificationsPage() {
             >
               <button
                 type="button"
-                className={styles.itemButton}
+                className={`${styles.itemButton} ${item.reminderBikeId ? styles.itemButtonWithLink : ''}`}
                 onClick={() => handleMarkRead(item)}
               >
                 <div className={styles.itemContent}>
                   <p className={styles.itemTitle}>{item.title}</p>
                   <p
-                    className={`${styles.itemBody} ${item.isMaintenanceReminder ? styles.itemBodyMultiline : ''}`}
+                    className={`${styles.itemBody} ${item.isMaintenanceReminder ? styles.itemBodyReminder : ''}`}
                   >
                     {item.body}
                   </p>

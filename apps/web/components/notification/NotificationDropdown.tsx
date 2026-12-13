@@ -144,7 +144,11 @@ export function NotificationDropdown({ onClose }: Props) {
           <p className={styles.detailTime}>
             {formatRelativeTime(selectedItem.createdAt)}
           </p>
-          <p className={styles.detailBody}>{selectedItem.body}</p>
+          <p
+            className={`${styles.detailBody} ${selectedItem.reminderBikeId ? styles.detailBodyReminder : ''}`}
+          >
+            {selectedItem.body}
+          </p>
           {selectedItem.reminderBikeId && (
             <Link
               href={`/app/my-bike/${selectedItem.reminderBikeId}`}
