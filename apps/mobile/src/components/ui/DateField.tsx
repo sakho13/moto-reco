@@ -1,6 +1,5 @@
 import DateTimePicker, {
   DateTimePickerAndroid,
-  type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker'
 import { Platform, Pressable, Text, View } from 'react-native'
 import { formatDate } from '@repo/shared-utils'
@@ -47,9 +46,7 @@ export function DateField({
       value: value ?? initialDate(maximumDate),
       mode: 'date',
       maximumDate,
-      onChange: (event: DateTimePickerEvent, date?: Date) => {
-        if (event.type === 'set' && date) onChange(date)
-      },
+      onValueChange: (_event, date) => onChange(date),
     })
   }
 
@@ -87,9 +84,7 @@ export function DateField({
         maximumDate={maximumDate}
         disabled={disabled}
         accentColor={colors.product}
-        onChange={(_event: DateTimePickerEvent, date?: Date) => {
-          if (date) onChange(date)
-        }}
+        onValueChange={(_event, date) => onChange(date)}
       />
     ) : (
       <Pressable
