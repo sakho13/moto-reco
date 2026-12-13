@@ -47,6 +47,7 @@ const PREMIUM_MESSAGES: LimitMessages = {
 const FEATURE_DENIED_MESSAGES: Record<FeatureKey, string> = {
   hostEvent: 'イベントの開催はプレミアムプランで利用できます',
   editMaintenanceSetting: '点検間隔の設定は本登録すると利用できます',
+  maintenanceReminder: 'メンテナンスの通知は本登録すると利用できます',
 }
 
 /**

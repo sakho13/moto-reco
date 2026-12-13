@@ -208,4 +208,44 @@ describe('AccountLimitsValue', () => {
       ).toBe(true)
     })
   })
+
+  describe('canUse(maintenanceReminder)', () => {
+    test('GUEST は false', () => {
+      expect(
+        AccountLimitsValue.from('GUEST', null).canUse('maintenanceReminder')
+      ).toBe(false)
+    })
+
+    test('USER / FREE は true', () => {
+      expect(
+        AccountLimitsValue.from('USER', 'FREE').canUse('maintenanceReminder')
+      ).toBe(true)
+    })
+
+    test('USER / PREMIUM は true', () => {
+      expect(
+        AccountLimitsValue.from('USER', 'PREMIUM').canUse('maintenanceReminder')
+      ).toBe(true)
+    })
+
+    test('plan が null の USER は true', () => {
+      expect(
+        AccountLimitsValue.from('USER', null).canUse('maintenanceReminder')
+      ).toBe(true)
+    })
+
+    test('ADMIN は true', () => {
+      expect(
+        AccountLimitsValue.from('ADMIN', null).canUse('maintenanceReminder')
+      ).toBe(true)
+    })
+
+    test('featureDeniedMessage は本登録への案内', () => {
+      expect(
+        AccountLimitsValue.from('GUEST', null).featureDeniedMessage(
+          'maintenanceReminder'
+        )
+      ).toBe('メンテナンスの通知は本登録すると利用できます')
+    })
+  })
 })
