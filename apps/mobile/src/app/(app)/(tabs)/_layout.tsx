@@ -1,11 +1,10 @@
 import { Tabs } from 'expo-router'
-import Bike from 'lucide-react-native/icons/bike'
 import Fuel from 'lucide-react-native/icons/fuel'
 import UserRound from 'lucide-react-native/icons/user-round'
 import { useAppTheme } from '@/theme'
 
 /**
- * 下部タブ（給油履歴・愛車・アカウント）
+ * 下部タブ（給油履歴・アカウント）
  */
 export default function TabsLayout() {
   const { colors } = useAppTheme()
@@ -29,13 +28,6 @@ export default function TabsLayout() {
         options={{
           title: '給油履歴',
           tabBarIcon: ({ color, size }) => <Fuel color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="bikes"
-        options={{
-          title: '愛車',
-          tabBarIcon: ({ color, size }) => <Bike color={color} size={size} />,
         }}
       />
       <Tabs.Screen

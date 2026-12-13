@@ -48,7 +48,6 @@ export default function NewBikeScreen() {
       selectBike(myUserBikeId)
       await refreshBikes()
       router.back()
-      router.navigate('/')
     } catch (error: unknown) {
       setFormError(
         getErrorMessage(

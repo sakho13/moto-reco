@@ -29,6 +29,7 @@ export default function AppLayout() {
             name="fuel-logs/[fuelLogId]"
             options={{ title: '給油の記録' }}
           />
+          <Stack.Screen name="bikes/index" options={{ title: '愛車' }} />
           <Stack.Screen
             name="bikes/new"
             options={{ title: '愛車を登録', presentation: 'modal' }}
