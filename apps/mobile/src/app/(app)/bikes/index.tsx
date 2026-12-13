@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { FlatList, RefreshControl, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppButton } from '@/components/ui/AppButton'
 import { LoadingView } from '@/components/ui/LoadingView'
 import { MessageView } from '@/components/ui/MessageView'
@@ -15,6 +16,7 @@ import { useAppTheme } from '@/theme'
 export default function BikeListScreen() {
   const router = useRouter()
   const { colors, spacing } = useAppTheme()
+  const insets = useSafeAreaInsets()
   const { bikes, activeBike, isLoading, error, refreshBikes } = useActiveBike()
   const [isRefreshing, setIsRefreshing] = useState(false)
 
@@ -89,7 +91,7 @@ export default function BikeListScreen() {
           colors={[colors.product]}
         />
       }
-      contentContainerStyle={{ flexGrow: 1 }}
+      contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom }}
     />
   )
 }

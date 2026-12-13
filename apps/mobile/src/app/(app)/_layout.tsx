@@ -3,6 +3,11 @@ import { ActiveBikeProvider } from '@/features/bike/ActiveBikeProvider'
 import { FuelLogsProvider } from '@/features/fuelLog/FuelLogsProvider'
 import { useAppTheme } from '@/theme'
 
+/** リンクから直接開いた画面の下に、戻り先として下部タブの画面を置く */
+export const unstable_settings = {
+  anchor: '(tabs)',
+}
+
 /**
  * ログイン後の画面のまとまり
  */

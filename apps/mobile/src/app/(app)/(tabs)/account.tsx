@@ -64,7 +64,11 @@ export default function AccountScreen() {
         <SectionTitle>愛車</SectionTitle>
         <LinkRow
           label="愛車の管理"
-          value={isBikesLoading || bikesError ? undefined : `${bikes.length}台`}
+          value={
+            bikes.length > 0 || (!isBikesLoading && !bikesError)
+              ? `${bikes.length}台`
+              : undefined
+          }
           onPress={() => router.push('/bikes')}
         />
       </View>

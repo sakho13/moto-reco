@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, Text } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import useSWR from 'swr'
 import { ApiV1Error } from '@repo/shared-domain'
 import { ETC_DEVICE_TYPE_LABELS } from '@repo/shared-types'
@@ -25,6 +26,7 @@ const UNSET = '未設定'
 export default function BikeDetailScreen() {
   const router = useRouter()
   const { colors, spacing, fontSizes, fontWeights } = useAppTheme()
+  const insets = useSafeAreaInsets()
   const { myUserBikeId } = useLocalSearchParams<{ myUserBikeId: string }>()
   const { data, error, isLoading, mutate } = useSWR(
     myUserBikeId ? getUserBikeDetailPath(myUserBikeId) : null,
@@ -104,7 +106,11 @@ export default function BikeDetailScreen() {
             colors={[colors.product]}
           />
         }
-        contentContainerStyle={{ padding: spacing[4], gap: spacing[2] }}
+        contentContainerStyle={{
+          padding: spacing[4],
+          paddingBottom: spacing[4] + insets.bottom,
+          gap: spacing[2],
+        }}
       >
         <Text
           style={{
