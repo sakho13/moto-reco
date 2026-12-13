@@ -50,7 +50,7 @@ const createIntegerRule = (label: string) => ({
       : Promise.reject(new Error(`${label}は整数で入力してください`)),
 })
 
-const getInitialValues = (row: MaintenanceSettingRow): SettingForm => ({
+const toFormValues = (row: MaintenanceSettingRow): SettingForm => ({
   recommendedMileageInterval: row.setting
     ? row.setting.recommendedMileageInterval
     : row.defaultMileageInterval,
@@ -105,7 +105,14 @@ export function MaintenanceSettingTable({
     return true
   }
 
+  /**
+   * 編集モーダルを開く
+   *
+   * @remarks
+   * フォームのインスタンスはモーダルを閉じた後も値を保持するため、開くたびに対象項目の値を入れる。
+   */
   const openEditor = (row: MaintenanceSettingRow) => {
+    form.setFieldsValue(toFormValues(row))
     setEditing(row)
     setModalOpen(true)
   }
@@ -241,7 +248,6 @@ export function MaintenanceSettingTable({
             key={editing.type}
             form={form}
             layout="vertical"
-            initialValues={getInitialValues(editing)}
             onFinish={(values) => void handleSave(values)}
             style={{ marginTop: 16 }}
           >
