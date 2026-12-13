@@ -245,6 +245,7 @@ GitHubリポジトリの Settings > Secrets and variables > Actions で設定。
 | `switch-traffic.yml` | 手動（workflow_dispatch） | 指定リビジョンへトラフィック100%切り替え |
 | `every-pr-check.yml` | PRオープン/更新 | lint・build・test（PostgreSQL / Firebase Emulator使用） |
 | `purge-quit-users.yml` | 週次cron（毎週月曜04:00 JST）＋手動（workflow_dispatch） | 猶予期間(30日)を超過した退会ユーザーの完全削除バッチAPI（`POST /api/internal/purge-quit-users`）をHTTPで呼び出す |
+| `maintenance-reminders.yml` | 日次cron（毎日08:00 JST）＋手動（workflow_dispatch。`mode`を選べる） | メンテナンス通知バッチAPI（`POST /api/internal/maintenance-reminders`）をHTTPで呼び出す。Secrets未登録なら何もせず終わる |
 
 ### 完全削除バッチ（purge-quit-users.yml）
 
@@ -270,6 +271,56 @@ PurgeUserService
 - 認証はDB管理の`MSystemApiKey`テーブルによるハッシュ照合（環境変数ではない）。発行・失効は管理者専用API/UI（`motoreco-admin`の`/system-api-keys`）で行う。
 - ワークフロー内で参照する平文キーはGitHub Secretsの`INTERNAL_PURGE_SECRET`に登録する（登録作業はリポジトリ管理者が別途実施する）。
 - 対象ユーザーが1件失敗してもバッチ全体は継続する（ユーザー単位でtry/catch）。
+
+### メンテナンス通知バッチ（maintenance-reminders.yml）
+
+点検時期が近い項目と過ぎた項目を、毎日1回まとめてアプリ内通知とメールで知らせる。完全削除バッチと同じく、GitHub Actionsのscheduleから`motoreco-admin`の内部バッチAPIを呼ぶ。呼び出し先URLも同じVariables `ADMIN_API_BASE_URL`を使う。
+
+判定のルールは`01_domain/bike_maintenance.md`の「メンテナンスの通知」、テーブルは`02_design/db_schema.md`の「メンテナンスの通知」を参照。
+
+```
+GitHub Actions (schedule: 毎日08:00 JST / workflow_dispatch)
+  │ HTTP POST ?mode=notify|baseline|dryRun (Authorization: Bearer <システムAPIキー>)
+  ▼
+Cloud Run (motoreco-admin)
+  POST /api/internal/maintenance-reminders
+  │ MSystemApiKeyのハッシュ照合で認証（IP制限ミドルウェアの対象外）
+  ▼
+MaintenanceReminderBatchService
+  1. 対象ユーザーを取り出す（ACTIVE・ゲスト以外・アプリ内かメールがオン・OWNのバイクあり）
+  2. バイクごとにMaintenanceReminderEvaluationService（@repo/shared-domain）で判定
+  3. トランザクション内でTUserMyBikeMaintenanceReminderを入れ、
+     実際に入った分だけTNotificationをバイク1台につき1件作る
+  4. コミット後、メールをユーザー1人につき1通にまとめて送り（@repo/email / Resend）、emailSentAtを入れる
+  5. 件数（対象のバイク数・作った通知の数・送ったメールの数・失敗したユーザーID）を返す
+```
+
+- 認証は完全削除バッチと同じく`MSystemApiKey`のハッシュ照合。このバッチ用のキーを別に発行し、平文キーをGitHub Secretsの`INTERNAL_MAINTENANCE_REMINDER_SECRET`に登録する。
+- `INTERNAL_MAINTENANCE_REMINDER_SECRET`が未登録なら、ワークフローはAPIを呼ばずに正常終了する。リリースの手順が終わるまで、毎日の実行を止めておくため。
+- 二重に呼ばれても、送った記録のユニーク制約で同じ通知は作らない。
+- 対象ユーザーが1人失敗してもバッチ全体は継続する（ユーザー単位でtry/catch）。
+- admin は判定に`@repo/shared-domain`、メールの送信に`@repo/email`を使う。admin のCloud Runには`RESEND_API_KEY` / `RESEND_FROM_EMAIL`を渡す（Secret Managerの`resend-api-key` / `resend-from-email`。`motoreco-web`と同じシークレット）。
+
+**mode（クエリ）**
+
+| `mode` | 送った記録 | アプリ内通知 | メール | 使う場面 |
+|--------|----------|------------|-------|---------|
+| `notify`（既定） | 入れる | 作る | 送る | 毎日の実行 |
+| `baseline` | 入れる | 作らない | 送らない | リリース後の最初の1回 |
+| `dryRun` | 入れない | 作らない | 送らない | 件数と内容の確認。送るはずの内容を返す |
+
+`baseline`は、リリースの時点ですでに当てはまる項目を「送った」扱いにする。過去に点検時期を過ぎた項目の通知が、リリース直後にまとめて届くのを避けるため。
+
+**リリース時の手順**（リポジトリ管理者がこの順に行う）
+
+1. 通常のデプロイフローでweb・adminをデプロイし、`run-migration.yml`でマイグレーション（`20261213094521_add_maintenance_reminder`）を流す。adminはタグのデプロイ時点で新しいリビジョンに切り替わる。
+2. webの動作を確かめ、`switch-traffic.yml`でトラフィックを切り替える。
+3. adminの管理画面（`/system-api-keys`）でこのバッチ用のシステムAPIキーを発行し、GitHub Secretsの`INTERNAL_MAINTENANCE_REMINDER_SECRET`に登録する。
+4. `maintenance-reminders.yml`を手動実行し、`mode=dryRun`で対象の件数を確かめる。
+5. 手動実行で`mode=baseline`を流す。
+6. 翌日から毎日の実行（`mode=notify`）に任せる。
+
+手順3で登録した時点から毎日の実行が動く。3〜5は、08:00 JSTの実行をまたがないように続けて行う。`baseline`より先に毎日の実行が走ると、当てはまる項目の通知がまとめて届く。
 
 ---
 
