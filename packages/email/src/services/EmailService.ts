@@ -1,5 +1,6 @@
 import { EmailType, type EmailPayloadByType } from '../domain/email'
 import type { EmailRepository } from '../interfaces/EmailRepository'
+import { MaintenanceReminderEmail } from '../templates/MaintenanceReminderEmail'
 import { NotificationEmailVerificationEmail } from '../templates/NotificationEmailVerificationEmail'
 import { UserQuitEmail } from '../templates/UserQuitEmail'
 import { WelcomeEmail } from '../templates/WelcomeEmail'
@@ -30,6 +31,14 @@ export class EmailService {
     if (type === EmailType.USER_QUIT) {
       const message = new UserQuitEmail(
         payload as EmailPayloadByType['USER_QUIT']
+      ).build()
+      await this.emailRepository.send(message)
+      return
+    }
+
+    if (type === EmailType.MAINTENANCE_REMINDER) {
+      const message = new MaintenanceReminderEmail(
+        payload as EmailPayloadByType['MAINTENANCE_REMINDER']
       ).build()
       await this.emailRepository.send(message)
       return
