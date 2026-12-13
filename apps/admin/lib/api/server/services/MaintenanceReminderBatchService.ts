@@ -367,7 +367,9 @@ export class MaintenanceReminderBatchService {
         bikes: notifiedBikes.map(({ evaluation, items }) => ({
           myUserBikeId: evaluation.bike.myUserBikeId,
           bikeName: evaluation.bikeName,
-          currentMileage: evaluation.bike.currentMileage,
+          currentMileage: this._formatter.includesMileage(items)
+            ? evaluation.bike.currentMileage
+            : null,
           items: items.map((item) => ({
             typeName: item.typeName,
             stage: item.stage,

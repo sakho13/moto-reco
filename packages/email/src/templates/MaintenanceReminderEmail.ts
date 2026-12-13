@@ -93,7 +93,10 @@ export class MaintenanceReminderEmail {
         description: item.detail,
         badge: STAGE_BADGE[item.stage],
       })),
-      note: `走行距離は最後に記録した ${bike.currentMileage.toLocaleString('ja-JP')}km をもとにしています。`,
+      note:
+        bike.currentMileage === null
+          ? undefined
+          : `走行距離は最後に記録した ${bike.currentMileage.toLocaleString('ja-JP')}km をもとにしています。`,
     })
   }
 

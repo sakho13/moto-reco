@@ -264,6 +264,21 @@ describe('メンテナンス通知メール', () => {
     )
   })
 
+  test('走行距離が null のバイクには、走行距離をもとにした旨を出さない', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload({
+        bikes: [buildMaintenanceReminderBike({ currentMileage: null })],
+      })
+    )
+
+    const html = sentHtml(send)
+    expect(html).toContain('CB400SF')
+    expect(html).not.toContain('走行距離は最後に記録した')
+  })
+
   test('バイクが1台なら、点検予定のボタンはその愛車の画面へ飛び、IDはURLエンコードされる', async () => {
     const { service, send } = buildService()
 

@@ -27,20 +27,39 @@ export class MaintenanceReminderMessageFormatter {
   }
 
   /**
-   * アプリ内通知の本文（1項目1行と、判定に使った総走行距離）
+   * アプリ内通知の本文
+   *
+   * @remarks
+   * 1項目1行で、時期を過ぎた項目を先に並べる（同じ段階の中は渡された順）。
+   * 走行距離の目安を使う項目があるときだけ、空行のあとに判定に使った総走行距離を添える。
    */
   public body(
     items: readonly MaintenanceReminderItem[],
     currentMileage: number
   ): string {
-    const lines = items.map(
+    const lines = [
+      ...items.filter((item) => item.stage === 'OVERDUE'),
+      ...items.filter((item) => item.stage !== 'OVERDUE'),
+    ].map(
       (item) => `${item.typeName}${TYPE_NAME_SEPARATOR}${this.detail(item)}`
     )
+    if (!this.includesMileage(items)) {
+      return lines.join('\n')
+    }
     return [
       ...lines,
       '',
       `走行距離は最後に記録した ${this.formatNumber(currentMileage)}km をもとにしています`,
     ].join('\n')
+  }
+
+  /**
+   * 走行距離の目安を使う項目があるか（本文に走行距離の文を添えるか）
+   */
+  public includesMileage(items: readonly MaintenanceReminderItem[]): boolean {
+    return items.some(
+      (item) => item.dueMileage !== null && item.remainingMileage !== null
+    )
   }
 
   /**

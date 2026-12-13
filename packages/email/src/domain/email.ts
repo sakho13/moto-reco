@@ -43,8 +43,8 @@ export type MaintenanceReminderEmailItem = {
 export type MaintenanceReminderEmailBike = {
   myUserBikeId: string
   bikeName: string
-  /** 判定に使った総走行距離（km） */
-  currentMileage: number
+  /** 判定に使った総走行距離（km）。走行距離の目安を使う項目がなければ null で、注記を出さない */
+  currentMileage: number | null
   items: MaintenanceReminderEmailItem[]
 }
 

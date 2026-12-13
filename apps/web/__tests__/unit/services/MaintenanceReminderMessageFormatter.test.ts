@@ -119,33 +119,89 @@ describe('MaintenanceReminderMessageFormatter', () => {
     )
   })
 
-  test('body は1項目1行で並べ、空行のあとに判定に使った走行距離を添える', () => {
-    const body = formatter.body(
-      [
-        itemOf({
-          dueMileage: 12500,
-          remainingMileage: 320,
-          dueDate: DUE_DATE,
-          remainingDays: 12,
-        }),
-        itemOf({
-          type: 'BRAKE_FLUID',
-          typeName: 'ブレーキ液',
-          stage: 'OVERDUE',
-          dueDate: DUE_DATE,
-          remainingDays: -12,
-        }),
-      ],
-      12180
-    )
+  describe('body', () => {
+    test('1項目1行で、時期を過ぎた項目を先に並べ、空行のあとに判定に使った走行距離を添える', () => {
+      const body = formatter.body(
+        [
+          itemOf({
+            dueMileage: 12500,
+            remainingMileage: 320,
+            dueDate: DUE_DATE,
+            remainingDays: 12,
+          }),
+          itemOf({
+            type: 'BRAKE_FLUID',
+            typeName: 'ブレーキ液',
+            stage: 'OVERDUE',
+            dueDate: DUE_DATE,
+            remainingDays: -12,
+          }),
+        ],
+        12180
+      )
 
-    expect(body).toBe(
-      [
-        'エンジンオイル　あと 320km（12,500km） / 2027年1月10日まで（あと 12日）',
-        'ブレーキ液　2027年1月10日（12日超過）',
-        '',
-        '走行距離は最後に記録した 12,180km をもとにしています',
-      ].join('\n')
-    )
+      expect(body).toBe(
+        [
+          'ブレーキ液　2027年1月10日（12日超過）',
+          'エンジンオイル　あと 320km（12,500km） / 2027年1月10日まで（あと 12日）',
+          '',
+          '走行距離は最後に記録した 12,180km をもとにしています',
+        ].join('\n')
+      )
+    })
+
+    test('同じ段階の項目は渡された順のまま並べる', () => {
+      const body = formatter.body(
+        [
+          itemOf({ typeName: 'A', stage: 'UPCOMING', remainingDays: 3 }),
+          itemOf({ typeName: 'B', stage: 'OVERDUE', remainingDays: -1 }),
+          itemOf({ typeName: 'C', stage: 'UPCOMING', remainingDays: 5 }),
+          itemOf({ typeName: 'D', stage: 'OVERDUE', remainingDays: -2 }),
+        ].map((item) => ({ ...item, dueDate: DUE_DATE })),
+        12180
+      )
+
+      expect(body.split('\n').map((line) => line.split('　')[0])).toEqual([
+        'B',
+        'D',
+        'A',
+        'C',
+      ])
+    })
+
+    test('走行距離の目安を使う項目がなければ、走行距離の文を添えない', () => {
+      const body = formatter.body(
+        [
+          itemOf({
+            typeName: 'ブレーキ液',
+            stage: 'OVERDUE',
+            dueDate: DUE_DATE,
+            remainingDays: -12,
+          }),
+        ],
+        12180
+      )
+
+      expect(body).toBe('ブレーキ液　2027年1月10日（12日超過）')
+    })
+  })
+
+  describe('includesMileage', () => {
+    test('走行距離の目安を使う項目が1つでもあれば true', () => {
+      expect(
+        formatter.includesMileage([
+          itemOf({ dueDate: DUE_DATE, remainingDays: 3 }),
+          itemOf({ dueMileage: 12500, remainingMileage: 320 }),
+        ])
+      ).toBe(true)
+    })
+
+    test('期間の目安だけの項目なら false', () => {
+      expect(
+        formatter.includesMileage([
+          itemOf({ dueDate: DUE_DATE, remainingDays: 3 }),
+        ])
+      ).toBe(false)
+    })
   })
 })

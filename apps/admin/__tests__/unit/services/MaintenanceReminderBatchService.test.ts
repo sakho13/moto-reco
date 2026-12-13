@@ -199,6 +199,9 @@ describe('MaintenanceReminderBatchService.run()', () => {
       detail: vi.fn(
         (item: MaintenanceReminderItem) => `あと ${item.remainingMileage}km`
       ),
+      includesMileage: vi.fn((items: readonly MaintenanceReminderItem[]) =>
+        items.some((item) => item.dueMileage !== null)
+      ),
     } as unknown as MaintenanceReminderMessageFormatter
     emailSender = { sendByType: vi.fn().mockResolvedValue(undefined) }
   })
@@ -449,6 +452,31 @@ describe('MaintenanceReminderBatchService.run()', () => {
       expect(repository.markEmailSent).toHaveBeenCalledWith(
         ['reminder-1'],
         expect.any(Date)
+      )
+    })
+
+    test('期間の目安だけの項目を知らせるバイクは、メールに走行距離を渡さない', async () => {
+      const users = [buildUser('user-1')]
+      const bikes = [buildBike('user-1', 'bike-1')]
+      setEvaluation('bike-1', [
+        buildItem({
+          type: 'BRAKE_FLUID',
+          typeName: 'ブレーキフルード',
+          dueMileage: null,
+          remainingMileage: null,
+          dueDate: new Date('2026-12-20T15:00:00.000Z'),
+          remainingDays: 7,
+        }),
+      ])
+      const { repository } = createFakeRepository(users, bikes)
+
+      await buildService(repository).run({ now: NOW, mode: 'notify' })
+
+      expect(emailSender.sendByType).toHaveBeenCalledWith(
+        'MAINTENANCE_REMINDER',
+        expect.objectContaining({
+          bikes: [expect.objectContaining({ currentMileage: null })],
+        })
       )
     })
 
