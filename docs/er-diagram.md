@@ -153,6 +153,17 @@ erDiagram
     datetime updatedAt
   }
 
+  TUserMyBikeMaintenanceSetting {
+    string   id                         PK
+    string   userMyBikeId               FK
+    enum     type                       "BRAKE_FLUID | ENGINE_OIL | ..."
+    int      recommendedMileageInterval "nullable"
+    int      recommendedPeriodMonths    "nullable"
+    boolean  isEnabled
+    datetime createdAt
+    datetime updatedAt
+  }
+
   TUserMyBikeTouring {
     string   id             PK
     string   userMyBikeId   FK
@@ -291,6 +302,7 @@ erDiagram
 
   TUserMyBike       ||--o{ TUserMyBikeFuelLog      : "has fuel logs (1:N)"
   TUserMyBike       ||--o{ TUserMyBikeMaintenance  : "has maintenance logs (1:N)"
+  TUserMyBike       ||--o{ TUserMyBikeMaintenanceSetting : "has maintenance settings (1:N)"
   TUserMyBike       ||--o{ TUserMyBikeTouring      : "has tourings (1:N)"
   TUserMyBike       ||--o{ TUserMyBikeTouringPlan  : "has touring plans (1:N)"
   TUserMyBike       ||--o{ TUserMyBikeHistory      : "has histories (1:N)"

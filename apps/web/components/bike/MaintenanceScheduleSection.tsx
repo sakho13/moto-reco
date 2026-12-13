@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import type { ApiResponseMaintenanceScheduleItem } from '@repo/shared-types'
 import styles from './MaintenanceScheduleSection.module.css'
+import { useCanEditMaintenanceSetting } from '@/lib/hooks/useCanEditMaintenanceSetting'
 import { useMaintenanceSchedule } from '@/lib/hooks/useMaintenanceSchedule'
 
 const DISPLAY_COUNT = 3
@@ -44,12 +45,14 @@ function formatRemaining(item: ApiResponseMaintenanceScheduleItem): string {
  * マスタに推奨間隔が無い（NO_INTERVAL）項目は算出根拠が無く、
  * 推測で「あと◯km」を出すと誤解を招くためここには出さない
  * （全項目はメンテナンス履歴画面のリンクから確認できる）。
+ * 点検間隔の設定画面へのリンクは、編集できるユーザーにだけ出す。
  *
  * データ取得中・取得エラー時はセクションごと出さない
  * （空カード・エラー表示・スケルトンは作らない）。
  */
 export function MaintenanceScheduleSection({ bikeId }: Props) {
   const { data, error } = useMaintenanceSchedule(bikeId, FETCH_LIMIT)
+  const { canEdit } = useCanEditMaintenanceSetting()
 
   if (error || data === undefined) return null
 
@@ -91,13 +94,24 @@ export function MaintenanceScheduleSection({ bikeId }: Props) {
         </ul>
       )}
 
-      <Link
-        href={`/app/my-bike/${bikeId}/maintenance-logs`}
-        className={styles.footerLink}
-      >
-        メンテナンス履歴を見る
-        <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
-      </Link>
+      <div className={styles.footer}>
+        <Link
+          href={`/app/my-bike/${bikeId}/maintenance-logs`}
+          className={styles.footerLink}
+        >
+          メンテナンス履歴を見る
+          <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
+        </Link>
+        {canEdit && (
+          <Link
+            href={`/app/my-bike/${bikeId}/maintenance-settings`}
+            className={styles.footerLink}
+          >
+            点検間隔を設定
+            <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
+          </Link>
+        )}
+      </div>
     </section>
   )
 }

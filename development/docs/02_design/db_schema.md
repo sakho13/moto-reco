@@ -22,6 +22,7 @@ erDiagram
     TMyBike ||--o{ TUserBikeFuel : "給油履歴"
     TMyBike ||--o{ TUserMyBikeMaintenance : "メンテナンス履歴"
     TUserMyBikeMaintenance ||--o{ TUserMyBikeMaintenanceItem : "メンテナンス項目"
+    TMyBike ||--o{ TUserMyBikeMaintenanceSetting : "メンテナンス項目の設定"
     TMyBike ||--o{ TUserBikeLiability : "自賠責保険"
     TMyBike ||--o{ TUserBikeInsurance : "任意保険"
     TMyBike ||--o{ TUserBikeInspection : "車検履歴"
@@ -134,6 +135,15 @@ erDiagram
         float value
     }
 
+    TUserMyBikeMaintenanceSetting {
+        string id PK
+        string myBikeId FK
+        MaintenanceType maintenanceType "myBikeIdと合わせて一意"
+        int recommendedMileageInterval "nullは走行距離の目安なし"
+        int recommendedPeriodMonths "nullは期間の目安なし"
+        boolean isEnabled "falseは点検予定・通知の対象外"
+    }
+
     TUserBikeLiability {
         string id PK
         string myBikeId FK
@@ -213,6 +223,16 @@ erDiagram
 - 復帰時（`POST /api/v1/user/auth/recover`、非認証の公開エンドポイント）: 受け取ったトークンをハッシュ化して`recoveryTokenHash`と照合し、`purgeAt`を超過していなければ`MUser`/`MAuthProvider`を有効化し`TUserQuit.status`を`RECOVERED`にしてワンタイム化する。
 - 完全削除バッチ（`POST /api/v1/internal/purge-quit-users`、週次でGitHub Actionsから呼び出し）: `status=QUIT AND purgeAt <= now()`の`TUserQuit`を対象に、Storage実ファイル・DB（Cascade）・Firebase Authアカウントを完全に物理削除する。このAPIは`MSystemApiKey`のハッシュ照合による専用ミドルウェアで保護する（管理者専用API/UIで発行・失効を行う）。
 
+### メンテナンス項目の設定（TUserMyBikeMaintenanceSetting）
+
+- メンテナンス項目の名前・カテゴリ・既定の点検間隔は、DBではなく定数`MAINTENANCE_ITEMS_MASTER`（`packages/shared-types/src/domain/maintenanceItems.ts`）で持つ。
+- マイバイクごとに、項目の点検間隔（km・月）と通知のオン・オフを変えられる。変えた項目だけ1行を持ち、行がない項目は既定値を使う。
+- 行がある項目は、その行の点検間隔で既定値を丸ごと置き換える。`null`は「その目安なし」を表し、既定値を引き継ぐ意味ではない。行を削除すると既定に戻る。
+- `isEnabled=false`の項目は、点検予定（`GET /api/v1/user-bike/bike/{id}/maintenance-schedule`）と通知の対象から外す。整備記録の登録には影響しない。
+- マイバイク（TMyBike）に紐づけるため、バイクを売却しても次のオーナーには引き継がれない。
+- 編集（`PUT` / `DELETE /api/v1/user-bike/bike/{id}/maintenance-settings/{maintenanceType}`）はFREE・PREMIUM・ADMINのみ。ゲストは閲覧だけできる（`PLAN_FEATURES.editMaintenanceSetting`）。
+- 管理画面からは`GET /api/admin/my-bikes/{id}`（`maintenanceSettings`）で読み、`PUT` / `DELETE /api/admin/my-bikes/{id}/maintenance-settings/{maintenanceType}`で書く。入力の範囲は利用者向けAPIと同じ`MaintenanceSettingUpdateRequestSchema`で検証する。
+
 ### 使い方の案内を閉じた記録（TUserGuideTourDismissal）
 
 - 使い方の案内（吹き出しツアー）を最後まで見た、またはスキップしたユーザーだけ1行を持つ。行がなければ、未使用の機能がある間はホームで案内を出す。
@@ -234,13 +254,14 @@ erDiagram
 | MAuthProvider    | 認証情報を格納するマスターテーブル（1ユーザー1行）         | ✅       |
 | MCompany         | 会社マスターテーブル（バイクメーカー/グッズメーカーを`categories`で兼用。旧`MManufacturer`は#464で統合済み） | ✅       |
 | MBike            | バイク車種マスターテーブル（同じシリーズでも年式別）     | ✅       |
-| MMaintenanceType | メンテナンス種類情報を格納するマスターテーブル           | ✅       |
+| MMaintenanceType | 車種ごとの推奨メンテナンス間隔のマスターテーブル（テーブルのみ定義済み。データの投入経路がなく、アプリからは参照していない） | ⚠️ 未使用 |
 | MGoodsModel      | グッズ型番マスターテーブル（メーカー・カテゴリ・Amazon ASIN/楽天商品IDを保持） | ✅       |
 | TUserBike        | 物理的なバイクの実体（車台番号で識別）                   | ✅       |
 | TUserMyBike      | ユーザー視点の「マイバイク」（所有履歴・ニックネーム等） | ✅       |
 | TUserMyBikeFuelLog | マイバイクの給油履歴情報を格納するテーブル             | ✅       |
 | TUserMyBikeMaintenance | マイバイクのメンテナンス履歴情報を格納するテーブル   | ✅       |
 | TUserMyBikeMaintenanceItem | メンテナンス項目ごとの入力値を格納するテーブル | ✅       |
+| TUserMyBikeMaintenanceSetting | マイバイクごとのメンテナンス項目の点検間隔・通知のオン・オフ | ✅       |
 | TUserGoods       | ユーザーが購入したグッズ（マイバイクへの取り付けは任意）を格納するテーブル | ✅       |
 | TUserQuit        | ユーザーの退会・復帰・完全削除予定日時を管理するテーブル | ✅       |
 | TUserGuideTourDismissal | ユーザーが使い方の案内を閉じた日時を記録するテーブル（閉じたユーザーだけ1行） | ✅       |

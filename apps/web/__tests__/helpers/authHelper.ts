@@ -65,7 +65,7 @@ export async function createGuestUser(): Promise<{
  */
 export async function testAuthRequired(
   endpoint: string,
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   body?: unknown
 ): Promise<void> {
   const options: RequestInit = {

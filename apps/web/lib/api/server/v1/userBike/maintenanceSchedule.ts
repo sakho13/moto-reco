@@ -9,6 +9,7 @@ import {
 import { honoAuthMiddleware } from '../../middlewares/honoAuth'
 import { zodValidateQuery } from '../../middlewares/zodValidation'
 import { PrismaMaintenanceLogRepository } from '../../repositories/PrismaMaintenanceLogRepository'
+import { PrismaMaintenanceSettingRepository } from '../../repositories/PrismaMaintenanceSettingRepository'
 import { PrismaMyUserBikeRepository } from '../../repositories/PrismaMyUserBikeRepository'
 import { MaintenanceScheduleService } from '../../services/MaintenanceScheduleService'
 
@@ -22,6 +23,7 @@ const userBikeMaintenanceSchedule = new Hono().basePath(
  * 点検予定（メンテナンス項目ごとの次回時期）を、残りが少ない順に取得する。
  * クエリパラメータ:
  *   - limit: 上位N件に絞る（任意）
+ *   - include-disabled: true のとき通知オフの項目も含める（任意）
  */
 userBikeMaintenanceSchedule.get(
   '/',
@@ -36,13 +38,15 @@ userBikeMaintenanceSchedule.get(
     const maintenanceLogRepo = new PrismaMaintenanceLogRepository(prisma)
     const service = new MaintenanceScheduleService(
       myUserBikeRepo,
-      maintenanceLogRepo
+      maintenanceLogRepo,
+      new PrismaMaintenanceSettingRepository(prisma)
     )
 
     const forecasts = await service.getMaintenanceSchedule({
       myUserBikeId: createMyUserBikeId(myUserBikeId),
       userId: userEntity.id,
       limit: query.limit,
+      includeDisabled: query['include-disabled'] === 'true',
     })
 
     return c.json<SuccessResponse<ApiResponseMaintenanceScheduleList>>(

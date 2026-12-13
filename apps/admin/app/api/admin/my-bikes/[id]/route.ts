@@ -30,6 +30,15 @@ export async function GET(request: NextRequest, { params }: Params) {
       tourings: {
         orderBy: { startDate: 'desc' },
       },
+      maintenanceSettings: {
+        select: {
+          type: true,
+          recommendedMileageInterval: true,
+          recommendedPeriodMonths: true,
+          isEnabled: true,
+          updatedAt: true,
+        },
+      },
     },
   })
 

@@ -16,6 +16,13 @@ export const MaintenanceScheduleQuerySchema = z.object({
       `limitは${MAINTENANCE_TYPES.length}以下で指定してください`
     )
     .optional(),
+  'include-disabled': z
+    .enum(['true', 'false'], {
+      errorMap: () => ({
+        message: 'include-disabledはtrueまたはfalseで指定してください',
+      }),
+    })
+    .optional(),
 })
 
 export type MaintenanceScheduleQuery = z.infer<
