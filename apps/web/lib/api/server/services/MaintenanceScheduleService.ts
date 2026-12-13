@@ -18,6 +18,8 @@ type GetMaintenanceScheduleParams = {
   userId: UserId
   /** 上位N件に絞る場合に指定 */
   limit?: number
+  /** true のとき通知オフの項目も含める */
+  includeDisabled?: boolean
   /** 算出基準時刻。テスト時以外は省略してよい（省略時は現在時刻） */
   now?: Date
 }
@@ -31,7 +33,7 @@ type GetMaintenanceScheduleParams = {
  * このクラスはリポジトリからの取得・アクセス権限チェック・
  * 項目の引き渡しのみを担う。
  * 項目はマイバイクの設定（点検間隔）を反映したもので、
- * 通知オフ（`isEnabled === false`）の項目は算出の対象から除く。
+ * 通知オフ（`isEnabled === false`）の項目は、`includeDisabled` を指定しない限り算出の対象から除く。
  */
 export class MaintenanceScheduleService {
   constructor(
@@ -63,14 +65,14 @@ export class MaintenanceScheduleService {
       await this.maintenanceSettingRepository.findMaintenanceSettings(
         params.myUserBikeId
       )
-    const enabledItems = this.resolutionService
+    const targetItems = this.resolutionService
       .resolve(MAINTENANCE_ITEMS_MASTER, settings)
-      .filter((item) => item.isEnabled)
+      .filter((item) => params.includeDisabled || item.isEnabled)
 
     const forecasts = this.calculationService.calculate({
       currentMileage: myUserBike.totalMileage,
       now: params.now ?? new Date(),
-      masterItems: enabledItems,
+      masterItems: targetItems,
       maintenanceLogs: logs.map((log) => ({
         performedAt: log.performedAt,
         mileage: log.mileage,

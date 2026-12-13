@@ -3,7 +3,7 @@ import {
   type MaintenanceScheduleLogSummary,
 } from '@repo/shared-domain'
 import type {
-  ApiResponseMaintenanceLogDetail,
+  ApiResponseMaintenanceScheduleList,
   MaintenanceItem,
   MaintenanceScheduleForecast,
 } from '@repo/shared-types'
@@ -56,15 +56,26 @@ const clampRatio = (value: number): number => Math.min(1, Math.max(0, value))
 
 const formatKm = (value: number): string => value.toLocaleString('ja-JP')
 
-/** 整備記録の一覧を、点検予定の算出に使う形へ変換する */
+/**
+ * 点検予定の各項目の前回の記録を、点検予定の算出に使う整備記録の形へ変換する
+ *
+ * @remarks
+ * 前回の記録がない項目は含めない。
+ */
 export function toScheduleLogs(
-  logs: readonly ApiResponseMaintenanceLogDetail[]
+  schedule: ApiResponseMaintenanceScheduleList
 ): MaintenanceScheduleLogSummary[] {
-  return logs.map((log) => ({
-    performedAt: new Date(log.performedAt),
-    mileage: log.mileage,
-    types: log.items.map((logItem) => logItem.maintenanceType),
-  }))
+  return schedule.flatMap((forecast) =>
+    forecast.lastRecord
+      ? [
+          {
+            performedAt: new Date(forecast.lastRecord.performedAt),
+            mileage: forecast.lastRecord.mileage,
+            types: [forecast.type],
+          },
+        ]
+      : []
+  )
 }
 
 function forecastWith(

@@ -23,6 +23,7 @@ const userBikeMaintenanceSchedule = new Hono().basePath(
  * 点検予定（メンテナンス項目ごとの次回時期）を、残りが少ない順に取得する。
  * クエリパラメータ:
  *   - limit: 上位N件に絞る（任意）
+ *   - include-disabled: true のとき通知オフの項目も含める（任意）
  */
 userBikeMaintenanceSchedule.get(
   '/',
@@ -45,6 +46,7 @@ userBikeMaintenanceSchedule.get(
       myUserBikeId: createMyUserBikeId(myUserBikeId),
       userId: userEntity.id,
       limit: query.limit,
+      includeDisabled: query['include-disabled'] === 'true',
     })
 
     return c.json<SuccessResponse<ApiResponseMaintenanceScheduleList>>(

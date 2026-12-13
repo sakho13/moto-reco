@@ -262,6 +262,51 @@ describe('Maintenance Schedule API Endpoints', () => {
       expect(json.data).toHaveLength(18)
     })
 
+    test('include-disabled=trueのときは通知オフの項目も前回の記録とともに含まれる', async () => {
+      await createTestMaintenanceLog(token, myUserBikeId, {
+        performedAt: '2024-01-01T00:00:00.000Z',
+        mileage: 8500,
+        items: [{ maintenanceType: 'ENGINE_OIL', value: 1 }],
+      })
+      await putSetting({
+        recommendedMileageInterval: 3000,
+        recommendedPeriodMonths: null,
+        isEnabled: false,
+      })
+
+      const res = await app.request(
+        `/api/v1/user-bike/bike/${myUserBikeId}/maintenance-schedule?include-disabled=true`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+      const json = await res.json()
+      expect(res.status).toBe(200)
+      expect(json.data).toHaveLength(19)
+
+      const engineOil = (
+        json.data as Array<
+          ScheduleItem & {
+            lastRecord: { performedAt: string; mileage: number } | null
+          }
+        >
+      ).find((d) => d.type === 'ENGINE_OIL')
+      expect(engineOil?.lastRecord).toEqual({
+        performedAt: '2024-01-01T00:00:00.000Z',
+        mileage: 8500,
+      })
+      expect(engineOil?.remainingMileage).toBe(1500)
+    })
+
+    test('include-disabledがtrue・false以外の場合は400となる', async () => {
+      const res = await app.request(
+        `/api/v1/user-bike/bike/${myUserBikeId}/maintenance-schedule?include-disabled=yes`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      )
+
+      const json = await res.json()
+      expect(res.status).toBe(400)
+      expectValidationError(json)
+    })
+
     test('リセットすると再び点検予定に含まれる', async () => {
       await putSetting({
         recommendedMileageInterval: 3000,

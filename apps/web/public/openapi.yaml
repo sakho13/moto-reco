@@ -1012,7 +1012,7 @@ paths:
         直近の該当整備記録・現在の総走行距離から、各項目の次回点検時期を算出して
         残りが少ない順（＝到来が早い順）に返す。
         該当する整備記録が無い項目は記録なし（NO_RECORD）として区別できる形で含まれる。
-        通知オフに設定した項目は含まれない。
+        通知オフに設定した項目は、include-disabled=true を指定したときだけ含まれる。
       tags:
         - user-bikes
       parameters:
@@ -1029,6 +1029,14 @@ paths:
             minimum: 1
             maximum: 19
           description: 上位N件に絞り込む（任意）
+        - in: query
+          name: include-disabled
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          description: trueのとき通知オフの項目も含める（任意。省略時はfalse）
       responses:
         '200':
           description: 点検予定取得成功

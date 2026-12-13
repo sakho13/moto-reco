@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { MaintenanceScheduleLogSummary } from '@repo/shared-domain'
 import type {
-  ApiResponseMaintenanceLogDetail,
+  ApiResponseMaintenanceScheduleList,
   MaintenanceItem,
 } from '@repo/shared-types'
 import {
@@ -43,25 +43,39 @@ function oilLog(
 }
 
 describe('toScheduleLogs', () => {
-  it('整備記録を実施日・走行距離・項目の種別に変換する', () => {
-    const logs: ApiResponseMaintenanceLogDetail[] = [
+  it('前回の記録がある項目だけを、実施日・走行距離・項目の種別に変換する', () => {
+    const schedule: ApiResponseMaintenanceScheduleList = [
       {
-        maintenanceLogId: 'log-1',
-        performedAt: '2026-10-15T12:00:00Z',
-        mileage: 10980,
-        memo: null,
-        items: [
-          { maintenanceType: 'ENGINE_OIL', value: null },
-          { maintenanceType: 'OIL_CLEANER', value: null },
-        ],
+        type: 'ENGINE_OIL',
+        category: 'ENGINE',
+        typeName: 'エンジンオイル',
+        categoryName: 'エンジン',
+        basis: 'MILEAGE',
+        remainingMileage: 1500,
+        dueDate: null,
+        remainingDays: null,
+        lastRecord: { performedAt: '2026-10-15T12:00:00Z', mileage: 10980 },
+        status: 'OK',
+      },
+      {
+        type: 'OIL_CLEANER',
+        category: 'ENGINE',
+        typeName: 'オイルフィルター',
+        categoryName: 'エンジン',
+        basis: null,
+        remainingMileage: null,
+        dueDate: null,
+        remainingDays: null,
+        lastRecord: null,
+        status: 'NO_RECORD',
       },
     ]
 
-    expect(toScheduleLogs(logs)).toEqual([
+    expect(toScheduleLogs(schedule)).toEqual([
       {
         performedAt: new Date('2026-10-15T12:00:00Z'),
         mileage: 10980,
-        types: ['ENGINE_OIL', 'OIL_CLEANER'],
+        types: ['ENGINE_OIL'],
       },
     ])
   })
