@@ -50,7 +50,7 @@ describe('MaintenanceReminderMessageFormatter', () => {
         itemOf({ dueMileage: 12500, remainingMileage: 320 })
       )
 
-      expect(detail).toBe('あと 320km（12,500km）')
+      expect(detail).toBe('あと\u00A0320km（12,500km）')
     })
 
     test('残りの数値も桁区切りで表す', () => {
@@ -58,7 +58,7 @@ describe('MaintenanceReminderMessageFormatter', () => {
         itemOf({ dueMileage: 12500, remainingMileage: 1500 })
       )
 
-      expect(detail).toBe('あと 1,500km（12,500km）')
+      expect(detail).toBe('あと\u00A01,500km（12,500km）')
     })
 
     test('残りが 0 のときは、次の点検の走行距離に達したことを表す', () => {
@@ -66,7 +66,7 @@ describe('MaintenanceReminderMessageFormatter', () => {
         itemOf({ stage: 'OVERDUE', dueMileage: 12500, remainingMileage: 0 })
       )
 
-      expect(detail).toBe('12,500km に達しました')
+      expect(detail).toBe('12,500km\u00A0に達しました')
     })
 
     test('超過しているときは、超過した距離と次の点検の走行距離を表す', () => {
@@ -74,7 +74,7 @@ describe('MaintenanceReminderMessageFormatter', () => {
         itemOf({ stage: 'OVERDUE', dueMileage: 12500, remainingMileage: -180 })
       )
 
-      expect(detail).toBe('180km 超過（12,500km）')
+      expect(detail).toBe('180km\u00A0超過（12,500km）')
     })
   })
 
@@ -84,7 +84,7 @@ describe('MaintenanceReminderMessageFormatter', () => {
         itemOf({ dueDate: DUE_DATE, remainingDays: 12 })
       )
 
-      expect(detail).toBe('2027年1月10日まで（あと 12日）')
+      expect(detail).toBe('2027年1月10日まで（あと\u00A012日）')
     })
 
     test('残りが 0 日のときは、今日であることを表す', () => {
@@ -104,7 +104,7 @@ describe('MaintenanceReminderMessageFormatter', () => {
     })
   })
 
-  test('detail は走行距離と期間の両方があれば「 / 」でつなぐ', () => {
+  test('detail は走行距離と期間の両方があれば「/」でつなぎ、「/」は前の文の行末に残す', () => {
     const detail = formatter.detail(
       itemOf({
         dueMileage: 12500,
@@ -115,7 +115,7 @@ describe('MaintenanceReminderMessageFormatter', () => {
     )
 
     expect(detail).toBe(
-      'あと 320km（12,500km） / 2027年1月10日まで（あと 12日）'
+      'あと\u00A0320km（12,500km）\u00A0/ 2027年1月10日まで（あと\u00A012日）'
     )
   })
 
@@ -143,7 +143,7 @@ describe('MaintenanceReminderMessageFormatter', () => {
       expect(body).toBe(
         [
           'ブレーキ液　2027年1月10日（12日超過）',
-          'エンジンオイル　あと 320km（12,500km） / 2027年1月10日まで（あと 12日）',
+          'エンジンオイル　あと\u00A0320km（12,500km）\u00A0/ 2027年1月10日まで（あと\u00A012日）',
           '',
           '走行距離は最後に記録した 12,180km をもとにしています',
         ].join('\n')

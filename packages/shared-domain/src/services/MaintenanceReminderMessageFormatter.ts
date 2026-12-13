@@ -4,8 +4,11 @@ import { toJstCalendarDate } from './maintenanceScheduleMath'
 /** 本文で項目名と detail の間に入れる全角スペース */
 const TYPE_NAME_SEPARATOR = '　'
 
-/** detail で走行距離と期間の文をつなぐ区切り */
-const DETAIL_SEPARATOR = ' / '
+/** 改行しない空白。数値と前後の語のあいだで行が分かれないようにする */
+const NBSP = '\u00A0'
+
+/** detail で走行距離と期間の文をつなぐ区切り（「/」は前の文の行末に残す） */
+const DETAIL_SEPARATOR = `${NBSP}/ `
 
 /**
  * メンテナンス通知の文面を組み立てるドメインサービス
@@ -79,18 +82,18 @@ export class MaintenanceReminderMessageFormatter {
   private mileageDetail(dueMileage: number, remainingMileage: number): string {
     const due = `${this.formatNumber(dueMileage)}km`
     if (remainingMileage > 0) {
-      return `あと ${this.formatNumber(remainingMileage)}km（${due}）`
+      return `あと${NBSP}${this.formatNumber(remainingMileage)}km（${due}）`
     }
     if (remainingMileage === 0) {
-      return `${due} に達しました`
+      return `${due}${NBSP}に達しました`
     }
-    return `${this.formatNumber(-remainingMileage)}km 超過（${due}）`
+    return `${this.formatNumber(-remainingMileage)}km${NBSP}超過（${due}）`
   }
 
   private periodDetail(dueDate: Date, remainingDays: number): string {
     const date = this.formatDate(dueDate)
     if (remainingDays > 0) {
-      return `${date}まで（あと ${this.formatNumber(remainingDays)}日）`
+      return `${date}まで（あと${NBSP}${this.formatNumber(remainingDays)}日）`
     }
     if (remainingDays === 0) {
       return `${date}（今日）`
