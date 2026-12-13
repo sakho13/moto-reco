@@ -7,10 +7,12 @@ import Link from 'next/link'
 
 const TYPE_LABEL: Record<string, string> = {
   FOLLOWED: 'フォロー',
+  BIKE_MAINTENANCE_REMINDER: 'メンテナンス通知',
 }
 
 const TYPE_COLOR: Record<string, string> = {
   FOLLOWED: 'blue',
+  BIKE_MAINTENANCE_REMINDER: 'orange',
 }
 
 type NotificationRow = BaseRecord & {
@@ -49,7 +51,7 @@ export default function NotificationListPage() {
         <Table.Column
           dataIndex="type"
           title="種別"
-          width={120}
+          width={150}
           render={(v: string) => (
             <Tag color={TYPE_COLOR[v] ?? 'default'}>{TYPE_LABEL[v] ?? v}</Tag>
           )}

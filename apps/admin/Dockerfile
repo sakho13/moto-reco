@@ -13,7 +13,9 @@ RUN corepack enable && corepack prepare pnpm@11.5.0 --activate
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/admin/package.json ./apps/admin/
 COPY packages/database/package.json ./packages/database/
+COPY packages/email/package.json ./packages/email/
 COPY packages/firebase-auth-server/package.json ./packages/firebase-auth-server/
+COPY packages/shared-domain/package.json ./packages/shared-domain/
 COPY packages/shared-types/package.json ./packages/shared-types/
 COPY packages/shared-utils/package.json ./packages/shared-utils/
 COPY packages/eslint-config/package.json ./packages/eslint-config/

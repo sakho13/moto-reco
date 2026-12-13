@@ -144,12 +144,18 @@ importers:
       '@repo/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@repo/email':
+        specifier: workspace:*
+        version: link:../../packages/email
       '@repo/firebase-auth-server':
         specifier: workspace:*
         version: link:../../packages/firebase-auth-server
       '@repo/markdown':
         specifier: workspace:*
         version: link:../../packages/markdown
+      '@repo/shared-domain':
+        specifier: workspace:*
+        version: link:../../packages/shared-domain
       '@repo/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
