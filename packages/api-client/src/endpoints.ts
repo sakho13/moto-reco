@@ -5,7 +5,6 @@ import type {
   ApiResponseManufacturer,
   ApiResponseUserBikeList,
   ApiResponseUserBikeDetail,
-  ApiResponseUserBikeRegister,
   ApiResponseFuelLogDetail,
   ApiResponseFuelLogList,
   ApiResponseMaintenanceLogDetail,
@@ -83,7 +82,7 @@ export type ApiEndpoints = {
     GET: SuccessResponse<ApiResponseBikesOngoingTourings>
   }
   '/api/v1/user-bike/register': {
-    POST: SuccessResponse<ApiResponseUserBikeRegister>
+    POST: SuccessResponse<ApiResponseUserBikeDetail>
   }
   '/api/v1/user-goods': {
     GET: SuccessResponse<ApiResponseUserGoodsList>

@@ -74,12 +74,11 @@ export default function FuelLogListScreen() {
     return (
       <MessageView
         title="愛車が登録されていません"
-        description="給油を記録するには、先に Web 版で愛車を登録してください。登録後に下のボタンで読み込み直せます。"
+        description="給油を記録するには、先に愛車を登録してください。"
       >
         <AppButton
-          label="読み込み直す"
-          variant="secondary"
-          onPress={() => void refreshBikes()}
+          label="愛車を登録"
+          onPress={() => router.push('/bikes/new')}
         />
       </MessageView>
     )
