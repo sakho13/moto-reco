@@ -5,11 +5,13 @@ import type {
   ApiResponseManufacturer,
   ApiResponseUserBikeList,
   ApiResponseUserBikeDetail,
-  ApiResponseUserBikeRegister,
   ApiResponseFuelLogDetail,
   ApiResponseFuelLogList,
   ApiResponseMaintenanceLogDetail,
   ApiResponseMaintenanceLogList,
+  ApiResponseMaintenanceItems,
+  ApiResponseMaintenanceSetting,
+  ApiResponseNotificationSetting,
   ApiResponseUserAuthProviderSwitch,
   ApiResponseUserQuit,
   ApiResponseUserRecover,
@@ -43,6 +45,10 @@ export type ApiEndpoints = {
   '/api/v1/user/profile': {
     GET: SuccessResponse<ApiResponseUserProfile>
     PATCH: SuccessResponse<ApiResponseUserProfile>
+  }
+  '/api/v1/user/notification-settings': {
+    GET: SuccessResponse<ApiResponseNotificationSetting>
+    PUT: SuccessResponse<ApiResponseNotificationSetting>
   }
   '/api/v1/user/guide-tour': {
     GET: SuccessResponse<ApiResponseGuideTour>
@@ -81,7 +87,7 @@ export type ApiEndpoints = {
     GET: SuccessResponse<ApiResponseBikesOngoingTourings>
   }
   '/api/v1/user-bike/register': {
-    POST: SuccessResponse<ApiResponseUserBikeRegister>
+    POST: SuccessResponse<ApiResponseUserBikeDetail>
   }
   '/api/v1/user-goods': {
     GET: SuccessResponse<ApiResponseUserGoodsList>
@@ -108,6 +114,13 @@ export type ApiEndpoints = {
     GET: SuccessResponse<ApiResponseMaintenanceLogList>
     POST: SuccessResponse<ApiResponseMaintenanceLogDetail>
     PATCH: SuccessResponse<ApiResponseMaintenanceLogDetail>
+  }
+  [key: `/api/v1/user-bike/bike/${string}/maintenance-settings/${string}`]: {
+    PUT: SuccessResponse<ApiResponseMaintenanceSetting>
+    DELETE: SuccessResponse<ApiResponseMaintenanceSetting>
+  }
+  [key: `/api/v1/maintenance/items?myUserBikeId=${string}`]: {
+    GET: SuccessResponse<ApiResponseMaintenanceItems>
   }
 } & {
   [key: `/api/v1/user-bike/bike/${string}/fuel-insights`]: {

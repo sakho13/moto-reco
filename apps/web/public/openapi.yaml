@@ -156,6 +156,86 @@ paths:
         '500':
           $ref: '#/components/responses/Error500'
 
+  /api/v1/user/notification-settings:
+    get:
+      summary: 通知設定の取得
+      description: |-
+        ユーザーの通知設定を取得する。保存していなければ既定値を返す。
+        ゲストアカウントも取得できる（常に既定値）。
+      tags:
+        - user
+      responses:
+        '200':
+          description: 通知設定取得成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      notificationSetting:
+                        $ref: '#/components/schemas/NotificationSetting'
+                  message:
+                    type: string
+                    example: 通知設定取得成功
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
+    put:
+      summary: 通知設定の更新
+      description: |-
+        ユーザーの通知設定を保存する。保存済みなら上書きする。
+        ゲストアカウントは利用できない（403）。
+      tags:
+        - user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationSetting'
+      responses:
+        '200':
+          description: 通知設定更新成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      notificationSetting:
+                        $ref: '#/components/schemas/NotificationSetting'
+                  message:
+                    type: string
+                    example: 通知設定更新成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
+
   /api/v1/user/auth/register:
     post:
       summary: ユーザー登録（新規登録または既存ユーザー取得）
@@ -1008,10 +1088,11 @@ paths:
     get:
       summary: ユーザー所有バイクの点検予定取得
       description: |-
-        メンテナンス項目マスタの既定値（推奨走行距離間隔・推奨期間間隔）と、
+        マイバイクの設定を反映した点検間隔（設定がなければメンテナンス項目マスタの既定値）と、
         直近の該当整備記録・現在の総走行距離から、各項目の次回点検時期を算出して
         残りが少ない順（＝到来が早い順）に返す。
         該当する整備記録が無い項目は記録なし（NO_RECORD）として区別できる形で含まれる。
+        通知オフに設定した項目は、include-disabled=true を指定したときだけ含まれる。
       tags:
         - user-bikes
       parameters:
@@ -1028,6 +1109,14 @@ paths:
             minimum: 1
             maximum: 19
           description: 上位N件に絞り込む（任意）
+        - in: query
+          name: include-disabled
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          description: trueのとき通知オフの項目も含める（任意。省略時はfalse）
       responses:
         '200':
           description: 点検予定取得成功
@@ -1049,6 +1138,139 @@ paths:
                   message:
                     type: string
                     example: 点検予定取得成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+
+  /api/v1/user-bike/bike/{my-user-bike-id}/maintenance-settings/{maintenance-type}:
+    put:
+      summary: マイバイクのメンテナンス項目設定の更新
+      description: |-
+        メンテナンス項目の点検間隔と通知の有効・無効を、マイバイクごとに設定する。
+        設定した点検間隔は既定値を丸ごと置き換える（null は目安なし）。
+        ゲストアカウントは利用できない（403）。
+      tags:
+        - user-bikes
+      parameters:
+        - in: path
+          name: my-user-bike-id
+          required: true
+          schema:
+            type: string
+          description: ユーザー所有バイクID
+        - in: path
+          name: maintenance-type
+          required: true
+          schema:
+            $ref: '#/components/schemas/MaintenanceType'
+          description: メンテナンス項目の種別
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - recommendedMileageInterval
+                - recommendedPeriodMonths
+                - isEnabled
+              properties:
+                recommendedMileageInterval:
+                  type: integer
+                  nullable: true
+                  minimum: 100
+                  maximum: 100000
+                  description: 点検間隔（km）。null は走行距離の目安なし
+                recommendedPeriodMonths:
+                  type: integer
+                  nullable: true
+                  minimum: 1
+                  maximum: 120
+                  description: 点検間隔（月）。null は期間の目安なし
+                isEnabled:
+                  type: boolean
+                  description: false の場合は点検予定・通知の対象外
+      responses:
+        '200':
+          description: メンテナンス項目設定更新成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      maintenanceItem:
+                        $ref: '#/components/schemas/MyUserBikeMaintenanceItem'
+                  message:
+                    type: string
+                    example: メンテナンス項目設定更新成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+    delete:
+      summary: マイバイクのメンテナンス項目設定のリセット
+      description: |-
+        メンテナンス項目の設定を削除し、既定値に戻す。設定がなくても成功する。
+        ゲストアカウントは利用できない（403）。
+      tags:
+        - user-bikes
+      parameters:
+        - in: path
+          name: my-user-bike-id
+          required: true
+          schema:
+            type: string
+          description: ユーザー所有バイクID
+        - in: path
+          name: maintenance-type
+          required: true
+          schema:
+            $ref: '#/components/schemas/MaintenanceType'
+          description: メンテナンス項目の種別
+      responses:
+        '200':
+          description: メンテナンス項目設定リセット成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      maintenanceItem:
+                        $ref: '#/components/schemas/MyUserBikeMaintenanceItem'
+                  message:
+                    type: string
+                    example: メンテナンス項目設定リセット成功
         '400':
           $ref: '#/components/responses/Error400'
         '401':
@@ -2226,6 +2448,43 @@ components:
           type: string
           description: 使い方の案内を最後まで見た、またはスキップした日時（ISO 8601形式）。閉じていなければ null
           nullable: true
+    NotificationSetting:
+      type: object
+      required:
+        - maintenanceReminder
+      properties:
+        maintenanceReminder:
+          $ref: '#/components/schemas/MaintenanceReminderSetting'
+    MaintenanceReminderSetting:
+      type: object
+      description: メンテナンス通知の設定
+      required:
+        - inApp
+        - email
+        - mileageBefore
+        - daysBefore
+      properties:
+        inApp:
+          type: boolean
+          description: アプリ内で知らせる
+          example: true
+        email:
+          type: boolean
+          description: メールで知らせる（確認済みの通知用メールアドレスがある場合のみ届く）
+          example: true
+        mileageBefore:
+          type: integer
+          minimum: 100
+          maximum: 5000
+          multipleOf: 100
+          description: 点検の何km前に知らせるか（100km単位）
+          example: 500
+        daysBefore:
+          type: integer
+          minimum: 1
+          maximum: 60
+          description: 点検の何日前に知らせるか
+          example: 14
     UserUpdateProfile:
       type: object
       description: 少なくとも1フィールドの指定が必須
@@ -2683,6 +2942,46 @@ components:
         mileage:
           type: integer
           description: 直近の該当整備記録の走行距離（km）
+
+    MyUserBikeMaintenanceItem:
+      type: object
+      description: マイバイクの設定を反映したメンテナンス項目
+      properties:
+        id:
+          type: string
+          description: '{userBikeId}_{maintenanceType}'
+        type:
+          $ref: '#/components/schemas/MaintenanceType'
+        category:
+          type: string
+        typeName:
+          type: string
+        categoryName:
+          type: string
+        recommendedMileageInterval:
+          type: integer
+          nullable: true
+          description: 設定を反映した点検間隔（km）
+        recommendedPeriodMonths:
+          type: integer
+          nullable: true
+          description: 設定を反映した点検間隔（月）
+        defaultRecommendedMileageInterval:
+          type: integer
+          nullable: true
+          description: 既定の点検間隔（km）
+        defaultRecommendedPeriodMonths:
+          type: integer
+          nullable: true
+          description: 既定の点検間隔（月）
+        isEnabled:
+          type: boolean
+          description: false の場合は点検予定・通知の対象外
+        isCustomized:
+          type: boolean
+          description: マイバイクの設定があるか
+        description:
+          type: string
 
     MyUserBikeMaintenanceScheduleItem:
       type: object

@@ -1,14 +1,16 @@
 import type {
   MaintenanceItem,
-  MaintenanceScheduleBasis,
   MaintenanceScheduleForecast,
   MaintenanceScheduleLastRecord,
   MaintenanceScheduleStatus,
   MaintenanceType,
 } from '@repo/shared-types'
-
-/** 1日のミリ秒数 */
-const MS_PER_DAY = 24 * 60 * 60 * 1000
+import {
+  calculateMileageSchedule,
+  calculatePeriodSchedule,
+  findLastMaintenanceLog,
+  MS_PER_DAY,
+} from './maintenanceScheduleMath'
 
 /**
  * 進捗率（経過分 ÷ 推奨間隔）がこの値以上になったら「まもなく」と判定する。
@@ -17,12 +19,11 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000
 const UPCOMING_THRESHOLD_RATIO = 0.8
 
 /**
- * 点検予定の算出対象となるメンテナンス項目マスタ情報
+ * 点検予定の算出対象となるメンテナンス項目情報
  *
  * @remarks
- * #151（メンテナンス項目マスタのDB管理化）が完了した場合、呼び出し側が
- * 定数（`MAINTENANCE_ITEMS_MASTER`）の代わりにリポジトリから組み立てて
- * 渡せばよく、このサービス自体の変更は不要な設計としている。
+ * 呼び出し側は、マイバイクの設定を反映した推奨間隔を渡す
+ * （`MaintenanceItemResolutionService` を参照）。
  */
 export type MaintenanceScheduleMasterItem = Pick<
   MaintenanceItem,
@@ -79,55 +80,16 @@ type InternalForecast = MaintenanceScheduleForecast & {
 }
 
 /**
- * 日付にnヶ月を加算する。
- *
- * @remarks
- * サーバーの実行タイムゾーンに依存せず決定的な結果になるよう、
- * ローカルタイムではなくUTCのカレンダー月で計算する。
- *
- * `Date#setUTCMonth` をそのまま使うと、元の日が加算先の月の末日を超える場合
- * （例: 8/31 に6か月加算）に日が月末へ丸められず翌月へオーバーフローする
- * （8/31 + 6か月が翌年3月上旬になってしまう）。そのため、日を一旦1日にして
- * から月を進めて対象月を決め、元の日と対象月の末日の小さい方を採用する
- * カレンダー月として正しい加算にする。
- */
-function addMonths(date: Date, months: number): Date {
-  const originalDay = date.getUTCDate()
-
-  const firstOfTargetMonth = new Date(date.getTime())
-  firstOfTargetMonth.setUTCDate(1)
-  firstOfTargetMonth.setUTCMonth(firstOfTargetMonth.getUTCMonth() + months)
-
-  const lastDayOfTargetMonth = new Date(
-    Date.UTC(
-      firstOfTargetMonth.getUTCFullYear(),
-      firstOfTargetMonth.getUTCMonth() + 1,
-      0
-    )
-  ).getUTCDate()
-
-  const result = new Date(firstOfTargetMonth.getTime())
-  result.setUTCDate(Math.min(originalDay, lastDayOfTargetMonth))
-  result.setUTCHours(
-    date.getUTCHours(),
-    date.getUTCMinutes(),
-    date.getUTCSeconds(),
-    date.getUTCMilliseconds()
-  )
-  return result
-}
-
-/**
  * メンテナンス項目ごとの「点検の予定」を算出する純粋なサービス
  *
  * @remarks
- * Issue #575「2. 点検の予定」の仕様に基づく。ユーザーごとの交換サイクル設定は
- * 持たず、呼び出し側が渡すマスタ値（既定値）と直近の整備記録から算出する。
+ * Issue #575「2. 点検の予定」の仕様に基づく。マイバイクの設定を反映した点検間隔と
+ * 直近の整備記録から算出する。
  *
  * 判定ロジック:
  * - 該当するメンテナンス項目の整備記録が1件もない場合は `NO_RECORD` とする
  *   （購入時ODO・購入日を起点にした推測は行わない）
- * - マスタに走行距離・期間いずれの推奨間隔も設定されていない場合は `NO_INTERVAL`
+ * - 走行距離・期間いずれの推奨間隔もない場合は `NO_INTERVAL`
  * - 走行距離・期間の両方が設定されている項目は、進捗率（経過分 ÷ 推奨間隔）が
  *   大きい方（＝先に到来する方）を採用する
  * - 採用した基準の進捗率が1.0以上で `OVERDUE`、`UPCOMING_THRESHOLD_RATIO`
@@ -166,7 +128,10 @@ export class MaintenanceScheduleCalculationService {
       categoryName: item.categoryName,
     }
 
-    const lastRecord = this.findLastRecord(item.type, input.maintenanceLogs)
+    const lastLog = findLastMaintenanceLog(item.type, input.maintenanceLogs)
+    const lastRecord: MaintenanceScheduleLastRecord | null = lastLog
+      ? { performedAt: lastLog.performedAt, mileage: lastLog.mileage }
+      : null
 
     if (!lastRecord) {
       return {
@@ -230,44 +195,16 @@ export class MaintenanceScheduleCalculationService {
     }
   }
 
-  /**
-   * 対象メンテナンスタイプを含む整備記録のうち、最も新しいものを返す。
-   * 実施日が同一の場合は走行距離が大きい方を優先する。
-   */
-  private findLastRecord(
-    type: MaintenanceType,
-    logs: readonly MaintenanceScheduleLogSummary[]
-  ): MaintenanceScheduleLastRecord | null {
-    let latest: MaintenanceScheduleLogSummary | null = null
-
-    for (const log of logs) {
-      if (!log.types.includes(type)) {
-        continue
-      }
-      if (
-        !latest ||
-        log.performedAt.getTime() > latest.performedAt.getTime() ||
-        (log.performedAt.getTime() === latest.performedAt.getTime() &&
-          log.mileage > latest.mileage)
-      ) {
-        latest = log
-      }
-    }
-
-    return latest
-      ? { performedAt: latest.performedAt, mileage: latest.mileage }
-      : null
-  }
-
   private calculateMileagePlan(
     lastRecord: MaintenanceScheduleLastRecord,
     recommendedMileageInterval: number,
     currentMileage: number
   ): MileagePlan {
-    const dueMileage = lastRecord.mileage + recommendedMileageInterval
-    const remainingMileage = dueMileage - currentMileage
-    const progressRatio =
-      (currentMileage - lastRecord.mileage) / recommendedMileageInterval
+    const { remainingMileage, progressRatio } = calculateMileageSchedule(
+      lastRecord,
+      recommendedMileageInterval,
+      currentMileage
+    )
 
     return { basis: 'MILEAGE', remainingMileage, progressRatio }
   }
@@ -277,14 +214,14 @@ export class MaintenanceScheduleCalculationService {
     recommendedPeriodMonths: number,
     now: Date
   ): PeriodPlan {
-    const dueDate = addMonths(lastRecord.performedAt, recommendedPeriodMonths)
+    const { dueDate, progressRatio } = calculatePeriodSchedule(
+      lastRecord,
+      recommendedPeriodMonths,
+      now
+    )
     const remainingDays = Math.round(
       (dueDate.getTime() - now.getTime()) / MS_PER_DAY
     )
-
-    const totalMs = dueDate.getTime() - lastRecord.performedAt.getTime()
-    const elapsedMs = now.getTime() - lastRecord.performedAt.getTime()
-    const progressRatio = totalMs > 0 ? elapsedMs / totalMs : 1
 
     return { basis: 'PERIOD', dueDate, remainingDays, progressRatio }
   }

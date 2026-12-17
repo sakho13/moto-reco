@@ -66,8 +66,13 @@
   color: var(--color-danger);
 }
 
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-4);
+}
+
 .footerLink {
-  align-self: flex-start;
   display: inline-flex;
   align-items: center;
   gap: 2px;

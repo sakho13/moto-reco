@@ -9,8 +9,9 @@
 | パッケージ名 | 説明 | ディレクトリ |
 |---|---|---|
 | `@apps/web` | Next.js メインアプリケーション | `apps/web/` |
-| `@apps/docs` | Next.js ドキュメントサイト | `apps/docs/` |
+| `@apps/admin` | Next.js 管理画面と内部バッチAPI（`/api/internal/*`） | `apps/admin/` |
 | `@apps/mobile` | Expo（React Native）モバイルアプリ | `apps/mobile/` |
+| `@apps/e2e` | Playwright の E2E テスト | `apps/e2e/` |
 
 ### パッケージ (packages/)
 
@@ -21,7 +22,10 @@
 | `@repo/database` | Prisma ORM 統合パッケージ | `packages/database/` |
 | `@repo/firebase-auth-server` | Firebase Admin SDK ラッパー | `packages/firebase-auth-server/` |
 | `@repo/shared-types` | ドメインモデルとスキーマの共有型定義 | `packages/shared-types/` |
+| `@repo/shared-domain` | エンティティ・値オブジェクト・ドメインサービスなどのドメインロジック（Web・admin・モバイル共通） | `packages/shared-domain/` |
 | `@repo/shared-utils` | ユーティリティ関数の共有パッケージ | `packages/shared-utils/` |
+| `@repo/email` | メールの送信（Resend）とテンプレート | `packages/email/` |
+| `@repo/markdown` | Markdown の表示コンポーネントとテキスト変換 | `packages/markdown/` |
 | `@repo/ui` | React UI コンポーネントライブラリ（Web 専用） | `packages/ui/` |
 | `@repo/api-client` | API クライアントとエンドポイントの型定義（Web・モバイル共通） | `packages/api-client/` |
 | `@repo/theme` | テーマ管理パッケージ | `packages/theme/` |
@@ -32,11 +36,25 @@
 @apps/web
   ├── @repo/api-client
   ├── @repo/database
+  ├── @repo/email
   ├── @repo/firebase-auth-server
+  ├── @repo/markdown
+  ├── @repo/shared-domain
   ├── @repo/shared-types
   ├── @repo/shared-utils
   ├── @repo/ui
   │   └── @repo/theme
+  ├── @repo/eslint-config (devDependencies)
+  └── @repo/typescript-config (devDependencies)
+
+@apps/admin
+  ├── @repo/database
+  ├── @repo/email
+  ├── @repo/firebase-auth-server
+  ├── @repo/markdown
+  ├── @repo/shared-domain
+  ├── @repo/shared-types
+  ├── @repo/shared-utils
   ├── @repo/eslint-config (devDependencies)
   └── @repo/typescript-config (devDependencies)
 
@@ -48,9 +66,7 @@
   ├── @repo/theme
   └── @repo/eslint-config (devDependencies)
 
-@apps/docs
-  ├── @repo/ui
-  │   └── @repo/theme
+@apps/e2e
   ├── @repo/eslint-config (devDependencies)
   └── @repo/typescript-config (devDependencies)
 ```

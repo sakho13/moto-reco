@@ -7,6 +7,7 @@ import {
   SuccessResponse,
 } from '@repo/shared-types'
 import { honoAuthMiddleware } from '../middlewares/honoAuth'
+import { PrismaMaintenanceSettingRepository } from '../repositories/PrismaMaintenanceSettingRepository'
 import { PrismaMyUserBikeRepository } from '../repositories/PrismaMyUserBikeRepository'
 import { MaintenanceService } from '../services/MaintenanceService'
 
@@ -30,7 +31,10 @@ maintenance.get('/items', honoAuthMiddleware, async (c) => {
 
   // サービス実行
   const myUserBikeRepo = new PrismaMyUserBikeRepository(prisma)
-  const maintenanceService = new MaintenanceService(myUserBikeRepo)
+  const maintenanceService = new MaintenanceService(
+    myUserBikeRepo,
+    new PrismaMaintenanceSettingRepository(prisma)
+  )
 
   const maintenanceItems = await maintenanceService.getMaintenanceItems(
     createMyUserBikeId(myUserBikeId),

@@ -4,6 +4,7 @@ import { prisma } from '@repo/database'
 import { MaintenanceLogSearchParams } from '@repo/shared-domain'
 import { createMyUserBikeId, MAINTENANCE_TYPES } from '@repo/shared-types'
 import { PrismaMaintenanceLogRepository } from '../../repositories/PrismaMaintenanceLogRepository'
+import { PrismaMaintenanceSettingRepository } from '../../repositories/PrismaMaintenanceSettingRepository'
 import { PrismaMyUserBikeRepository } from '../../repositories/PrismaMyUserBikeRepository'
 import { MaintenanceLogService } from '../../services/MaintenanceLogService'
 import { MaintenanceService } from '../../services/MaintenanceService'
@@ -19,13 +20,16 @@ export function registerMaintenanceTools(
     'list_maintenance_items',
     {
       description:
-        'バイクのメンテナンス項目一覧（推奨交換間隔を含む）を取得します。各項目のtypeをlist_maintenance_logsのmaintenanceTypeに指定すると、その項目の整備履歴を取得できます',
+        'バイクのメンテナンス項目一覧を取得します。推奨交換間隔（recommendedMileageInterval・recommendedPeriodMonths）はマイバイクの設定を反映した点検間隔です。isEnabled=falseの項目は点検予定の対象外です。各項目のtypeをlist_maintenance_logsのmaintenanceTypeに指定すると、その項目の整備履歴を取得できます',
       inputSchema: { myUserBikeId: z.string().describe('マイバイクID') },
     },
     async ({ myUserBikeId }) =>
       toToolResult(async () => {
         const myUserBikeRepo = new PrismaMyUserBikeRepository(prisma)
-        const service = new MaintenanceService(myUserBikeRepo)
+        const service = new MaintenanceService(
+          myUserBikeRepo,
+          new PrismaMaintenanceSettingRepository(prisma)
+        )
 
         const items = await service.getMaintenanceItems(
           createMyUserBikeId(myUserBikeId),
@@ -39,6 +43,7 @@ export function registerMaintenanceTools(
           recommendedMileageInterval: item.recommendedMileageInterval,
           recommendedPeriodMonths: item.recommendedPeriodMonths,
           description: item.description,
+          isEnabled: item.isEnabled,
         }))
       })
   )

@@ -8,13 +8,14 @@ import { completeEmulatorGoogleSignIn } from '../helpers/googleEmulatorPopup'
  * /app/profile に対応。
  * - プロフィールカード (BaseCard title="プロフィール")
  * - プロフィール編集モーダル (ProfileEditModal)
- * - オプションカード (認証情報リンク、プランリンク、MCP接続方法リンク)
+ * - オプションカード (認証情報・退会リンク、通知設定リンク、プランリンク、MCP接続方法リンク)
  * - ログアウトボタン (LogoutButton)
  */
 export class ProfilePage {
   readonly page: Page
   readonly profileCardHeading: Locator
   readonly authInfoLink: Locator
+  readonly notificationSettingsLink: Locator
   readonly planLink: Locator
   readonly logoutButton: Locator
   readonly editButton: Locator
@@ -29,7 +30,12 @@ export class ProfilePage {
     this.profileCardHeading = page.getByRole('heading', {
       name: 'プロフィール',
     })
-    this.authInfoLink = page.getByRole('link', { name: '認証情報' })
+    this.authInfoLink = page.getByRole('link', {
+      name: '認証情報・退会',
+    })
+    this.notificationSettingsLink = page.getByRole('link', {
+      name: '通知設定',
+    })
     this.planLink = page.getByRole('link', { name: 'プラン' })
     this.logoutButton = page.getByRole('button', { name: /ログアウト/ })
     this.editButton = page.getByRole('button', { name: 'プロフィールを編集' })
@@ -75,7 +81,7 @@ export class ProfilePage {
 }
 
 /**
- * 認証情報ページの Page Object Model
+ * 認証情報・退会ページの Page Object Model
  *
  * @remarks
  * /app/profile/account に対応。
@@ -93,6 +99,7 @@ export class AccountPage {
   readonly confirmPasswordInput: Locator
   readonly quitCardHeading: Locator
   readonly quitModal: Locator
+  readonly quitNotificationSettingsLink: Locator
   readonly quitReasonInput: Locator
   readonly quitRecoveryNotice: Locator
   readonly quitAcknowledgeCheckbox: Locator
@@ -118,6 +125,9 @@ export class AccountPage {
       exact: true,
     })
     this.quitModal = page.getByRole('dialog')
+    this.quitNotificationSettingsLink = this.quitModal.getByRole('link', {
+      name: '通知設定を開く',
+    })
     this.quitReasonInput =
       this.quitModal.getByPlaceholder('退会理由を入力してください')
     this.quitRecoveryNotice =
@@ -130,7 +140,7 @@ export class AccountPage {
     })
   }
 
-  /** 認証情報ページへ遷移する */
+  /** 認証情報・退会ページへ遷移する */
   async goto(): Promise<void> {
     await this.page.goto('/app/profile/account')
   }
@@ -155,13 +165,18 @@ export class AccountPage {
     await completeEmulatorGoogleSignIn(await popupPromise, email, displayName)
   }
 
+  /** 退会モーダルを開く */
+  async openQuitModal(): Promise<void> {
+    await this.page.getByRole('button', { name: '退会する' }).click()
+  }
+
   /**
    * 退会理由を入力し、退会の確認ステップを開く
    *
    * @param reason - 退会理由
    */
   async openQuitConfirm(reason: string): Promise<void> {
-    await this.page.getByRole('button', { name: '退会する' }).click()
+    await this.openQuitModal()
     await this.quitReasonInput.fill(reason)
     await this.quitModal.getByRole('button', { name: '次へ' }).click()
   }

@@ -10,6 +10,8 @@ erDiagram
     MUser ||--o| TUserGuideTourDismissal : "使い方の案内を閉じた記録"
     MUser ||--o{ TUserNotificationEmailVerification : "通知メール確認"
     MUser ||--o{ TUserGoods : "購入グッズ"
+    MUser ||--o| TUserNotificationSetting : "通知設定"
+    MUser ||--o{ TNotification : "アプリ内通知"
 
     MCompany ||--o{ MBike : "製造"
     MCompany ||--o{ MGoodsModel : "製造"
@@ -22,6 +24,9 @@ erDiagram
     TMyBike ||--o{ TUserBikeFuel : "給油履歴"
     TMyBike ||--o{ TUserMyBikeMaintenance : "メンテナンス履歴"
     TUserMyBikeMaintenance ||--o{ TUserMyBikeMaintenanceItem : "メンテナンス項目"
+    TMyBike ||--o{ TUserMyBikeMaintenanceSetting : "メンテナンス項目の設定"
+    TMyBike ||--o{ TUserMyBikeMaintenanceReminder : "メンテナンス通知を送った記録"
+    TUserMyBikeMaintenance ||--o{ TUserMyBikeMaintenanceReminder : "周期の起点"
     TMyBike ||--o{ TUserBikeLiability : "自賠責保険"
     TMyBike ||--o{ TUserBikeInsurance : "任意保険"
     TMyBike ||--o{ TUserBikeInspection : "車検履歴"
@@ -134,6 +139,26 @@ erDiagram
         float value
     }
 
+    TUserMyBikeMaintenanceSetting {
+        string id PK
+        string myBikeId FK
+        MaintenanceType maintenanceType "myBikeIdと合わせて一意"
+        int recommendedMileageInterval "nullは走行距離の目安なし"
+        int recommendedPeriodMonths "nullは期間の目安なし"
+        boolean isEnabled "falseは点検予定・通知の対象外"
+    }
+
+    TUserMyBikeMaintenanceReminder {
+        string id PK
+        string myBikeId FK
+        MaintenanceType maintenanceType
+        string maintenanceId FK "周期の起点の整備記録"
+        MaintenanceReminderStage stage "UPCOMING / OVERDUE。myBikeId・maintenanceType・maintenanceIdと合わせて一意"
+        string notificationId "作成したアプリ内通知。nullはアプリ内通知なし"
+        datetime emailSentAt "nullはメール未送信"
+        datetime createdAt
+    }
+
     TUserBikeLiability {
         string id PK
         string myBikeId FK
@@ -184,6 +209,26 @@ erDiagram
         datetime createdAt "レート制限の判定に使用"
     }
 
+    TUserNotificationSetting {
+        string userId PK, FK
+        boolean maintenanceReminderInApp "メンテナンス通知をアプリ内で知らせる"
+        boolean maintenanceReminderEmail "メンテナンス通知をメールで知らせる"
+        int maintenanceReminderMileageBefore "点検の何km前に知らせるか"
+        int maintenanceReminderDaysBefore "点検の何日前に知らせるか"
+    }
+
+    TNotification {
+        string id PK
+        string userId FK
+        NotificationType type "FOLLOWED / BIKE_MAINTENANCE_REMINDER"
+        string title
+        string body
+        json metadata "種類ごとの付加情報"
+        boolean isRead
+        datetime readAt
+        datetime createdAt
+    }
+
     MSystemApiKey {
         string id PK
         string name
@@ -211,7 +256,41 @@ erDiagram
 
 - 退会時（`POST /api/v1/user/auth/quit`）: `MUser.status`を`INACTIVE`に、`MAuthProvider.isActive`を`false`にする論理削除を行い、`TUserQuit`を`status=QUIT`で作成する。`purgeAt`には退会日時の30日後を保存する。復帰用トークンは平文をメールにのみ埋め込み、DBには`recoveryTokenHash`（SHA-256）のみ保存する。
 - 復帰時（`POST /api/v1/user/auth/recover`、非認証の公開エンドポイント）: 受け取ったトークンをハッシュ化して`recoveryTokenHash`と照合し、`purgeAt`を超過していなければ`MUser`/`MAuthProvider`を有効化し`TUserQuit.status`を`RECOVERED`にしてワンタイム化する。
-- 完全削除バッチ（`POST /api/v1/internal/purge-quit-users`、週次でGitHub Actionsから呼び出し）: `status=QUIT AND purgeAt <= now()`の`TUserQuit`を対象に、Storage実ファイル・DB（Cascade）・Firebase Authアカウントを完全に物理削除する。このAPIは`MSystemApiKey`のハッシュ照合による専用ミドルウェアで保護する（管理者専用API/UIで発行・失効を行う）。
+- 完全削除バッチ（`POST /api/internal/purge-quit-users`、週次でGitHub Actionsから呼び出し）: `status=QUIT AND purgeAt <= now()`の`TUserQuit`を対象に、Storage実ファイル・DB（Cascade）・Firebase Authアカウントを完全に物理削除する。このAPIは`MSystemApiKey`のハッシュ照合による専用ミドルウェアで保護する（管理者専用API/UIで発行・失効を行う）。
+
+### メンテナンス項目の設定（TUserMyBikeMaintenanceSetting）
+
+- メンテナンス項目の名前・カテゴリ・既定の点検間隔は、DBではなく定数`MAINTENANCE_ITEMS_MASTER`（`packages/shared-types/src/domain/maintenanceItems.ts`）で持つ。
+- マイバイクごとに、項目の点検間隔（km・月）と通知のオン・オフを変えられる。変えた項目だけ1行を持ち、行がない項目は既定値を使う。
+- 行がある項目は、その行の点検間隔で既定値を丸ごと置き換える。`null`は「その目安なし」を表し、既定値を引き継ぐ意味ではない。行を削除すると既定に戻る。
+- `isEnabled=false`の項目は、点検予定（`GET /api/v1/user-bike/bike/{id}/maintenance-schedule`）と通知の対象から外す。整備記録の登録には影響しない。
+- マイバイク（TMyBike）に紐づけるため、バイクを売却しても次のオーナーには引き継がれない。
+- 編集（`PUT` / `DELETE /api/v1/user-bike/bike/{id}/maintenance-settings/{maintenanceType}`）はFREE・PREMIUM・ADMINのみ。ゲストは閲覧だけできる（`PLAN_FEATURES.editMaintenanceSetting`）。
+- 管理画面からは`GET /api/admin/my-bikes/{id}`（`maintenanceSettings`）で読み、`PUT` / `DELETE /api/admin/my-bikes/{id}/maintenance-settings/{maintenanceType}`で書く。入力の範囲は利用者向けAPIと同じ`MaintenanceSettingUpdateRequestSchema`で検証する。
+
+### メンテナンスの通知（TUserNotificationSetting / TUserMyBikeMaintenanceReminder / TNotification）
+
+- 通知するかの判定は`01_domain/bike_maintenance.md`の「メンテナンスの通知」を参照。送った記録と通知は、admin の内部バッチ（`POST /api/internal/maintenance-reminders`、毎日GitHub Actionsから呼び出し）が作る。バッチの構成は`02_design/infrastructure.md`を参照。
+- `TUserNotificationSetting`はユーザーの通知設定。設定を保存したユーザーだけ1行を持ち、行がなければ既定値（定数`DEFAULT_NOTIFICATION_SETTING`）を使う。既定値はDBの`@default`には持たせない。
+
+| 列 | 内容 | 既定 | 範囲 |
+| --- | --- | --- | --- |
+| `maintenanceReminderInApp` | アプリ内で知らせる | オン | – |
+| `maintenanceReminderEmail` | メールで知らせる。確認済みの`MUser.notificationEmail`がある場合だけ届く | オン | – |
+| `maintenanceReminderMileageBefore` | 点検の何km前に知らせるか | 500 | 100〜5,000（100刻み） |
+| `maintenanceReminderDaysBefore` | 点検の何日前に知らせるか | 14 | 1〜60 |
+
+- 取得は`GET /api/v1/user/notification-settings`（行がなければ既定値を返す）、更新は`PUT /api/v1/user/notification-settings`。更新はFREE・PREMIUM・ADMINのみで、ゲストは403になる（`PLAN_FEATURES.maintenanceReminder`）。
+- `TUserMyBikeMaintenanceReminder`はメンテナンスの通知を送った記録。マイバイク・項目・周期の起点（`maintenanceId`）・段階（`stage`）の組で1行を持ち、同じ組では二度送らない。
+  - `stage`は enum `MaintenanceReminderStage`。`UPCOMING`（何km前・何日前に達した）/ `OVERDUE`（点検時期を過ぎた）。
+  - `maintenanceId`は周期の起点にした前回の整備記録。その整備記録を消すと、送った記録もCascadeで消える。
+  - `OVERDUE`を送るときは、同じ周期の`UPCOMING`の行も一緒に入れる。
+  - `notificationId`は作成した`TNotification`のID（外部キーは張らない）。アプリ内通知を作らなかった行（アプリ内がオフ、`mode=baseline`で記録だけした行）は`null`。
+  - `emailSentAt`はメールを送った日時。送っていない行は`null`。
+- `TNotification`はユーザー個別のアプリ内通知。ベルと通知一覧（`/app/notifications`）に出す。
+  - `type`は enum `NotificationType`。メンテナンスの通知は`BIKE_MAINTENANCE_REMINDER`で、バイク1台につき1件作る。`metadata`は`{ myUserBikeId, items: [{ type, stage }] }`。
+  - 画面は、`type`が`BIKE_MAINTENANCE_REMINDER`で`metadata.myUserBikeId`があれば「点検予定を見る」（`/app/my-bike/{id}`）を出す。
+  - `FOLLOWED`はフォロー機能（#673で廃止）の値で、今は作るコードがない。
 
 ### 使い方の案内を閉じた記録（TUserGuideTourDismissal）
 
@@ -234,17 +313,21 @@ erDiagram
 | MAuthProvider    | 認証情報を格納するマスターテーブル（1ユーザー1行）         | ✅       |
 | MCompany         | 会社マスターテーブル（バイクメーカー/グッズメーカーを`categories`で兼用。旧`MManufacturer`は#464で統合済み） | ✅       |
 | MBike            | バイク車種マスターテーブル（同じシリーズでも年式別）     | ✅       |
-| MMaintenanceType | メンテナンス種類情報を格納するマスターテーブル           | ✅       |
+| MMaintenanceType | 車種ごとの推奨メンテナンス間隔のマスターテーブル（テーブルのみ定義済み。データの投入経路がなく、アプリからは参照していない） | ⚠️ 未使用 |
 | MGoodsModel      | グッズ型番マスターテーブル（メーカー・カテゴリ・Amazon ASIN/楽天商品IDを保持） | ✅       |
 | TUserBike        | 物理的なバイクの実体（車台番号で識別）                   | ✅       |
 | TUserMyBike      | ユーザー視点の「マイバイク」（所有履歴・ニックネーム等） | ✅       |
 | TUserMyBikeFuelLog | マイバイクの給油履歴情報を格納するテーブル             | ✅       |
 | TUserMyBikeMaintenance | マイバイクのメンテナンス履歴情報を格納するテーブル   | ✅       |
 | TUserMyBikeMaintenanceItem | メンテナンス項目ごとの入力値を格納するテーブル | ✅       |
+| TUserMyBikeMaintenanceSetting | マイバイクごとのメンテナンス項目の点検間隔・通知のオン・オフ | ✅       |
+| TUserMyBikeMaintenanceReminder | メンテナンスの通知を送った記録（周期の起点の整備記録・段階ごとに1行） | ✅       |
 | TUserGoods       | ユーザーが購入したグッズ（マイバイクへの取り付けは任意）を格納するテーブル | ✅       |
 | TUserQuit        | ユーザーの退会・復帰・完全削除予定日時を管理するテーブル | ✅       |
 | TUserGuideTourDismissal | ユーザーが使い方の案内を閉じた日時を記録するテーブル（閉じたユーザーだけ1行） | ✅       |
 | TUserNotificationEmailVerification | 通知メールアドレス変更時の所有確認トークン・送信レート制限の履歴 | ✅       |
+| TUserNotificationSetting | ユーザーの通知設定（設定を保存したユーザーだけ1行。行がなければ既定値） | ✅       |
+| TNotification    | ユーザー個別のアプリ内通知（ベル・通知一覧に出す）       | ✅       |
 | MSystemApiKey    | 内部バッチAPI保護用のシステム共通APIキーを管理するマスターテーブル | ✅       |
 
 ### 未定義テーブル（実装予定）

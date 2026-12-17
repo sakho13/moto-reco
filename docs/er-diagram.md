@@ -153,6 +153,28 @@ erDiagram
     datetime updatedAt
   }
 
+  TUserMyBikeMaintenanceSetting {
+    string   id                         PK
+    string   userMyBikeId               FK
+    enum     type                       "BRAKE_FLUID | ENGINE_OIL | ..."
+    int      recommendedMileageInterval "nullable"
+    int      recommendedPeriodMonths    "nullable"
+    boolean  isEnabled
+    datetime createdAt
+    datetime updatedAt
+  }
+
+  TUserMyBikeMaintenanceReminder {
+    string   id             PK
+    string   userMyBikeId   FK
+    enum     type           "BRAKE_FLUID | ENGINE_OIL | ..."
+    string   maintenanceId  FK  "周期の起点の整備記録"
+    enum     stage          "UPCOMING | OVERDUE"
+    string   notificationId "nullable"
+    datetime emailSentAt    "nullable"
+    datetime createdAt
+  }
+
   TUserMyBikeTouring {
     string   id             PK
     string   userMyBikeId   FK
@@ -244,6 +266,16 @@ erDiagram
     datetime dismissedAt
   }
 
+  TUserNotificationSetting {
+    string   userId                           PK, FK
+    boolean  maintenanceReminderInApp
+    boolean  maintenanceReminderEmail
+    int      maintenanceReminderMileageBefore
+    int      maintenanceReminderDaysBefore
+    datetime createdAt
+    datetime updatedAt
+  }
+
   TUserFollow {
     string   id          PK
     string   followerId  FK
@@ -254,7 +286,7 @@ erDiagram
   TNotification {
     string   id       PK
     string   userId   FK
-    enum     type     "FOLLOWED"
+    enum     type     "FOLLOWED | BIKE_MAINTENANCE_REMINDER"
     string   title
     string   body
     json     metadata
@@ -277,6 +309,7 @@ erDiagram
   MUser             ||--o{ TUserMyBikeHistory      : "has (1:N)"
   MUser             ||--o| TUserQuit               : "quits (1:0..1)"
   MUser             ||--o| TUserGuideTourDismissal : "dismisses guide tour (1:0..1)"
+  MUser             ||--o| TUserNotificationSetting : "configures notifications (1:0..1)"
   MUser             ||--o{ TUserFollow             : "follows as follower (1:N)"
   MUser             ||--o{ TUserFollow             : "followed as following (1:N)"
   MUser             ||--o{ TNotification           : "receives (1:N)"
@@ -291,11 +324,14 @@ erDiagram
 
   TUserMyBike       ||--o{ TUserMyBikeFuelLog      : "has fuel logs (1:N)"
   TUserMyBike       ||--o{ TUserMyBikeMaintenance  : "has maintenance logs (1:N)"
+  TUserMyBike       ||--o{ TUserMyBikeMaintenanceSetting : "has maintenance settings (1:N)"
+  TUserMyBike       ||--o{ TUserMyBikeMaintenanceReminder : "has maintenance reminders (1:N)"
   TUserMyBike       ||--o{ TUserMyBikeTouring      : "has tourings (1:N)"
   TUserMyBike       ||--o{ TUserMyBikeTouringPlan  : "has touring plans (1:N)"
   TUserMyBike       ||--o{ TUserMyBikeHistory      : "has histories (1:N)"
 
   TUserMyBikeMaintenance    ||--o{ TUserMyBikeMaintenanceItem : "contains items (1:N)"
+  TUserMyBikeMaintenance    ||--o{ TUserMyBikeMaintenanceReminder : "starts reminder cycle (1:N)"
   TUserMyBikeTouring        ||--o{ TUserMyBikeTouringSpot     : "has spots (1:N)"
   TUserMyBikeTouring        ||--o{ TUserMyBikeFuelLog         : "includes fuel logs (1:N)"
   TUserMyBikeTouringPlan    ||--o{ TUserMyBikeTouringPlanSpot : "has plan spots (1:N)"

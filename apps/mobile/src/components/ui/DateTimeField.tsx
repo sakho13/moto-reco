@@ -1,6 +1,5 @@
 import DateTimePicker, {
   DateTimePickerAndroid,
-  type DateTimePickerEvent,
 } from '@react-native-community/datetimepicker'
 import { Platform, Pressable, Text, View } from 'react-native'
 import { formatDateTime } from '@repo/shared-utils'
@@ -51,20 +50,15 @@ export function DateTimeField({
       value,
       mode: 'date',
       maximumDate,
-      onChange: (dateEvent: DateTimePickerEvent, date?: Date) => {
-        if (dateEvent.type !== 'set' || !date) return
+      onValueChange: (_dateEvent, date) => {
         const pickedDate = withDate(value, date)
         DateTimePickerAndroid.open({
           value: pickedDate,
           mode: 'time',
           is24Hour: true,
-          onChange: (timeEvent: DateTimePickerEvent, time?: Date) => {
-            onChange(
-              timeEvent.type === 'set' && time
-                ? withTime(pickedDate, time)
-                : pickedDate
-            )
-          },
+          onValueChange: (_timeEvent, time) =>
+            onChange(withTime(pickedDate, time)),
+          onDismiss: () => onChange(pickedDate),
         })
       },
     })
@@ -93,9 +87,7 @@ export function DateTimeField({
             maximumDate={maximumDate}
             disabled={disabled}
             accentColor={colors.product}
-            onChange={(_event: DateTimePickerEvent, date?: Date) => {
-              if (date) onChange(date)
-            }}
+            onValueChange={(_event, date) => onChange(date)}
           />
         </View>
       ) : (

@@ -21,6 +21,7 @@ import { MaintenanceLogRegisterModal } from '@/components/maintenance-log/Mainte
 import { authenticatedFetch } from '@/lib/api/client'
 import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
 import { withAuth } from '@/lib/hoc/withAuth'
+import { useCanEditMaintenanceSetting } from '@/lib/hooks/useCanEditMaintenanceSetting'
 
 const PER_SIZE = 20
 
@@ -35,6 +36,7 @@ function MaintenanceLogsPage() {
     useState<ApiResponseMaintenanceLogDetail | null>(null)
   const [viewMode, setViewMode] = useState<ViewMode>('date')
   const [keyword, setKeyword] = useState('')
+  const { canEdit: canEditMaintenanceSetting } = useCanEditMaintenanceSetting()
 
   const fetchLogs = async (url: string) => {
     const response = await authenticatedFetch(url, { method: 'GET' })
@@ -179,6 +181,17 @@ function MaintenanceLogsPage() {
         >
           メンテナンスを登録
         </Button>
+
+        {canEditMaintenanceSetting && (
+          <Button
+            onClick={() =>
+              router.push(`/app/my-bike/${bikeId}/maintenance-settings`)
+            }
+            variant="cloud"
+          >
+            点検間隔を設定
+          </Button>
+        )}
       </div>
 
       {/* ビュー切替タブ */}
@@ -236,6 +249,7 @@ function MaintenanceLogsPage() {
           <>
             <div className={styles.mobileOnly}>
               <MaintenanceLogByItemSection
+                bikeId={bikeId}
                 logs={allLogs ?? []}
                 currentMileage={bikeData?.totalMileage}
                 onRegister={() => setIsRegisterModalOpen(true)}
@@ -243,6 +257,7 @@ function MaintenanceLogsPage() {
             </div>
             <div className={styles.desktopOnly}>
               <MaintenanceLogByItemSection
+                bikeId={bikeId}
                 logs={allLogs ?? []}
                 currentMileage={bikeData?.totalMileage}
                 onRegister={() => setIsRegisterModalOpen(true)}
