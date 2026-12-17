@@ -3,13 +3,17 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import styles from './BreadcrumbNav.module.css'
+import { useAuth } from '@/lib/hooks/useAuth'
 
 type BreadcrumbItem = {
   label: string
   href?: string
 }
 
-function buildBreadcrumbs(pathname: string): BreadcrumbItem[] {
+function buildBreadcrumbs(
+  pathname: string,
+  isGuest: boolean
+): BreadcrumbItem[] {
   const segments = pathname.split('/').filter(Boolean)
 
   if (pathname === '/app/home') {
@@ -130,7 +134,7 @@ function buildBreadcrumbs(pathname: string): BreadcrumbItem[] {
     items.push({ label: 'プロフィール', href: '/app/profile' })
 
     if (segments[2] === 'account') {
-      items.push({ label: '認証情報' })
+      items.push({ label: isGuest ? '認証情報' : '認証情報・退会' })
     } else if (segments[2] === 'plan') {
       items.push({ label: 'プラン' })
     } else if (segments[2] === 'notifications') {
@@ -150,12 +154,13 @@ function buildBreadcrumbs(pathname: string): BreadcrumbItem[] {
 
 export function BreadcrumbNav() {
   const pathname = usePathname()
+  const { isGuest } = useAuth()
 
   if (!pathname.startsWith('/app')) {
     return null
   }
 
-  const breadcrumbs = buildBreadcrumbs(pathname)
+  const breadcrumbs = buildBreadcrumbs(pathname, isGuest)
 
   return (
     <nav className={styles.wrapper} aria-label="パンくず">
