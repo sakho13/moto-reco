@@ -1,15 +1,17 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, type ComponentType } from 'react'
+import { useEffect, useRef, type ComponentType } from 'react'
 import { useAuth } from '@/lib/hooks/useAuth'
+import { buildLoginPath } from '@/lib/utils/loginPath'
 
 /**
  * 認証が必要なページをラップするHOC
  *
  * @remarks
  * このHOCでラップされたコンポーネントは、認証済みユーザーのみがアクセスできます。
- * 未認証ユーザーは自動的に`/login`ページへリダイレクトされます。
+ * 未認証ユーザーは自動的に`/app/login`ページへリダイレクトされ、ログイン後に元のページへ戻ります。
+ * 表示中にサインアウトした場合は、戻り先を付けずに`/app/login`へリダイレクトします。
  *
  * @param Component - ラップするコンポーネント
  * @returns 認証済みの場合のみ表示されるコンポーネント
@@ -40,12 +42,22 @@ export function withAuth<P extends object>(
   const AuthenticatedComponent = (props: P) => {
     const { user, loading } = useAuth()
     const router = useRouter()
+    /** このページの表示中に認証済みだったことがあるか */
+    const wasAuthenticatedRef = useRef(false)
 
     useEffect(() => {
-      // ローディングが完了し、ユーザーが未認証の場合、ログインページへリダイレクト
-      if (!loading && !user) {
-        router.push('/app/login')
+      if (loading) return
+      if (user) {
+        wasAuthenticatedRef.current = true
+        return
       }
+      router.push(
+        wasAuthenticatedRef.current
+          ? '/app/login'
+          : buildLoginPath(
+              `${window.location.pathname}${window.location.search}`
+            )
+      )
     }, [user, loading, router])
 
     // ローディング中

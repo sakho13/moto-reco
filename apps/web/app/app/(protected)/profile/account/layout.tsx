@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { createScreenTitle } from '@/lib/screenTitle'
 
 export const metadata: Metadata = {
-  title: createScreenTitle('認証情報'),
+  title: createScreenTitle('認証情報・退会'),
 }
 
 type Props = {

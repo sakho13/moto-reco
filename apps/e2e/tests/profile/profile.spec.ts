@@ -1,4 +1,5 @@
 import { expect, test } from '../../fixtures/authenticatedPage'
+import { LoginPage } from '../../pages/loginPage'
 import { AccountPage, ProfilePage } from '../../pages/profilePage'
 
 /**
@@ -16,7 +17,7 @@ test.describe('プロフィールページ', () => {
     await expect(profilePage.planLink).toBeVisible()
   })
 
-  test('認証情報ページにメールアドレスが表示される', async ({
+  test('認証情報・退会ページにメールアドレスが表示される', async ({
     authenticatedPage,
     testUserEmail,
   }) => {
@@ -34,7 +35,7 @@ test.describe('プロフィールページ', () => {
     await expect(profilePage.logoutButton).toBeVisible()
   })
 
-  test('ログアウト後にログインページへリダイレクトされる', async ({
+  test('ログアウト後に、戻り先のないログインページへリダイレクトされる', async ({
     authenticatedPage,
   }) => {
     const profilePage = new ProfilePage(authenticatedPage)
@@ -42,6 +43,7 @@ test.describe('プロフィールページ', () => {
 
     await profilePage.logout()
 
-    await expect(authenticatedPage).toHaveURL(/\/app\/login/)
+    await expect(new LoginPage(authenticatedPage).submitButton).toBeVisible()
+    await expect(authenticatedPage).toHaveURL(/\/app\/login$/)
   })
 })

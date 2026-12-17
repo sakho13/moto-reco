@@ -25,6 +25,20 @@ test.describe('Googleログイン', () => {
     await expect(page).toHaveURL(/\/app\/home/)
   })
 
+  test('未ログインで開いたページへ、Googleログイン後に戻る', async ({
+    page,
+  }) => {
+    await page.goto('/app/profile/notifications')
+
+    const loginPage = new LoginPage(page)
+    await expect(loginPage.googleLoginButton).toBeEnabled()
+    await loginPage.loginWithGoogle(createRandomEmail(), 'E2E Googleユーザー')
+
+    await expect(page).toHaveURL(/\/app\/profile\/notifications$/, {
+      timeout: 15_000,
+    })
+  })
+
   test('登録画面から新規Googleアカウントで登録してホームへリダイレクトされる', async ({
     page,
   }) => {

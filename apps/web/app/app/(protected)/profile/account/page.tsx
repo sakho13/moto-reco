@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { ApiV1Error } from '@repo/shared-domain'
@@ -112,6 +113,12 @@ function AccountPage() {
                 gap: 'var(--spacing-3)',
               }}
             >
+              <p className={styles.notificationGuide} role="note">
+                お知らせを止めるだけなら、退会は不要です。
+                <Link href="/app/profile/notifications" className={styles.link}>
+                  通知設定を開く
+                </Link>
+              </p>
               <p
                 style={{
                   fontSize: 'var(--font-size-sm)',

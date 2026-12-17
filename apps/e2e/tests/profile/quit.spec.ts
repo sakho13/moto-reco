@@ -1,4 +1,5 @@
 import { expect, test } from '../../fixtures/authenticatedPage'
+import { NotificationSettingsPage } from '../../pages/notificationSettingsPage'
 import { AccountPage } from '../../pages/profilePage'
 import { QuitCompletePage } from '../../pages/quitCompletePage'
 
@@ -9,6 +10,22 @@ import { QuitCompletePage } from '../../pages/quitCompletePage'
  * 復帰用トークンは無認証でアカウントを復帰できるため、画面・URL には出さず案内メールでのみ届ける。
  */
 test.describe('退会', () => {
+  test('退会モーダルから、退会せずに通知設定へ移動できる', async ({
+    authenticatedPage,
+  }) => {
+    const accountPage = new AccountPage(authenticatedPage)
+    await accountPage.goto()
+    await accountPage.openQuitModal()
+
+    await accountPage.quitNotificationSettingsLink.click()
+
+    await expect(authenticatedPage).toHaveURL(/\/app\/profile\/notifications$/)
+    await expect(
+      new NotificationSettingsPage(authenticatedPage).heading
+    ).toBeVisible()
+    await expect(accountPage.quitModal).toHaveCount(0)
+  })
+
   test('確認ステップで復帰手段の注意を表示し、同意するまで退会できない', async ({
     authenticatedPage,
     testUserEmail,

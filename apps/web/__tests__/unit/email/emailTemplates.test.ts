@@ -331,6 +331,23 @@ describe('メンテナンス通知メール', () => {
     expect(html).toContain('「点検間隔の設定」')
   })
 
+  test('脚注に、通知設定の後へ退会の手続きをする画面へのリンクが出る', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload()
+    )
+
+    const html = sentHtml(send)
+    expect(html).toMatch(
+      /<a href="https:\/\/moto-reco\.com\/app\/profile\/account"[^>]*>認証情報・退会<\/a>/
+    )
+    expect(html.indexOf('/app/profile/account')).toBeGreaterThan(
+      html.indexOf('/app/profile/notifications')
+    )
+  })
+
   test('ユーザー名・バイク名・項目名・残りの文がエスケープされる', async () => {
     const { service, send } = buildService()
 

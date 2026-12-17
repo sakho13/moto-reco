@@ -10,6 +10,7 @@ import authLayoutStyles from '../../(auth)/layout.module.css'
 import { apiPost } from '@/lib/api/client'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { APP_NAME } from '@/lib/statics'
+import { buildLoginPath } from '@/lib/utils/loginPath'
 
 // Firebase認証状態を使用するため、動的レンダリングを強制
 export const dynamic = 'force-dynamic'
@@ -48,7 +49,7 @@ function OAuthAuthorizeContent() {
     if (loading) return
     if (!user) {
       const currentUrl = `/app/oauth/authorize?${searchParams.toString()}`
-      router.replace(`/app/login?redirect=${encodeURIComponent(currentUrl)}`)
+      router.replace(buildLoginPath(currentUrl))
     }
   }, [loading, user, router, searchParams])
 

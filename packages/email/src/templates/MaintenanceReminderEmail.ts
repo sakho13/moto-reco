@@ -25,6 +25,9 @@ const STAGE_BADGE: Record<
 /** 通知設定の画面（メールでのお知らせのオン・オフ） */
 const NOTIFICATION_SETTINGS_URL = `${APP_BASE_URL}/app/profile/notifications`
 
+/** 退会の手続きをする画面 */
+const ACCOUNT_URL = `${APP_BASE_URL}/app/profile/account`
+
 /**
  * 点検時期が近い・過ぎたメンテナンス項目を知らせるメール（ユーザー1人につき1通）
  *
@@ -65,6 +68,7 @@ export class MaintenanceReminderEmail {
         footnoteHtml: [
           `メールでのお知らせを止めたいときは、${emailLink('通知設定', NOTIFICATION_SETTINGS_URL)}から変えられます。`,
           '項目ごとのお知らせは、愛車の画面の「点検間隔の設定」から変えられます。',
+          `MotoRecoの利用をやめるときは、${emailLink('認証情報・退会', ACCOUNT_URL)}から退会できます。`,
         ].join('<br>'),
       }),
     }

@@ -32,7 +32,7 @@ function ProfileEditPage() {
             href="/app/profile/account"
             className="flex justify-between items-center text-sm py-2 border-b last:border-b-0"
           >
-            <span>認証情報</span>
+            <span>{isGuest ? '認証情報' : '認証情報・退会'}</span>
             <span style={{ color: 'var(--color-inkLight)' }}>›</span>
           </Link>
           <Link
