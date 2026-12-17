@@ -290,7 +290,7 @@ export function MaintenanceSettingEditSheet({
             この項目を通知する
           </label>
           <span className={styles.lampNote}>
-            {isEnabled ? '点検予定に出す' : '点検予定に出さない'}
+            {isEnabled ? '点検予定にも出す' : '点検予定にも出さない'}
           </span>
         </div>
 

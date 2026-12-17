@@ -49,6 +49,39 @@ describe('Notifications API Endpoints', () => {
       expect(json.data.total).toBeGreaterThanOrEqual(2)
     })
 
+    test('メンテナンス通知が type と metadata 付きで返る', async () => {
+      const user = await createTestUser()
+      const metadata = {
+        myUserBikeId: 'my-user-bike-1',
+        items: [
+          { type: 'ENGINE_OIL', stage: 'OVERDUE' },
+          { type: 'BRAKE_FLUID', stage: 'UPCOMING' },
+        ],
+      }
+      const notifId = await createTestNotification(user.userId, {
+        type: 'BIKE_MAINTENANCE_REMINDER',
+        title: 'メンテナンスの時期が近づいています',
+        metadata,
+      })
+
+      const res = await app.request('/api/v1/notifications', {
+        headers: { Authorization: `Bearer ${user.token}` },
+      })
+
+      expect(res.status).toBe(200)
+      const json = await res.json()
+      const notification = json.data.notifications.find(
+        (n: { notificationId: string }) => n.notificationId === notifId
+      )
+      expect(notification).toMatchObject({
+        notificationId: notifId,
+        type: 'BIKE_MAINTENANCE_REMINDER',
+        title: 'メンテナンスの時期が近づいています',
+        metadata,
+        isRead: false,
+      })
+    })
+
     test('他ユーザーの通知は含まれない', async () => {
       const user1 = await createTestUser()
       const user2 = await createTestUser()

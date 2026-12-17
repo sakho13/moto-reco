@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { stripMarkdownToText } from '@repo/markdown'
 import type {
@@ -11,6 +12,7 @@ import { formatDateTime } from '@repo/shared-utils'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
 import styles from './page.module.css'
+import { getMaintenanceReminderBikeId } from '@/components/notification/maintenanceReminderBikeId'
 import { authenticatedFetch } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useNotificationUnreadCount } from '@/lib/hooks/useNotifications'
@@ -22,6 +24,10 @@ type UnifiedItem = {
   body: string
   isRead: boolean
   createdAt: string
+  /** メンテナンス通知か（本文は1項目1行の複数行） */
+  isMaintenanceReminder: boolean
+  /** メンテナンス通知の対象のマイバイクID。それ以外は null */
+  reminderBikeId: string | null
 }
 
 function NotificationsPage() {
@@ -51,6 +57,8 @@ function NotificationsPage() {
             body: n.body,
             isRead: n.isRead,
             createdAt: n.createdAt,
+            isMaintenanceReminder: n.type === 'BIKE_MAINTENANCE_REMINDER',
+            reminderBikeId: getMaintenanceReminderBikeId(n),
           })),
           ...announceJson.data.announcements.map((a) => ({
             id: a.announcementId,
@@ -59,6 +67,8 @@ function NotificationsPage() {
             body: stripMarkdownToText(a.body),
             isRead: a.isRead,
             createdAt: a.publishedAt,
+            isMaintenanceReminder: false,
+            reminderBikeId: null,
           })),
         ].sort(
           (a, b) =>
@@ -133,23 +143,40 @@ function NotificationsPage() {
         )}
         {!loading &&
           items.map((item) => (
-            <button
+            <div
               key={`${item.kind}-${item.id}`}
-              type="button"
               className={`${styles.item} ${item.isRead ? styles.read : styles.unread}`}
-              onClick={() => handleMarkRead(item)}
             >
-              <div className={styles.itemContent}>
-                <p className={styles.itemTitle}>{item.title}</p>
-                <p className={styles.itemBody}>{item.body}</p>
-                <p className={styles.itemTime}>
-                  {formatDateTime(item.createdAt)}
-                </p>
-              </div>
-              {!item.isRead && (
-                <span className={styles.dot} aria-hidden="true" />
+              <button
+                type="button"
+                className={`${styles.itemButton} ${item.reminderBikeId ? styles.itemButtonWithLink : ''}`}
+                onClick={() => handleMarkRead(item)}
+              >
+                <div className={styles.itemContent}>
+                  <p className={styles.itemTitle}>{item.title}</p>
+                  <p
+                    className={`${styles.itemBody} ${item.isMaintenanceReminder ? styles.itemBodyReminder : ''}`}
+                  >
+                    {item.body}
+                  </p>
+                  <p className={styles.itemTime}>
+                    {formatDateTime(item.createdAt)}
+                  </p>
+                </div>
+                {!item.isRead && (
+                  <span className={styles.dot} aria-hidden="true" />
+                )}
+              </button>
+              {item.reminderBikeId && (
+                <Link
+                  href={`/app/my-bike/${item.reminderBikeId}`}
+                  className={styles.itemLink}
+                  onClick={() => handleMarkRead(item)}
+                >
+                  点検予定を見る
+                </Link>
               )}
-            </button>
+            </div>
           ))}
       </BaseCard>
     </div>

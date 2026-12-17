@@ -12,6 +12,7 @@ export class MaintenanceSettingPage {
   readonly backButton: Locator
   readonly heading: Locator
   readonly list: Locator
+  readonly notificationSettingsLink: Locator
   readonly mileageInput: Locator
   readonly periodInput: Locator
   readonly mileageStepUpButton: Locator
@@ -24,6 +25,9 @@ export class MaintenanceSettingPage {
     this.backButton = page.getByRole('button', { name: '戻る' })
     this.heading = page.getByRole('heading', { name: '点検間隔の設定' })
     this.list = page.getByTestId('maintenance-setting-list')
+    this.notificationSettingsLink = page.getByRole('link', {
+      name: '通知設定',
+    })
     this.mileageInput = page.getByLabel('走行距離の間隔（km）')
     this.periodInput = page.getByLabel('期間の間隔（ヶ月）')
     this.mileageStepUpButton = page.getByRole('button', {

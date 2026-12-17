@@ -271,8 +271,7 @@ export type ApiResponseMaintenanceLogList = ApiResponseMaintenanceLogDetail[]
  * 点検予定（メンテナンス項目1件分）
  *
  * @remarks
- * Issue #575「2. 点検の予定」の仕様に基づく。ユーザーごとの交換サイクル設定は
- * 持たず、メンテナンス項目マスタの既定値（`recommendedMileageInterval` /
+ * マイバイクの設定を反映した点検間隔（`recommendedMileageInterval` /
  * `recommendedPeriodMonths`）と直近の整備記録から算出する。
  */
 export type ApiResponseMaintenanceScheduleItem = {
@@ -535,7 +534,7 @@ export type ApiResponseFuelInsight = {
 }
 
 // 通知タイプ
-export type NotificationType = 'FOLLOWED'
+export type NotificationType = 'FOLLOWED' | 'BIKE_MAINTENANCE_REMINDER'
 
 // アナウンスタイプ
 export type AnnouncementType = 'SYSTEM_MAINTENANCE' | 'RELEASE_ANNOUNCEMENT'

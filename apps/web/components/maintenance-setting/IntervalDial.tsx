@@ -25,8 +25,8 @@ type IntervalDialProps = {
   formatPreset: (value: number) => string
   /** 候補の並びの読み上げ名 */
   presetsLabel: string
-  /** 「目安なし」ボタンの読み上げ名 */
-  clearLabel: string
+  /** 「目安なし」ボタンの読み上げ名。省略すると「目安なし」を出さない */
+  clearLabel?: string
   error?: string
   disabled: boolean
   /** メーターの幅。6桁まで入る wide と3桁まで入る narrow */
@@ -44,12 +44,12 @@ const toNumber = (value: string): number | null => {
 }
 
 /**
- * 点検間隔の入力ダイヤル
+ * 点検間隔・通知のタイミングの入力ダイヤル
  *
  * @remarks
  * メーター風の数値入力に、`step` 刻みで増減する − / ＋ と、
- * よく使う値・「目安なし」の候補を添える。− / ＋ は `step` の倍数に揃え、
- * `min`〜`max` の範囲に収める。
+ * よく使う値の候補（`clearLabel` があれば「目安なし」も）を添える。
+ * − / ＋ と入力欄での ↑ / ↓ キーは `step` の倍数に揃え、`min`〜`max` の範囲に収める。
  */
 export function IntervalDial({
   id,
@@ -113,6 +113,11 @@ export function IntervalDial({
             value={value}
             placeholder="—"
             onChange={(event) => onChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return
+              event.preventDefault()
+              stepBy(event.key === 'ArrowUp' ? 1 : -1)
+            }}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
             disabled={disabled}
@@ -146,16 +151,18 @@ export function IntervalDial({
             {formatPreset(preset)}
           </button>
         ))}
-        <button
-          type="button"
-          className={styles.chip}
-          aria-label={clearLabel}
-          aria-pressed={value.trim() === ''}
-          onClick={() => onChange('')}
-          disabled={disabled}
-        >
-          目安なし
-        </button>
+        {clearLabel && (
+          <button
+            type="button"
+            className={styles.chip}
+            aria-label={clearLabel}
+            aria-pressed={value.trim() === ''}
+            onClick={() => onChange('')}
+            disabled={disabled}
+          >
+            目安なし
+          </button>
+        )}
       </div>
 
       {error && (

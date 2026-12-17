@@ -58,6 +58,13 @@ type EmailLayoutParams = {
   action?: EmailAction
   /** ボタン下の補足（心当たりがない場合の案内など。プレーンテキスト） */
   footnote?: string
+  /**
+   * ボタン下の補足のHTML（リンクを含めたいときに footnote の代わりに使う。両方あればこちらを出す）
+   *
+   * @remarks
+   * ユーザー入力値を含める場合は呼び出し側で必ず escapeHtml を通すこと。
+   */
+  footnoteHtml?: string
 }
 
 /**
@@ -107,6 +114,86 @@ export const emailNumberedList = (
     .join('')}
 </table>`
 
+/** 一覧の項目に添える目印の色合い（alert: 対応が必要 / notice: 注意） */
+export type EmailBadgeTone = 'alert' | 'notice'
+
+type EmailSectionListItem = {
+  /** 項目名（プレーンテキスト） */
+  title: string
+  /** 項目の補足（プレーンテキスト） */
+  description: string
+  /** 項目名の横に添える目印（文言はプレーンテキスト） */
+  badge?: { label: string; tone: EmailBadgeTone }
+}
+
+const BADGE_STYLE: Record<
+  EmailBadgeTone,
+  { background: string; color: string; border: string }
+> = {
+  alert: {
+    background: EMAIL_THEME.brand,
+    color: EMAIL_THEME.brandInk,
+    border: EMAIL_THEME.brand,
+  },
+  notice: {
+    background: EMAIL_THEME.amberSoft,
+    color: EMAIL_THEME.ink,
+    border: EMAIL_THEME.amber,
+  },
+}
+
+const renderBadge = (badge: EmailSectionListItem['badge']): string => {
+  if (!badge) return ''
+  const style = BADGE_STYLE[badge.tone]
+  return `<span style="display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid ${style.border};border-radius:4px;background:${style.background};font-size:11px;line-height:1.6;font-weight:700;color:${style.color};vertical-align:2px;">${escapeHtml(badge.label)}</span>`
+}
+
+/**
+ * 見出し付きの項目一覧を返す（対象ごとにまとめた状況の一覧など）
+ *
+ * @param section - 見出し・項目・一覧の下の注記（すべてプレーンテキスト）
+ */
+export const emailSectionList = (section: {
+  heading: string
+  items: readonly EmailSectionListItem[]
+  note?: string
+}): string => {
+  const t = EMAIL_THEME
+  const rows = section.items
+    .map(
+      (item) => `
+  <tr>
+    <td style="padding:12px 0 12px 12px;border-bottom:1px solid ${t.line};border-left:3px solid ${item.badge ? BADGE_STYLE[item.badge.tone].border : t.line};">
+      <p style="margin:0 0 4px;font-family:${t.body};font-size:15px;line-height:1.6;font-weight:700;color:${t.ink};">${escapeHtml(item.title)}${renderBadge(item.badge)}</p>
+      <p style="margin:0;font-family:${t.body};font-size:14px;line-height:1.7;color:${t.ink};">${escapeHtml(item.description)}</p>
+    </td>
+  </tr>`
+    )
+    .join('')
+  const note = section.note
+    ? `
+  <tr>
+    <td style="padding:8px 0 0;font-family:${t.body};font-size:12px;line-height:1.7;color:${t.inkLight};">${escapeHtml(section.note)}</td>
+  </tr>`
+    : ''
+
+  return `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;border-collapse:collapse;">
+  <tr>
+    <td style="padding:0 0 8px;border-bottom:2px solid ${t.brand};font-family:${t.display};font-size:17px;line-height:1.5;font-weight:700;color:${t.ink};">${escapeHtml(section.heading)}</td>
+  </tr>${rows}${note}
+</table>`
+}
+
+/**
+ * 本文中のリンクを返す
+ *
+ * @param label - リンクの文言（プレーンテキスト）
+ * @param url - 遷移先URL（埋め込み時にエスケープする）
+ */
+export const emailLink = (label: string, url: string): string =>
+  `<a href="${escapeHtml(url)}" target="_blank" style="color:${EMAIL_THEME.brand};">${escapeHtml(label)}</a>`
+
 const renderAction = (action: EmailAction): string => {
   const url = escapeHtml(action.url)
   return `
@@ -130,6 +217,9 @@ const renderAction = (action: EmailAction): string => {
 export const renderEmailLayout = (params: EmailLayoutParams): string => {
   const t = EMAIL_THEME
   const year = new Date().getFullYear()
+  const footnoteHtml =
+    params.footnoteHtml ??
+    (params.footnote ? escapeHtml(params.footnote) : undefined)
 
   return `<!doctype html>
 <html lang="ja">
@@ -172,7 +262,7 @@ export const renderEmailLayout = (params: EmailLayoutParams): string => {
                   <h1 style="margin:0 0 20px;font-family:${t.display};font-size:22px;line-height:1.5;font-weight:700;color:${t.ink};">${escapeHtml(params.heading)}</h1>
                   ${params.bodyHtml}
                   ${params.action ? renderAction(params.action) : ''}
-                  ${params.footnote ? `<p style="margin:20px 0 0;padding-top:16px;border-top:1px dashed ${t.line};font-family:${t.body};font-size:12px;line-height:1.7;color:${t.inkLight};">${escapeHtml(params.footnote)}</p>` : ''}
+                  ${footnoteHtml ? `<p style="margin:20px 0 0;padding-top:16px;border-top:1px dashed ${t.line};font-family:${t.body};font-size:12px;line-height:1.7;color:${t.inkLight};">${footnoteHtml}</p>` : ''}
                 </td>
               </tr>
             </table>

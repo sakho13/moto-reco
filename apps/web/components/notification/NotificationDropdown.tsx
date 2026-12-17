@@ -8,6 +8,7 @@ import type {
   SuccessResponse,
 } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
+import { getMaintenanceReminderBikeId } from './maintenanceReminderBikeId'
 import styles from './NotificationDropdown.module.css'
 import { authenticatedFetch } from '@/lib/api/client'
 
@@ -18,6 +19,8 @@ type NotificationItem = {
   isRead: boolean
   createdAt: string
   kind: 'notification' | 'announcement'
+  /** メンテナンス通知の対象のマイバイクID。それ以外は null */
+  reminderBikeId: string | null
 }
 
 type Props = {
@@ -53,6 +56,7 @@ export function NotificationDropdown({ onClose }: Props) {
             isRead: n.isRead,
             createdAt: n.createdAt,
             kind: 'notification',
+            reminderBikeId: getMaintenanceReminderBikeId(n),
           })
         )
 
@@ -64,6 +68,7 @@ export function NotificationDropdown({ onClose }: Props) {
             isRead: a.isRead,
             createdAt: a.publishedAt,
             kind: 'announcement',
+            reminderBikeId: null,
           }))
 
         const merged = [...notifItems, ...announceItems]
@@ -139,7 +144,20 @@ export function NotificationDropdown({ onClose }: Props) {
           <p className={styles.detailTime}>
             {formatRelativeTime(selectedItem.createdAt)}
           </p>
-          <p className={styles.detailBody}>{selectedItem.body}</p>
+          <p
+            className={`${styles.detailBody} ${selectedItem.reminderBikeId ? styles.detailBodyReminder : ''}`}
+          >
+            {selectedItem.body}
+          </p>
+          {selectedItem.reminderBikeId && (
+            <Link
+              href={`/app/my-bike/${selectedItem.reminderBikeId}`}
+              className={styles.detailLink}
+              onClick={onClose}
+            >
+              点検予定を見る
+            </Link>
+          )}
         </div>
       ) : (
         <>

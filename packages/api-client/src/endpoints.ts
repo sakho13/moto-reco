@@ -11,6 +11,7 @@ import type {
   ApiResponseMaintenanceLogList,
   ApiResponseMaintenanceItems,
   ApiResponseMaintenanceSetting,
+  ApiResponseNotificationSetting,
   ApiResponseUserAuthProviderSwitch,
   ApiResponseUserQuit,
   ApiResponseUserRecover,
@@ -44,6 +45,10 @@ export type ApiEndpoints = {
   '/api/v1/user/profile': {
     GET: SuccessResponse<ApiResponseUserProfile>
     PATCH: SuccessResponse<ApiResponseUserProfile>
+  }
+  '/api/v1/user/notification-settings': {
+    GET: SuccessResponse<ApiResponseNotificationSetting>
+    PUT: SuccessResponse<ApiResponseNotificationSetting>
   }
   '/api/v1/user/guide-tour': {
     GET: SuccessResponse<ApiResponseGuideTour>

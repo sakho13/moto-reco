@@ -7,10 +7,12 @@ import Link from 'next/link'
 
 const TYPE_LABEL: Record<string, string> = {
   FOLLOWED: 'フォロー',
+  BIKE_MAINTENANCE_REMINDER: 'メンテナンス',
 }
 
 const TYPE_COLOR: Record<string, string> = {
   FOLLOWED: 'blue',
+  BIKE_MAINTENANCE_REMINDER: 'orange',
 }
 
 type NotificationRow = BaseRecord & {

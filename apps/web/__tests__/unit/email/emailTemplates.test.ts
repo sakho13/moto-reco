@@ -1,7 +1,12 @@
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { describe, expect, test, vi } from 'vitest'
-import { EmailService, EmailType } from '@repo/email'
+import {
+  EmailService,
+  EmailType,
+  type MaintenanceReminderEmailBike,
+  type MaintenanceReminderEmailPayload,
+} from '@repo/email'
 
 const MALICIOUS_NAME = '<a href="https://evil.example">ログイン</a>&\'"'
 const ESCAPED_NAME =
@@ -14,6 +19,36 @@ const buildService = () => {
 
 const sentHtml = (send: ReturnType<typeof vi.fn>): string =>
   (send.mock.calls[0]?.[0] as { html: string }).html
+
+const sentMessage = (
+  send: ReturnType<typeof vi.fn>
+): { to: string; subject: string; html: string } =>
+  send.mock.calls[0]?.[0] as { to: string; subject: string; html: string }
+
+const buildMaintenanceReminderBike = (
+  overrides: Partial<MaintenanceReminderEmailBike> = {}
+): MaintenanceReminderEmailBike => ({
+  myUserBikeId: 'bike-1',
+  bikeName: 'CB400SF',
+  currentMileage: 12345,
+  items: [
+    {
+      typeName: 'エンジンオイル交換',
+      stage: 'UPCOMING',
+      detail: 'あと 320km（12,665km）',
+    },
+  ],
+  ...overrides,
+})
+
+const buildMaintenanceReminderPayload = (
+  overrides: Partial<MaintenanceReminderEmailPayload> = {}
+): MaintenanceReminderEmailPayload => ({
+  to: 'rider@example.com',
+  userName: 'テストライダー',
+  bikes: [buildMaintenanceReminderBike()],
+  ...overrides,
+})
 
 describe('メールテンプレートのHTMLエスケープ', () => {
   test('ウェルカムメールでユーザー名がエスケープされる', async () => {
@@ -75,7 +110,12 @@ describe('メールテンプレートのHTMLエスケープ', () => {
       userName: 'テスト',
       recoveryToken: 'token',
     })
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload()
+    )
 
+    expect(send).toHaveBeenCalledTimes(4)
     for (const [message] of send.mock.calls as [{ html: string }][]) {
       expect(message.html).toMatch(/^<!doctype html>/)
       expect(message.html).toContain(
@@ -102,5 +142,225 @@ describe('メールテンプレートのHTMLエスケープ', () => {
     expect(
       existsSync(path.resolve(__dirname, '../../../public', `.${src}`))
     ).toBe(true)
+  })
+})
+
+describe('メンテナンス通知メール', () => {
+  test('sendByType で MAINTENANCE_REMINDER を渡すと、宛先を指定してリポジトリの send が1回呼ばれる', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload()
+    )
+
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(sentMessage(send).to).toBe('rider@example.com')
+  })
+
+  test('時期が近づいている項目だけなら、件名は「点検時期が近づいています」になる', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload()
+    )
+
+    const { subject, html } = sentMessage(send)
+    expect(subject).toBe('MotoReco 点検時期が近づいています')
+    expect(html).toContain('点検時期が近づいている項目が1件あります。')
+    expect(html).not.toMatch(/>過ぎています<\/span>/)
+  })
+
+  test('時期を過ぎた項目が1件でもあれば、件名は「点検時期を過ぎた項目があります」になる', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload({
+        bikes: [
+          buildMaintenanceReminderBike(),
+          buildMaintenanceReminderBike({
+            myUserBikeId: 'bike-2',
+            bikeName: 'セロー250',
+            items: [
+              {
+                typeName: 'ブレーキフルード交換',
+                stage: 'OVERDUE',
+                detail: '2027年1月10日（12日超過）',
+              },
+            ],
+          }),
+        ],
+      })
+    )
+
+    const { subject, html } = sentMessage(send)
+    expect(subject).toBe('MotoReco 点検時期を過ぎた項目があります')
+    expect(html).toContain(
+      '点検時期を過ぎた項目が1件、近づいている項目が1件あります。'
+    )
+  })
+
+  test('時期を過ぎた項目には「過ぎています」の目印が付き、そのバイクの中で先に並ぶ', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload({
+        bikes: [
+          buildMaintenanceReminderBike({
+            items: [
+              {
+                typeName: 'エンジンオイル交換',
+                stage: 'UPCOMING',
+                detail: 'あと 320km（12,665km）',
+              },
+              {
+                typeName: 'チェーン清掃',
+                stage: 'OVERDUE',
+                detail: '180km 超過（12,165km）',
+              },
+            ],
+          }),
+        ],
+      })
+    )
+
+    const html = sentHtml(send)
+    expect(html).toMatch(/チェーン清掃<span [^>]*>過ぎています<\/span>/)
+    expect(html).toMatch(/エンジンオイル交換<span [^>]*>近づいています<\/span>/)
+    expect(html).toContain('180km 超過（12,165km）')
+    expect(html.indexOf('チェーン清掃')).toBeLessThan(
+      html.indexOf('エンジンオイル交換')
+    )
+  })
+
+  test('バイクごとに見出しと、最後に記録した走行距離をもとにした旨が出る', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload({
+        bikes: [
+          buildMaintenanceReminderBike(),
+          buildMaintenanceReminderBike({
+            myUserBikeId: 'bike-2',
+            bikeName: 'セロー250',
+            currentMileage: 1234567,
+          }),
+        ],
+      })
+    )
+
+    const html = sentHtml(send)
+    expect(html).toContain('CB400SF')
+    expect(html).toContain('セロー250')
+    expect(html).toContain(
+      '走行距離は最後に記録した 12,345km をもとにしています。'
+    )
+    expect(html).toContain(
+      '走行距離は最後に記録した 1,234,567km をもとにしています。'
+    )
+  })
+
+  test('走行距離が null のバイクには、走行距離をもとにした旨を出さない', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload({
+        bikes: [buildMaintenanceReminderBike({ currentMileage: null })],
+      })
+    )
+
+    const html = sentHtml(send)
+    expect(html).toContain('CB400SF')
+    expect(html).not.toContain('走行距離は最後に記録した')
+  })
+
+  test('バイクが1台なら、点検予定のボタンはその愛車の画面へ飛び、IDはURLエンコードされる', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload({
+        bikes: [buildMaintenanceReminderBike({ myUserBikeId: 'a/b"><c' })],
+      })
+    )
+
+    const html = sentHtml(send)
+    expect(html).toMatch(
+      /<a href="https:\/\/moto-reco\.com\/app\/my-bike\/a%2Fb%22%3E%3Cc"[^>]*>点検予定を見る<\/a>/
+    )
+    expect(html).not.toContain('https://moto-reco.com/app/home"')
+  })
+
+  test('バイクが複数台なら、点検予定のボタンはホームへ飛ぶ', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload({
+        bikes: [
+          buildMaintenanceReminderBike(),
+          buildMaintenanceReminderBike({ myUserBikeId: 'bike-2' }),
+        ],
+      })
+    )
+
+    const html = sentHtml(send)
+    expect(html).toMatch(
+      /<a href="https:\/\/moto-reco\.com\/app\/home"[^>]*>点検予定を見る<\/a>/
+    )
+    expect(html).not.toContain('/app/my-bike/')
+  })
+
+  test('脚注に通知設定へのリンクと、項目ごとのお知らせは点検間隔の設定で変えられる旨が出る', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload()
+    )
+
+    const html = sentHtml(send)
+    expect(html).toMatch(
+      /<a href="https:\/\/moto-reco\.com\/app\/profile\/notifications"[^>]*>通知設定<\/a>/
+    )
+    expect(html).toContain('「点検間隔の設定」')
+  })
+
+  test('ユーザー名・バイク名・項目名・残りの文がエスケープされる', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload({
+        userName: MALICIOUS_NAME,
+        bikes: [
+          buildMaintenanceReminderBike({
+            bikeName: '<script>alert(1)</script>',
+            items: [
+              {
+                typeName: '<img src=x onerror=alert(2)>',
+                stage: 'OVERDUE',
+                detail: '<b>"あと"</b> & 1km',
+              },
+            ],
+          }),
+        ],
+      })
+    )
+
+    const html = sentHtml(send)
+    expect(html).toContain(ESCAPED_NAME)
+    expect(html).not.toContain('<a href="https://evil.example">')
+    expect(html).not.toContain('<script>')
+    expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;')
+    expect(html).not.toContain('<img src=x')
+    expect(html).toContain('&lt;img src=x onerror=alert(2)&gt;')
+    expect(html).not.toContain('<b>')
+    expect(html).toContain('&lt;b&gt;&quot;あと&quot;&lt;/b&gt; &amp; 1km')
   })
 })

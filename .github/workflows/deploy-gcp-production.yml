@@ -389,7 +389,7 @@ jobs:
             --tag=v${APP_VERSION_LABEL} \
             --update-labels=app-version=${APP_VERSION_LABEL} \
             --set-env-vars=NODE_ENV=production,ADMIN_PORT=3001,NEXT_PUBLIC_USE_FIREBASE_EMULATOR=false \
-            --set-secrets=DATABASE_URL=database-url:latest,FIREBASE_PRIVATE_KEY=firebase-private-key:latest,FIREBASE_PROJECT_ID=firebase-project-id:latest,FIREBASE_CLIENT_EMAIL=firebase-client-email:latest \
+            --set-secrets=DATABASE_URL=database-url:latest,FIREBASE_PRIVATE_KEY=firebase-private-key:latest,FIREBASE_PROJECT_ID=firebase-project-id:latest,FIREBASE_CLIENT_EMAIL=firebase-client-email:latest,RESEND_API_KEY=resend-api-key:latest,RESEND_FROM_EMAIL=resend-from-email:latest \
             --set-secrets=ALLOWED_IPS=admin-allowed-ips:latest \
             --quiet
 
