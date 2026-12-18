@@ -6,7 +6,7 @@ packages:
   - 'infra'
 
 catalog:
-  typescript: 6.0.3
+  typescript: 7.1.2
   tsx: 4.22.4
   '@eslint/js': 10.0.1
   eslint: 9.39.4
@@ -38,6 +38,13 @@ catalog:
   '@vitest/ui': 2.1.8
 
   '@playwright/test': 1.64.1
+
+# TS 7 には JS API がないため、TS の JS API を使うものだけ TS 6 に残す (#481)
+# - @repo/eslint-config: typescript-eslint の peer が typescript <6.1.0
+# - @apps/mobile: Expo が TS 7 に未対応 (expo/expo#47627)
+catalogs:
+  ts6:
+    typescript: 6.0.3
 
 allowBuilds:
   '@firebase/util': true
