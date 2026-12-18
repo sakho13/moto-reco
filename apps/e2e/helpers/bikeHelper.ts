@@ -11,6 +11,10 @@ export async function registerTestBike(
     nickname?: string
     /** ETC車載器の搭載状況（未指定は未設定） */
     etcType?: 'NONE' | 'ETC' | 'ETC2'
+    /** 購入価格（未指定は未設定） */
+    purchasePrice?: number
+    /** 購入時走行距離（未指定は未設定） */
+    purchaseMileage?: number
   } = {}
 ): Promise<string> {
   const res = await fetch(`${BASE_URL}/api/v1/user-bike/register`, {
@@ -25,8 +29,8 @@ export async function registerTestBike(
       serialNumber: null,
       nickname: options.nickname ?? null,
       purchaseDate: null,
-      purchasePrice: null,
-      purchaseMileage: null,
+      purchasePrice: options.purchasePrice ?? null,
+      purchaseMileage: options.purchaseMileage ?? null,
       totalMileage: options.totalMileage ?? 10000,
       etcType: options.etcType ?? null,
     }),
