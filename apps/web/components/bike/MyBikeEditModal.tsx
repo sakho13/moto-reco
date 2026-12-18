@@ -13,6 +13,10 @@ import { ModalBase } from '@/components/common/ModalBase'
 import { trackEvent } from '@/lib/analytics'
 import { authenticatedFetch, apiPatch } from '@/lib/api/client'
 
+/** 数値入力欄の値を数値にする。空欄なら null */
+const toOptionalNumber = (value: string): number | null =>
+  value.trim() === '' ? null : Number(value)
+
 interface MyBikeEditModalProps {
   bikeId: string
   onClose: () => void
@@ -58,6 +62,8 @@ export function MyBikeEditModal({
     setInitialData({
       nickname: data.nickname ?? '',
       purchaseDate: toDateInputValue(data.purchaseDate),
+      purchasePrice: data.purchasePrice?.toString() ?? '',
+      purchaseMileage: data.purchaseMileage?.toString() ?? '',
       totalMileage: data.totalMileage.toString(),
       displacement: data.displacement.toString(),
       etcType: data.etcType ?? '',
@@ -75,6 +81,9 @@ export function MyBikeEditModal({
         purchaseDate: formData.purchaseDate
           ? new Date(formData.purchaseDate)
           : null,
+        // 空欄は null を送り、保存済みの値を消せるようにする
+        purchasePrice: toOptionalNumber(formData.purchasePrice),
+        purchaseMileage: toOptionalNumber(formData.purchaseMileage),
         totalMileage: Number(formData.totalMileage),
         etcType: formData.etcType === '' ? null : formData.etcType,
         ...(isDisplacementEditable
@@ -84,6 +93,8 @@ export function MyBikeEditModal({
       trackEvent('bike_update', {
         has_nickname: !!formData.nickname.trim(),
         has_purchase_date: !!formData.purchaseDate,
+        has_purchase_price: !!formData.purchasePrice.trim(),
+        has_purchase_mileage: !!formData.purchaseMileage.trim(),
         etc_type: formData.etcType || 'UNSET',
         is_displacement_editable: isDisplacementEditable,
         displacement_changed:

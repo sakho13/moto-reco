@@ -20,7 +20,10 @@ export class MyBikePage {
   readonly heroSection: Locator
   readonly etcArticleLink: Locator
   readonly editEtcSelect: Locator
+  readonly editPurchasePriceInput: Locator
+  readonly editPurchaseMileageInput: Locator
   readonly editSubmitButton: Locator
+  readonly editCloseButton: Locator
 
   constructor(page: Page) {
     this.page = page
@@ -49,7 +52,12 @@ export class MyBikePage {
     })
     // 愛車情報の編集モーダル（`MyBikeEditForm`）
     this.editEtcSelect = page.getByLabel('ETC車載器')
+    this.editPurchasePriceInput = page.getByLabel('購入価格 (円)')
+    this.editPurchaseMileageInput = page.getByLabel('購入時走行距離 (km)')
     this.editSubmitButton = page.getByRole('button', { name: '更新する' })
+    this.editCloseButton = page
+      .getByRole('dialog')
+      .getByRole('button', { name: '閉じる' })
   }
 
   /** マイバイクのエントリーポイントへ遷移する（アクティブ車両の詳細へ直行する） */
@@ -87,6 +95,23 @@ export class MyBikePage {
   async updateEtcType(label: string): Promise<void> {
     await this.editButton.click()
     await this.editEtcSelect.selectOption({ label })
+    await this.editSubmitButton.click()
+    await this.editSubmitButton.waitFor({ state: 'detached' })
+  }
+
+  /**
+   * 愛車情報の編集モーダルで購入価格・購入時走行距離を入力して更新する
+   *
+   * @remarks
+   * 空文字を渡すと入力欄を空にし、保存済みの値を消す。
+   */
+  async updatePurchaseInfo(values: {
+    purchasePrice: string
+    purchaseMileage: string
+  }): Promise<void> {
+    await this.editButton.click()
+    await this.editPurchasePriceInput.fill(values.purchasePrice)
+    await this.editPurchaseMileageInput.fill(values.purchaseMileage)
     await this.editSubmitButton.click()
     await this.editSubmitButton.waitFor({ state: 'detached' })
   }
