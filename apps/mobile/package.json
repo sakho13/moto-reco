@@ -39,7 +39,7 @@
     "@types/react": "~19.3.0",
     "eslint": "catalog:",
     "globals": "17.12.0",
-    "typescript": "catalog:",
+    "typescript": "catalog:ts6",
     "vitest": "catalog:"
   }
 }
