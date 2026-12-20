@@ -5,7 +5,6 @@ import useSWR, { mutate } from 'swr'
 import { ApiV1Error } from '@repo/shared-domain'
 import { getBikeDisplayName, getCurrentDate } from '@repo/shared-utils'
 import { toast } from '@repo/ui/sonner'
-import { NextAwardCard } from '@/components/award/NextAwardCard'
 import { HomeActions } from '@/components/home/HomeActions'
 import { HomeGauges } from '@/components/home/HomeGauges'
 import { HomeOdometer } from '@/components/home/HomeOdometer'
@@ -16,7 +15,6 @@ import { RecentHistorySection } from '@/components/RecentHistorySection'
 import { TouringModeView } from '@/components/touring/TouringModeView'
 import { trackEvent } from '@/lib/analytics'
 import { apiGet, apiPost } from '@/lib/api/client'
-import { mutateAwards } from '@/lib/api/mutateAwards'
 import { mutateHistoryLists } from '@/lib/api/mutateHistory'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useGeolocation } from '@/lib/hooks/useGeolocation'
@@ -82,7 +80,6 @@ function Page() {
       toast.success('ツーリングを終了しました')
       await mutate('/api/v1/user-bike/bikes/ongoing-tourings').catch(() => {})
       await mutateHistoryLists()
-      await mutateAwards()
     } catch (error) {
       trackEvent('touring_error', {
         operation: 'end',
@@ -156,9 +153,6 @@ function Page() {
           <p className={styles.railLabel}>書き足す</p>
           <HomeActions />
         </div>
-
-        {/* 次の判子（いちばん近いアワードの目標） */}
-        <NextAwardCard />
 
         {/* 書き足す（整備）。PC専用（モバイルは非表示） */}
         <div className={styles.railWrite}>

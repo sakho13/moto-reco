@@ -1,5 +1,4 @@
 import type { Page } from '@playwright/test'
-import { markAllAwardsAsSeen } from '../helpers/awardHelper'
 import { registerTestBike } from '../helpers/bikeHelper'
 import { registerTestSpot, updateTestSpot } from '../helpers/spotHelper'
 import { registerTestTouring } from '../helpers/touringHelper'
@@ -115,8 +114,6 @@ test('ツーリング詳細の飛び石', async ({
   authToken,
 }, testInfo) => {
   const { bikeId, touringId, skippedId } = await registerIzuTouring(authToken)
-  // これまでの記録で付いた判子の演出は映さない
-  await markAllAwardsAsSeen(authToken)
   const detailPage = new TouringDetailPage(page)
   const row = (name: string) =>
     page.locator('[data-node-id]').filter({ hasText: name })

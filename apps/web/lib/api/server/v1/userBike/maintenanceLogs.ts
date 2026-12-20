@@ -19,7 +19,6 @@ import {
 import { PrismaMaintenanceLogRepository } from '../../repositories/PrismaMaintenanceLogRepository'
 import { PrismaMyUserBikeRepository } from '../../repositories/PrismaMyUserBikeRepository'
 import { MaintenanceLogService } from '../../services/MaintenanceLogService'
-import { evaluateAwardsAfterRecord } from '../../utils/evaluateAwardsAfterRecord'
 
 const userBikeMaintenanceLogs = new Hono().basePath(
   '/bike/:myUserBikeId/maintenance-logs'
@@ -99,10 +98,6 @@ userBikeMaintenanceLogs.post(
       })
     })
 
-    if (body.updateTotalMileage) {
-      await evaluateAwardsAfterRecord(userEntity.id, ['BIKE_ODOMETER'])
-    }
-
     return c.json<SuccessResponse<ApiResponseMaintenanceLogDetail>>(
       {
         status: 'success',
@@ -148,10 +143,6 @@ userBikeMaintenanceLogs.patch(
         updateTotalMileage: body.updateTotalMileage,
       })
     })
-
-    if (body.updateTotalMileage) {
-      await evaluateAwardsAfterRecord(userEntity.id, ['BIKE_ODOMETER'])
-    }
 
     return c.json<SuccessResponse<ApiResponseMaintenanceLogDetail>>(
       {

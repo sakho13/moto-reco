@@ -11,7 +11,6 @@ import { isUnsetDate } from '@repo/shared-utils'
 import { ModalBase } from '@/components/common/ModalBase'
 import { trackEvent } from '@/lib/analytics'
 import { apiPatch, authenticatedFetch } from '@/lib/api/client'
-import { mutateAwards } from '@/lib/api/mutateAwards'
 import { MyBikeEditForm, type MyBikeEditFormData } from './MyBikeEditForm'
 
 /** 数値入力欄の値を数値にする。空欄なら null */
@@ -107,7 +106,6 @@ export function MyBikeEditModal({
       await Promise.all([
         mutate(`/api/v1/user-bike/bike/${bikeId}`),
         mutate('/api/v1/user-bike/bikes'),
-        mutateAwards(),
       ]).catch(() => {})
       onSuccess()
     } catch (err) {

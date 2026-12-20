@@ -149,11 +149,6 @@ function buildBreadcrumbs(
     return items
   }
 
-  if (segments[1] === 'awards') {
-    items.push({ label: '走行手帳' })
-    return items
-  }
-
   return [{ label: 'ページ' }]
 }
 

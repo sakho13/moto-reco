@@ -12,7 +12,6 @@ erDiagram
     MUser ||--o{ TUserGoods : "購入グッズ"
     MUser ||--o| TUserNotificationSetting : "通知設定"
     MUser ||--o{ TNotification : "アプリ内通知"
-    MUser ||--o{ TUserAward : "獲得したアワード（判子）"
 
     MCompany ||--o{ MBike : "製造"
     MCompany ||--o{ MGoodsModel : "製造"
@@ -32,7 +31,6 @@ erDiagram
     TMyBike ||--o{ TUserBikeInsurance : "任意保険"
     TMyBike ||--o{ TUserBikeInspection : "車検履歴"
     TMyBike ||--o{ TUserGoods : "取り付けアクセサリ"
-    TMyBike ||--o{ TUserAward : "愛車ごとのアワード"
 
     MGoodsModel ||--o{ TUserGoods : "紐付け"
 
@@ -41,7 +39,6 @@ erDiagram
         string name
         MUserStatus status
         MUserRole role
-        datetime awardsInitializedAt "アワードの初回判定をした日時"
     }
 
     MAuthProvider {
@@ -196,20 +193,6 @@ erDiagram
         UserQuitStatus status "QUIT / RECOVERED"
     }
 
-    TUserAward {
-        string id PK
-        string userId FK
-        AwardCategory category "FUEL_COUNT / TOURING_COUNT / TOURING_DISTANCE / BIKE_ODOMETER"
-        int tier "段階（1始まり）"
-        AwardScope scope "USER / MY_BIKE"
-        string scopeKey "USER は user、MY_BIKE はマイバイクID"
-        string userMyBikeId FK "愛車ごとのアワードを獲得した愛車"
-        string bikeNameSnapshot "獲得時の愛車名"
-        datetime achievedAt
-        datetime seenAt "獲得演出を見た日時。null は未確認"
-        boolean isRetroactive "初回判定でこれまでの記録から獲得したか"
-    }
-
     TUserGuideTourDismissal {
         string userId PK, FK
         datetime dismissedAt "案内を最後まで見た、またはスキップした日時"
@@ -309,14 +292,6 @@ erDiagram
   - 画面は、`type`が`BIKE_MAINTENANCE_REMINDER`で`metadata.myUserBikeId`があれば「点検予定を見る」（`/app/my-bike/{id}`）を出す。
   - `FOLLOWED`はフォロー機能（#673で廃止）の値で、今は作るコードがない。
 
-### アワード（TUserAward / MUser.awardsInitializedAt）
-
-- 記録を続けると獲得できる判子。詳細は `development/docs/01_domain/award.md`。
-- ユーザー単位（`scope = USER`）と愛車ごと（`scope = MY_BIKE`）がある。愛車ごとの判子は同じ種類・段階でも愛車1台ごとに1行。
-- 一意制約（`userId`, `category`, `tier`, `scopeKey`）で二重登録を防ぐ。PostgreSQL の一意制約は NULL 同士を別の値とみなすため、`scopeKey` は NULL にしない（USER は `"user"`、MY_BIKE はマイバイクID）。
-- 一度獲得した判子は消さない。愛車を削除しても`userMyBikeId`が NULL になるだけで、`bikeNameSnapshot`の名前で残す。
-- `MUser.awardsInitializedAt`が未設定のユーザーは、最初の判定でこれまでの記録から判定し、`isRetroactive = true`で保存する。
-
 ### 使い方の案内を閉じた記録（TUserGuideTourDismissal）
 
 - 使い方の案内（吹き出しツアー）を最後まで見た、またはスキップしたユーザーだけ1行を持つ。行がなければ、未使用の機能がある間はホームで案内を出す。
@@ -349,7 +324,6 @@ erDiagram
 | TUserMyBikeMaintenanceReminder | メンテナンスの通知を送った記録（周期の起点の整備記録・段階ごとに1行） | ✅       |
 | TUserGoods       | ユーザーが購入したグッズ（マイバイクへの取り付けは任意）を格納するテーブル | ✅       |
 | TUserQuit        | ユーザーの退会・復帰・完全削除予定日時を管理するテーブル | ✅       |
-| TUserAward       | ユーザーが獲得したアワード（判子）。ユーザー単位と愛車ごとがある | ✅       |
 | TUserGuideTourDismissal | ユーザーが使い方の案内を閉じた日時を記録するテーブル（閉じたユーザーだけ1行） | ✅       |
 | TUserNotificationEmailVerification | 通知メールアドレス変更時の所有確認トークン・送信レート制限の履歴 | ✅       |
 | TUserNotificationSetting | ユーザーの通知設定（設定を保存したユーザーだけ1行。行がなければ既定値） | ✅       |

@@ -1,7 +1,6 @@
 import { Hono } from 'hono'
 import type { HonoVariables } from '../types/hono'
 import announcements from './announcements'
-import awards from './awards'
 import bikes from './bikes'
 import goods from './goods'
 import maintenance from './maintenance'
@@ -24,6 +23,5 @@ ApiV1.route('/public', publicRoute)
 ApiV1.route('/photo', photo)
 ApiV1.route('/notifications', notifications)
 ApiV1.route('/announcements', announcements)
-ApiV1.route('/awards', awards)
 
 export default ApiV1

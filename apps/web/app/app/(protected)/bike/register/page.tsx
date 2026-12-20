@@ -15,7 +15,6 @@ import { InfoBox } from '@/components/bike/InfoBox'
 import { StepIndicator } from '@/components/bike/StepIndicator'
 import { trackEvent } from '@/lib/analytics'
 import { apiPost } from '@/lib/api/client'
-import { mutateAwards } from '@/lib/api/mutateAwards'
 import { withAuth } from '@/lib/hoc/withAuth'
 import styles from './page.module.css'
 
@@ -63,7 +62,6 @@ function BikeRegisterPage() {
       })
 
       await mutate('/api/v1/user-bike/bikes').catch(() => {})
-      await mutateAwards()
       toast.success('バイクを登録しました', {
         description: 'マイページへ移動します。',
       })

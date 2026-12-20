@@ -25,7 +25,6 @@ import { PrismaMyUserBikeRepository } from '../../repositories/PrismaMyUserBikeR
 import { PrismaTouringRepository } from '../../repositories/PrismaTouringRepository'
 import { PrismaUserBikeRepository } from '../../repositories/PrismaUserBikeRepository'
 import { FuelLogService } from '../../services/FuelLogService'
-import { evaluateAwardsAfterRecord } from '../../utils/evaluateAwardsAfterRecord'
 
 const userBikeFuelLogs = new Hono().basePath('/bike/:myUserBikeId/fuel-logs')
 
@@ -184,11 +183,6 @@ userBikeFuelLogs.post(
 
       return registered
     })
-
-    await evaluateAwardsAfterRecord(userEntity.id, [
-      'FUEL_COUNT',
-      'BIKE_ODOMETER',
-    ])
 
     return c.json<SuccessResponse<ApiResponseFuelLogDetail>>(
       {

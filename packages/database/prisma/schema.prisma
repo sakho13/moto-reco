@@ -41,9 +41,6 @@ model MUser {
   status MUserStatus @default(ACTIVE) @map("status")
   role   MUserRole   @default(USER) @map("role")
 
-  // アワードの初回判定（これまでの記録での獲得）を済ませた日時。null は未判定
-  awardsInitializedAt DateTime? @map("awards_initialized_at") @db.Timestamptz
-
   authProviders                  MAuthProvider[]
   myBikes                        TUserMyBike[]
   histories                      TUserMyBikeHistory[]
@@ -64,7 +61,6 @@ model MUser {
   oAuthAuthorizationCodes        TOAuthAuthorizationCode[]
   oAuthTokens                    TOAuthToken[]
   mcpToolCallLogs                TMcpToolCallLog[]
-  awards                         TUserAward[]
 }
 
 model MOAuthClient {
@@ -321,7 +317,6 @@ model TUserMyBike {
   histories            TUserMyBikeHistory[]
   directPhotos         TUserMyBikeDirectPhoto[]
   goods                TUserGoods[]
-  awards               TUserAward[]
 
   @@index([userId, ownStatus])
   @@index([ownedAt])
@@ -624,31 +619,6 @@ model TUserQuit {
   @@index([status, purgeAt])
 }
 
-// ユーザーが獲得したアワード（判子）。一度獲得したものは記録を消しても取り消さない
-// 愛車ごとのアワード（scope: MY_BIKE）は同じ種類・段階でも愛車の台数分だけ獲得できる
-model TUserAward {
-  id               String        @id @default(cuid(2))
-  userId           String        @map("user_id")
-  category         AwardCategory @map("category")
-  tier             Int           @map("tier") // 段階（1始まり）
-  scope            AwardScope    @map("scope")
-  scopeKey         String        @map("scope_key") // USER なら "user"、MY_BIKE なら マイバイクID。二重登録を防ぐための NULL にならないキー
-  userMyBikeId     String?       @map("my_bike_id") // 愛車ごとのアワードを獲得した愛車
-  bikeNameSnapshot String?       @map("bike_name_snapshot") // 獲得時の愛車名（愛車を削除しても判子に残す）
-  achievedAt       DateTime      @map("achieved_at") @db.Timestamptz
-  seenAt           DateTime?     @map("seen_at") @db.Timestamptz // 獲得演出を見た日時。null は未確認
-  isRetroactive    Boolean       @default(false) @map("is_retroactive") // 初回判定でこれまでの記録から獲得したか
-
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-
-  user       MUser        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  userMyBike TUserMyBike? @relation(fields: [userMyBikeId], references: [id], onDelete: SetNull)
-
-  @@unique([userId, category, tier, scopeKey])
-  @@index([userId, seenAt])
-  @@index([userMyBikeId])
-}
-
 // 使い方の案内（吹き出しツアー）を最後まで見た、またはスキップした記録 (閉じたユーザーだけ記録)
 model TUserGuideTourDismissal {
   userId      String   @id @map("user_id")
@@ -927,18 +897,6 @@ enum BikeHistoryType {
 enum NotificationType {
   FOLLOWED
   BIKE_MAINTENANCE_REMINDER
-}
-
-enum AwardCategory {
-  FUEL_COUNT // 給油回数
-  TOURING_COUNT // ツーリング記録回数
-  TOURING_DISTANCE // ツーリング走行距離（累計）
-  BIKE_ODOMETER // 愛車総走行距離（オドメーター）
-}
-
-enum AwardScope {
-  USER // ユーザー単位
-  MY_BIKE // 愛車ごと
 }
 
 enum MaintenanceReminderStage {

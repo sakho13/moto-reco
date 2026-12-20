@@ -17,7 +17,6 @@ import { toast } from '@repo/ui/sonner'
 import { ModalBase } from '@/components/common/ModalBase'
 import { trackEvent } from '@/lib/analytics'
 import { apiPost, authenticatedFetch } from '@/lib/api/client'
-import { mutateAwards } from '@/lib/api/mutateAwards'
 import {
   mutateActiveBikeList,
   mutateFuelLogLists,
@@ -129,8 +128,6 @@ export function FuelLogRegisterModal({
         await mutateActiveBikeList()
       }
       toast.success('給油を記録しました')
-      // 判子を獲得していれば押印の演出が出る（AwardCelebrationProvider）
-      await mutateAwards()
       onSuccess()
     } catch (err) {
       trackEvent('fuel_log_error', {

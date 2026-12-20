@@ -123,11 +123,6 @@ const defaultLightTheme: ThemeTokens = {
     socialActive: '#163049',
     socialInk: '#FFF3E2',
 
-    // 判子の朱肉・藍・金箔。生成りの地の上で 4.5:1 を確保する
-    awardVermilion: '#B23A26',
-    awardIndigo: '#2B4C7E',
-    awardGold: '#8A6418',
-
     // 青みを抜いた温かみのある黒
     ink: '#241D16',
     inkLight: '#6E6152',
@@ -190,11 +185,6 @@ const defaultDarkTheme: ThemeTokens = {
     socialHover: '#94AEC7',
     socialActive: '#708DA8',
     socialInk: '#16211A',
-
-    // 暗い地色の上では明度を上げ、朱・藍・金の順に区別できるようにする
-    awardVermilion: '#E8806A',
-    awardIndigo: '#93AEDB',
-    awardGold: '#E3BE6A',
 
     // 白ではなく生成り
     ink: '#EDE3CE',

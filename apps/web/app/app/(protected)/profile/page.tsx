@@ -10,7 +10,6 @@ import { ProfileCard } from '@/components/ProfileCard'
 import { apiGet } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useAuth } from '@/lib/hooks/useAuth'
-import { useAwardBook } from '@/lib/hooks/useAwards'
 import { canUsePhotos } from '@/lib/utils/photoAccess'
 
 function ProfileEditPage() {
@@ -22,7 +21,6 @@ function ProfileEditPage() {
     return response.data
   })
   const showsPhotos = canUsePhotos(data?.role)
-  const { data: awardBook } = useAwardBook()
 
   return (
     <div className="w-full max-w-md flex flex-col gap-4">
@@ -35,23 +33,6 @@ function ProfileEditPage() {
             className="flex justify-between items-center text-sm py-2 border-b last:border-b-0"
           >
             <span>{isGuest ? '認証情報' : '認証情報・退会'}</span>
-            <span style={{ color: 'var(--color-inkLight)' }}>›</span>
-          </Link>
-          <Link
-            href="/app/awards"
-            className="flex justify-between items-center text-sm py-2 border-b last:border-b-0"
-          >
-            <span>
-              走行手帳（判子）
-              {awardBook && (
-                <span
-                  className="ml-2 text-xs"
-                  style={{ color: 'var(--color-inkLight)' }}
-                >
-                  {awardBook.achievedCount}/{awardBook.totalCount}
-                </span>
-              )}
-            </span>
             <span style={{ color: 'var(--color-inkLight)' }}>›</span>
           </Link>
           <Link

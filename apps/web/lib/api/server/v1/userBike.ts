@@ -36,7 +36,6 @@ import { PrismaUserBikeRepository } from '../repositories/PrismaUserBikeReposito
 import { FuelInsightService } from '../services/FuelInsightService'
 import { TouringService } from '../services/TouringService'
 import { UserBikeService } from '../services/UserBikeService'
-import { evaluateAwardsAfterRecord } from '../utils/evaluateAwardsAfterRecord'
 import { buildFuelEfficiencyMapsByBike } from '../utils/fuelEfficiencyMap'
 import userBikeFuelLogs from './userBike/fuelLogs'
 import userBikeMaintenanceLogs from './userBike/maintenanceLogs'
@@ -103,8 +102,6 @@ userBike.post(
 
       return service.getMyUserBikeDetail(myUserBike.myUserBikeId, userEntity.id)
     })
-
-    await evaluateAwardsAfterRecord(userEntity.id, ['BIKE_ODOMETER'])
 
     return c.json<SuccessResponse<ApiResponseUserBikeDetail>>(
       {
@@ -280,10 +277,6 @@ userBike.patch(
         totalMileage: body.totalMileage,
       })
     })
-
-    if (body.totalMileage !== undefined && body.totalMileage !== null) {
-      await evaluateAwardsAfterRecord(userEntity.id, ['BIKE_ODOMETER'])
-    }
 
     return c.json<SuccessResponse<ApiResponseUserBikeDetail>>({
       status: 'success',

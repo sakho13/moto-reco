@@ -1,4 +1,3 @@
-import { AwardCelebrationProvider } from '@/components/award/AwardCelebrationProvider'
 import { GuestBanner } from '@/components/GuestBanner'
 import { GuideTourProvider } from '@/components/guideTour/GuideTourProvider'
 import { DesktopHeader } from '@/components/Navigation/DesktopHeader'
@@ -16,21 +15,19 @@ export default function Layout({ children }: Props) {
   return (
     <ActiveBikeProvider>
       <GuideTourProvider>
-        <AwardCelebrationProvider>
-          <div className={styles.appRoot}>
-            <MobileHeader />
-            <DesktopHeader />
-            <DesktopSidebar />
-            <MobileNavigation />
+        <div className={styles.appRoot}>
+          <MobileHeader />
+          <DesktopHeader />
+          <DesktopSidebar />
+          <MobileNavigation />
 
-            <div className={styles.shell}>
-              <div className={styles.page}>
-                <GuestBanner />
-                {children}
-              </div>
+          <div className={styles.shell}>
+            <div className={styles.page}>
+              <GuestBanner />
+              {children}
             </div>
           </div>
-        </AwardCelebrationProvider>
+        </div>
       </GuideTourProvider>
     </ActiveBikeProvider>
   )
