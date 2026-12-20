@@ -166,7 +166,7 @@ describe('AwardService', () => {
       expect(book.achievedCount).toBe(2)
     })
 
-    test('手放した愛車は獲得済みの判子だけを数え、今の値は見せない', async () => {
+    test('手放した愛車は獲得済みのバッジだけを数え、今の値は見せない', async () => {
       const releasedBike: AwardBikeSummary = {
         ...ownedBike,
         isOwned: false,
@@ -197,7 +197,7 @@ describe('AwardService', () => {
       expect(book.totalCount).toBe(userTotal + 1)
     })
 
-    test('判子のない手放した愛車は表示しない', async () => {
+    test('バッジのない手放した愛車は表示しない', async () => {
       repository.findBikes.mockResolvedValue([{ ...ownedBike, isOwned: false }])
 
       const book = await createService(repository).getAwardBook(userId)

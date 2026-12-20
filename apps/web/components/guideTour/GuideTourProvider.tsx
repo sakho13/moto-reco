@@ -43,7 +43,7 @@ import styles from './GuideTourProvider.module.css'
 type GuideTourContextType = {
   /** ホームへ移り、使い方の案内を最初から流す */
   startReplay: () => void
-  /** 案内を表示しているか。ほかの演出（判子の獲得など）は、表示中は出さずに待つ */
+  /** 案内を表示しているか。ほかの演出（バッジの獲得など）は、表示中は出さずに待つ */
   isTourActive: boolean
   /**
    * ほかの演出を表示している間、案内を始めずに待たせる

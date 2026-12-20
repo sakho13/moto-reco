@@ -36,7 +36,7 @@ export type ThemeTokens = {
     /** social を背景に敷いたときの文字色 */
     socialInk: string
 
-    // アワード（判子）の段階の色。段階が上がるほど 朱 → 藍 → 金 と格上になる
+    // アワード（バッジ）の段階の色。段階が上がるほど 朱 → 藍 → 金 と格上になる
     awardVermilion: string
     awardIndigo: string
     awardGold: string

@@ -11,8 +11,8 @@ import { formatAwardTier } from './awardGrade'
 /**
  * 獲得演出1回分
  *
- * - single: 記録したときに獲得した判子1つ
- * - retroactive: 初回判定でこれまでの記録から獲得した判子のまとめ
+ * - single: 記録したときに獲得したバッジ1つ
+ * - retroactive: 初回判定でこれまでの記録から獲得したバッジのまとめ
  */
 export type AwardCelebration =
   | { kind: 'single'; award: ApiResponseUnlockedAward }
@@ -26,13 +26,13 @@ type Props = {
 }
 
 /**
- * 判子を獲得したときの押印演出
+ * バッジを獲得したときの演出
  */
 export function AwardUnlockModal({ celebration, hasNext, onClose }: Props) {
   const title =
     celebration.kind === 'single'
-      ? '判子を獲得しました'
-      : 'これまでの判子を押しました'
+      ? 'バッジを獲得しました'
+      : 'これまでのバッジを獲得しました'
 
   return (
     <ModalBase title={title} onClose={onClose} size="sm" layout="sheet">
@@ -49,7 +49,7 @@ export function AwardUnlockModal({ celebration, hasNext, onClose }: Props) {
 
         <div className={styles.actions}>
           <Button type="button" fullWidth onClick={onClose}>
-            {hasNext ? '次の判子へ' : '閉じる'}
+            {hasNext ? '次のバッジへ' : '閉じる'}
           </Button>
           <Link
             href="/app/awards"
@@ -94,11 +94,11 @@ function RetroactiveAwards({ awards }: { awards: ApiResponseUnlockedAward[] }) {
   return (
     <>
       <p className={styles.description}>
-        これまでの記帳から、判子を{awards.length}個押しました。
+        これまでの記帳から、バッジを{awards.length}個獲得しました。
         <br />
-        次の判子を目指して、記帳を続けましょう。
+        次のバッジを目指して、記帳を続けましょう。
       </p>
-      <ul className={styles.stampGrid} aria-label="獲得した判子">
+      <ul className={styles.stampGrid} aria-label="獲得したバッジ">
         {awards.map((award, index) => (
           <li
             key={award.userAwardId}

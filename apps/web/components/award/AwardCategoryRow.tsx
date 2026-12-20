@@ -11,7 +11,7 @@ type Props = {
 }
 
 /**
- * 指標1つ分の判子の並び（獲得済みは押印、未獲得は薄い枠）と次の判子までの進み具合
+ * 指標1つ分のバッジの並び（獲得済みは色付き、未獲得は薄い枠）と次のバッジまでの進み具合
  */
 export function AwardCategoryRow({ progress, headingAs = 'h3' }: Props) {
   const Heading = headingAs
@@ -28,7 +28,7 @@ export function AwardCategoryRow({ progress, headingAs = 'h3' }: Props) {
 
       <ul
         className={styles.stamps}
-        aria-label={`${progress.categoryName}の判子`}
+        aria-label={`${progress.categoryName}のバッジ`}
       >
         {progress.tiers.map((tier) => (
           <li key={tier.tier} className={styles.stampItem}>
@@ -51,7 +51,7 @@ export function AwardCategoryRow({ progress, headingAs = 'h3' }: Props) {
 
       {progress.currentValue === null ? (
         <p className={styles.note}>
-          手放した愛車のため、新しい判子は付きません。
+          手放した愛車のため、新しいバッジは付きません。
         </p>
       ) : next ? (
         <div className={styles.next}>
@@ -64,11 +64,11 @@ export function AwardCategoryRow({ progress, headingAs = 'h3' }: Props) {
           </p>
           <AwardProgressBar
             rate={next.progressRate}
-            label={`${progress.categoryName}の次の判子「${next.title}」までの進み具合`}
+            label={`${progress.categoryName}の次のバッジ「${next.title}」までの進み具合`}
           />
         </div>
       ) : (
-        <p className={styles.note}>この判子はすべて集めました。</p>
+        <p className={styles.note}>このバッジはすべて集めました。</p>
       )}
     </div>
   )

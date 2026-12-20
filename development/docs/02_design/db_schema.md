@@ -12,7 +12,7 @@ erDiagram
     MUser ||--o{ TUserGoods : "購入グッズ"
     MUser ||--o| TUserNotificationSetting : "通知設定"
     MUser ||--o{ TNotification : "アプリ内通知"
-    MUser ||--o{ TUserAward : "獲得したアワード（判子）"
+    MUser ||--o{ TUserAward : "獲得したアワード（バッジ）"
 
     MCompany ||--o{ MBike : "製造"
     MCompany ||--o{ MGoodsModel : "製造"
@@ -311,10 +311,10 @@ erDiagram
 
 ### アワード（TUserAward / MUser.awardsInitializedAt）
 
-- 記録を続けると獲得できる判子。詳細は `development/docs/01_domain/award.md`。
-- ユーザー単位（`scope = USER`）と愛車ごと（`scope = MY_BIKE`）がある。愛車ごとの判子は同じ種類・段階でも愛車1台ごとに1行。
+- 記録を続けると獲得できるバッジ。詳細は `development/docs/01_domain/award.md`。
+- ユーザー単位（`scope = USER`）と愛車ごと（`scope = MY_BIKE`）がある。愛車ごとのバッジは同じ種類・段階でも愛車1台ごとに1行。
 - 一意制約（`userId`, `category`, `tier`, `scopeKey`）で二重登録を防ぐ。PostgreSQL の一意制約は NULL 同士を別の値とみなすため、`scopeKey` は NULL にしない（USER は `"user"`、MY_BIKE はマイバイクID）。
-- 一度獲得した判子は消さない。愛車を削除しても`userMyBikeId`が NULL になるだけで、`bikeNameSnapshot`の名前で残す。
+- 一度獲得したバッジは消さない。愛車を削除しても`userMyBikeId`が NULL になるだけで、`bikeNameSnapshot`の名前で残す。
 - `MUser.awardsInitializedAt`が未設定のユーザーは、最初の判定でこれまでの記録から判定し、`isRetroactive = true`で保存する。
 
 ### 使い方の案内を閉じた記録（TUserGuideTourDismissal）
@@ -349,7 +349,7 @@ erDiagram
 | TUserMyBikeMaintenanceReminder | メンテナンスの通知を送った記録（周期の起点の整備記録・段階ごとに1行） | ✅       |
 | TUserGoods       | ユーザーが購入したグッズ（マイバイクへの取り付けは任意）を格納するテーブル | ✅       |
 | TUserQuit        | ユーザーの退会・復帰・完全削除予定日時を管理するテーブル | ✅       |
-| TUserAward       | ユーザーが獲得したアワード（判子）。ユーザー単位と愛車ごとがある | ✅       |
+| TUserAward       | ユーザーが獲得したアワード（バッジ）。ユーザー単位と愛車ごとがある | ✅       |
 | TUserGuideTourDismissal | ユーザーが使い方の案内を閉じた日時を記録するテーブル（閉じたユーザーだけ1行） | ✅       |
 | TUserNotificationEmailVerification | 通知メールアドレス変更時の所有確認トークン・送信レート制限の履歴 | ✅       |
 | TUserNotificationSetting | ユーザーの通知設定（設定を保存したユーザーだけ1行。行がなければ既定値） | ✅       |

@@ -16,7 +16,7 @@ type AuthenticatedFixtures = {
   authToken: string
   /** ログイン前に使い方の案内を閉じた状態にするか（既定: true。案内自体のテストでは false にする） */
   isGuideTourDismissed: boolean
-  /** 判子の獲得演出が出たら自動で閉じるか（既定: true。演出自体のテストでは false にする） */
+  /** バッジの獲得演出が出たら自動で閉じるか（既定: true。演出自体のテストでは false にする） */
   isAwardCelebrationDismissed: boolean
 }
 

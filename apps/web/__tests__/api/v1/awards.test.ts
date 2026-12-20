@@ -110,7 +110,7 @@ describe('Awards API Endpoints', () => {
       })
     })
 
-    test('ツーリングの完了で回数と距離の判子を獲得する', async () => {
+    test('ツーリングの完了で回数と距離のバッジを獲得する', async () => {
       const user = await createInitializedUser()
       const { myUserBikeId } = await registerBike(user)
 
@@ -158,7 +158,7 @@ describe('Awards API Endpoints', () => {
       expect(distance?.achievedTierCount).toBe(0)
     })
 
-    test('記録を消しても獲得した判子は取り消さない', async () => {
+    test('記録を消しても獲得したバッジは取り消さない', async () => {
       const user = await createInitializedUser()
       const { myUserBikeId } = await registerBike(user)
       const fuelLogId = await createTestFuelLog(user.token, myUserBikeId, {
@@ -191,8 +191,8 @@ describe('Awards API Endpoints', () => {
     })
   })
 
-  describe('愛車ごとの判子', () => {
-    test('2台の愛車がそれぞれ同じ段階の判子を獲得できる', async () => {
+  describe('愛車ごとのバッジ', () => {
+    test('2台の愛車がそれぞれ同じ段階のバッジを獲得できる', async () => {
       const user = await createInitializedUser()
       await registerBike(user, {
         nickname: '一号車',
@@ -223,7 +223,7 @@ describe('Awards API Endpoints', () => {
       expect(unseen.filter((a) => a.bikeName === '二号車')).toHaveLength(2)
     })
 
-    test('myBikeId を指定すると愛車ごとの判子をその愛車に絞る', async () => {
+    test('myBikeId を指定すると愛車ごとのバッジをその愛車に絞る', async () => {
       const user = await createInitializedUser()
       const first = await registerBike(user, {
         totalMileage: 1200,
@@ -237,7 +237,7 @@ describe('Awards API Endpoints', () => {
       expect(book.achievedCount).toBe(2)
     })
 
-    test('愛車を削除しても判子は獲得時の名前で残る', async () => {
+    test('愛車を削除してもバッジは獲得時の名前で残る', async () => {
       const user = await createInitializedUser()
       const { myUserBikeId } = await registerBike(user, {
         nickname: '初代の相棒',
@@ -258,7 +258,7 @@ describe('Awards API Endpoints', () => {
   })
 
   describe('二重登録と初回判定', () => {
-    test('何度判定しても同じ判子は増えない', async () => {
+    test('何度判定しても同じバッジは増えない', async () => {
       const user = await createInitializedUser()
       await registerBike(user, { totalMileage: 1500 })
 
@@ -276,7 +276,7 @@ describe('Awards API Endpoints', () => {
     test('初回判定ではこれまでの記録で獲得した分を isRetroactive 付きで返す', async () => {
       const user = await createTestUser()
       const { myUserBikeId } = await registerBike(user)
-      // 判子の仕組みができる前の記録を想定して、判定を通さずに保存する
+      // バッジの仕組みができる前の記録を想定して、判定を通さずに保存する
       await prisma.tUserMyBikeFuelLog.create({
         data: {
           userMyBikeId: myUserBikeId,
@@ -343,7 +343,7 @@ describe('Awards API Endpoints', () => {
   })
 
   describe('GET /api/v1/awards の集計', () => {
-    test('次の目標と最新の判子を返す', async () => {
+    test('次の目標と最新のバッジを返す', async () => {
       const user = await createInitializedUser()
       const { myUserBikeId } = await registerBike(user)
       await createTestFuelLog(user.token, myUserBikeId, {
@@ -359,7 +359,7 @@ describe('Awards API Endpoints', () => {
         tier: 1,
       })
       expect(book.nextGoal).not.toBeNull()
-      // 判子の総数 = ユーザー単位の段階の合計 + 所有中の愛車1台分の段階
+      // バッジの総数 = ユーザー単位の段階の合計 + 所有中の愛車1台分の段階
       const userTotal = book.userAwards.reduce(
         (sum, p) => sum + p.totalTierCount,
         0

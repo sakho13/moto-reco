@@ -129,7 +129,7 @@ export function FuelLogRegisterModal({
         await mutateActiveBikeList()
       }
       toast.success('給油を記録しました')
-      // 判子を獲得していれば押印の演出が出る（AwardCelebrationProvider）
+      // バッジを獲得していれば獲得の演出が出る（AwardCelebrationProvider）
       await mutateAwards()
       onSuccess()
     } catch (err) {

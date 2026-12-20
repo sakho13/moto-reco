@@ -104,7 +104,7 @@ describe('AwardEvaluationService', () => {
       ])
     })
 
-    test('愛車ごとの判子は同じ段階でも愛車の台数分獲得する', () => {
+    test('愛車ごとのバッジは同じ段階でも愛車の台数分獲得する', () => {
       const result = service.evaluate({
         statistics: buildStatistics({}, [
           { myUserBikeId: bikeA, isOwned: true, odometerKm: 5000 },
@@ -124,7 +124,7 @@ describe('AwardEvaluationService', () => {
       expect(result[1]?.myUserBikeId).toBe(bikeB)
     })
 
-    test('手放した愛車には新しい判子を付けない', () => {
+    test('手放した愛車には新しいバッジを付けない', () => {
       const result = service.evaluate({
         statistics: buildStatistics({}, [
           { myUserBikeId: bikeA, isOwned: false, odometerKm: 50_000 },

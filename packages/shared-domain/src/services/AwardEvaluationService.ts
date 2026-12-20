@@ -13,7 +13,7 @@ import { AWARD_DEFINITIONS, AWARD_USER_SCOPE_KEY } from '../constants/awards'
  */
 export type AwardBikeStatistics = {
   myUserBikeId: MyUserBikeId
-  /** 所有中か。手放した愛車には新しい判子を付けない */
+  /** 所有中か。手放した愛車には新しいバッジを付けない */
   isOwned: boolean
   /** オドメーターの値（km） */
   odometerKm: number
@@ -56,11 +56,11 @@ export type AwardNextTier = {
 }
 
 /**
- * アワード（判子）の獲得を判定するドメインサービス
+ * アワード（バッジ）の獲得を判定するドメインサービス
  *
  * @remarks
  * - しきい値以上になった段階のうち、まだ獲得していないものを新しく獲得したとみなす
- * - 一度獲得した判子は取り消さない（今の値がしきい値を下回っても残す）
+ * - 一度獲得したバッジは取り消さない（今の値がしきい値を下回っても残す）
  * - 愛車ごとのアワードは、所有中の愛車だけを判定する。手放した愛車の車体は次のオーナーの記録で
  *   総走行距離が進むことがあるため
  */

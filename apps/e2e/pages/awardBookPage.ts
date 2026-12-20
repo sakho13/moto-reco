@@ -1,13 +1,13 @@
 import type { Locator, Page } from '@playwright/test'
 
 /**
- * 走行手帳（判子のスタンプ帳）ページの Page Object Model
+ * 走行手帳（バッジの一覧）ページの Page Object Model
  *
  * @remarks
  * /app/awards に対応。
- * - `[data-testid="award-book-cover"]`: 表紙（集めた判子の数・次の目標）
- * - 「ライダーの判子」: ユーザー単位の判子（給油回数・ツーリング回数・ツーリング走行距離）
- * - 「愛車ごとの判子」: 愛車1台ごとの判子（愛車総走行距離）
+ * - `[data-testid="award-book-cover"]`: 表紙（集めたバッジの数・次の目標）
+ * - 「ライダーのバッジ」: ユーザー単位のバッジ（給油回数・ツーリング回数・ツーリング走行距離）
+ * - 「愛車ごとのバッジ」: 愛車1台ごとのバッジ（愛車総走行距離）
  */
 export class AwardBookPage {
   readonly page: Page
@@ -22,13 +22,13 @@ export class AwardBookPage {
     this.heading = page.getByRole('heading', { name: '走行手帳', level: 1 })
     this.cover = page.getByTestId('award-book-cover')
     this.riderSectionHeading = page.getByRole('heading', {
-      name: 'ライダーの判子',
+      name: 'ライダーのバッジ',
     })
     this.bikeSectionHeading = page.getByRole('heading', {
-      name: '愛車ごとの判子',
+      name: '愛車ごとのバッジ',
     })
     this.bikeEmptyMessage = page.getByText(
-      '愛車を登録すると、愛車ごとの判子を集められます。'
+      '愛車を登録すると、愛車ごとのバッジを集められます。'
     )
   }
 
@@ -38,10 +38,10 @@ export class AwardBookPage {
   }
 
   /**
-   * 判子の印影を取得する
+   * バッジの印影を取得する
    *
-   * @param title - 判子の名前（例: 初給油）
-   * @param isAchieved - 獲得済みの判子か
+   * @param title - バッジの名前（例: 初給油）
+   * @param isAchieved - 獲得済みのバッジか
    */
   stamp(title: string, isAchieved: boolean): Locator {
     return this.page.getByRole('img', {

@@ -624,7 +624,7 @@ model TUserQuit {
   @@index([status, purgeAt])
 }
 
-// ユーザーが獲得したアワード（判子）。一度獲得したものは記録を消しても取り消さない
+// ユーザーが獲得したアワード（バッジ）。一度獲得したものは記録を消しても取り消さない
 // 愛車ごとのアワード（scope: MY_BIKE）は同じ種類・段階でも愛車の台数分だけ獲得できる
 model TUserAward {
   id               String        @id @default(cuid(2))
@@ -634,7 +634,7 @@ model TUserAward {
   scope            AwardScope    @map("scope")
   scopeKey         String        @map("scope_key") // USER なら "user"、MY_BIKE なら マイバイクID。二重登録を防ぐための NULL にならないキー
   userMyBikeId     String?       @map("my_bike_id") // 愛車ごとのアワードを獲得した愛車
-  bikeNameSnapshot String?       @map("bike_name_snapshot") // 獲得時の愛車名（愛車を削除しても判子に残す）
+  bikeNameSnapshot String?       @map("bike_name_snapshot") // 獲得時の愛車名（愛車を削除してもバッジに残す）
   achievedAt       DateTime      @map("achieved_at") @db.Timestamptz
   seenAt           DateTime?     @map("seen_at") @db.Timestamptz // 獲得演出を見た日時。null は未確認
   isRetroactive    Boolean       @default(false) @map("is_retroactive") // 初回判定でこれまでの記録から獲得したか

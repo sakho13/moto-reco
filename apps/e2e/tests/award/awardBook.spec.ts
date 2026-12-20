@@ -5,21 +5,21 @@ import { AwardBookPage } from '../../pages/awardBookPage'
 import { HomePage } from '../../pages/homePage'
 
 /**
- * 走行手帳（判子のスタンプ帳）E2E テスト
+ * 走行手帳（バッジの一覧）E2E テスト
  *
  * @remarks
- * Issue #705。判子の総数は、ライダーの判子19個（給油回数7・ツーリング回数6・
- * ツーリング走行距離6）と、手元にある愛車1台ごとの判子6個（愛車総走行距離）の合計。
+ * Issue #705。バッジの総数は、ライダーのバッジ19個（給油回数7・ツーリング回数6・
+ * ツーリング走行距離6）と、手元にある愛車1台ごとのバッジ6個（愛車総走行距離）の合計。
  */
 test.describe('走行手帳', () => {
-  test('記録がないときは、ライダーの判子がすべて未獲得で、愛車の登録を促す', async ({
+  test('記録がないときは、ライダーのバッジがすべて未獲得で、愛車の登録を促す', async ({
     authenticatedPage: page,
   }) => {
     const awardBook = new AwardBookPage(page)
     await awardBook.goto()
 
     await expect(awardBook.heading).toBeVisible()
-    await expect(awardBook.cover).toContainText(/集めた判子\s*0\s*／19/)
+    await expect(awardBook.cover).toContainText(/集めたバッジ\s*0\s*／19/)
     await expect(awardBook.riderSectionHeading).toBeVisible()
     await expect(awardBook.stamp('初給油', false)).toBeVisible()
     await expect(awardBook.stamp('初ツーリング', false)).toBeVisible()
@@ -27,7 +27,7 @@ test.describe('走行手帳', () => {
     await expect(awardBook.bikeEmptyMessage).toBeVisible()
   })
 
-  test('記録に応じて獲得した判子と、次の目標が表示される', async ({
+  test('記録に応じて獲得したバッジと、次の目標が表示される', async ({
     authenticatedPage: page,
     authToken,
   }) => {
@@ -45,7 +45,7 @@ test.describe('走行手帳', () => {
     await awardBook.goto()
 
     // 初給油 + 慣らし完了・五千キロ・一万キロ到達 = 4 / (19 + 6)
-    await expect(awardBook.cover).toContainText(/集めた判子\s*4\s*／25/)
+    await expect(awardBook.cover).toContainText(/集めたバッジ\s*4\s*／25/)
     await expect(awardBook.stamp('初給油', true)).toBeVisible()
     await expect(awardBook.stamp('給油の手習い', false)).toBeVisible()
     await expect(
@@ -58,12 +58,12 @@ test.describe('走行手帳', () => {
     ).toBeVisible()
   })
 
-  test('ホームの「次の判子」から走行手帳へ移動できる', async ({
+  test('ホームの「次のバッジ」から走行手帳へ移動できる', async ({
     authenticatedPage: page,
     authToken,
   }) => {
     await registerTestBike(authToken, {
-      nickname: '次の判子テスト',
+      nickname: '次のバッジテスト',
       totalMileage: 4200,
     })
 
@@ -79,12 +79,12 @@ test.describe('走行手帳', () => {
     await expect(awardBook.heading).toBeVisible()
   })
 
-  test('愛車の詳細に、その愛車の判子が表示される', async ({
+  test('愛車の詳細に、その愛車のバッジが表示される', async ({
     authenticatedPage: page,
     authToken,
   }) => {
     const myUserBikeId = await registerTestBike(authToken, {
-      nickname: '愛車の判子テスト',
+      nickname: '愛車のバッジテスト',
       totalMileage: 1200,
     })
 

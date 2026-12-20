@@ -60,7 +60,7 @@ async function registerFuelHistory(authToken: string): Promise<void> {
 
 test('給油の記録', async ({ demoPage: page, authToken }, testInfo) => {
   await registerFuelHistory(authToken)
-  // これまでの記録で付いた判子の演出は映さない
+  // これまでの記録で付いたバッジの演出は映さない
   await markAllAwardsAsSeen(authToken)
   const sheet = new FuelLogRegisterSheetPage(page)
   const recordButton = page

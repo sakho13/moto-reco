@@ -17,11 +17,11 @@ const BIKE_STATUS_LABEL: Record<ApiResponseAwardBikeGroup['status'], string> = {
 }
 
 /**
- * 走行手帳（判子を集めるスタンプ帳）
+ * 走行手帳（集めたバッジの一覧）
  *
  * @remarks
- * ライダーの判子（全愛車の合計で集める）と、愛車ごとの判子を並べる。
- * 未獲得の判子も薄い枠で見せ、次に何を目指せばいいかが分かるようにする。
+ * ライダーのバッジ（全愛車の合計で集める）と、愛車ごとのバッジを並べる。
+ * 未獲得のバッジも薄い枠で見せ、次に何を目指せばいいかが分かるようにする。
  */
 function AwardBookPage() {
   const { data, error, isLoading } = useAwardBook()
@@ -33,7 +33,7 @@ function AwardBookPage() {
   if (error) {
     return (
       <div className={styles.page}>
-        <p className={styles.message}>判子の読み込みに失敗しました。</p>
+        <p className={styles.message}>バッジの読み込みに失敗しました。</p>
       </div>
     )
   }
@@ -53,13 +53,13 @@ function AwardBookPage() {
     <div className={styles.page}>
       <header className={styles.cover} data-testid="award-book-cover">
         <h1 className={styles.title}>走行手帳</h1>
-        <p className={styles.lead}>記帳を続けて、判子を集めましょう。</p>
+        <p className={styles.lead}>記帳を続けて、バッジを集めましょう。</p>
         <p className={styles.total}>
-          集めた判子
+          集めたバッジ
           <span className={styles.totalValue}>{data.achievedCount}</span>
           <span className={styles.totalOf}>／{data.totalCount}</span>
         </p>
-        <AwardProgressBar rate={overallRate} label="集めた判子の割合" />
+        <AwardProgressBar rate={overallRate} label="集めたバッジの割合" />
         {data.nextGoal && (
           <p className={styles.nextGoal}>
             次は
@@ -72,9 +72,9 @@ function AwardBookPage() {
       </header>
 
       <section>
-        <BaseCard title="ライダーの判子">
+        <BaseCard title="ライダーのバッジ">
           <p className={styles.sectionLead}>
-            すべての愛車の記録を合わせて集める判子です。
+            すべての愛車の記録を合わせて集めるバッジです。
           </p>
           {data.userAwards.map((progress) => (
             <AwardCategoryRow key={progress.category} progress={progress} />
@@ -83,13 +83,13 @@ function AwardBookPage() {
       </section>
 
       <section>
-        <BaseCard title="愛車ごとの判子">
+        <BaseCard title="愛車ごとのバッジ">
           <p className={styles.sectionLead}>
-            愛車1台ごとに集める判子です。同じ判子も愛車の台数分だけ押せます。
+            愛車1台ごとに集めるバッジです。同じバッジも愛車の台数分だけ獲得できます。
           </p>
           {data.bikeAwards.length === 0 ? (
             <p className={styles.message}>
-              愛車を登録すると、愛車ごとの判子を集められます。
+              愛車を登録すると、愛車ごとのバッジを集められます。
             </p>
           ) : (
             data.bikeAwards.map((group) => (

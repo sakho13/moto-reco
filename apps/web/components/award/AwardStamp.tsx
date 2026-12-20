@@ -7,11 +7,11 @@ type Props = {
   /** 獲得済みか。未獲得は薄い輪郭で出す */
   achieved: boolean
   size?: 'sm' | 'md' | 'lg'
-  /** 押印の動きをつけるか（獲得演出用） */
+  /** 獲得時の動きをつけるか（獲得演出用） */
   animate?: boolean
 }
 
-/** 印面に判子の名前まで彫るか。小さい判子は段だけを大きく彫り、名前は判子の下に添える */
+/** 印面にバッジの名前まで彫るか。小さいバッジは段だけを大きく彫り、名前はバッジの下に添える */
 const SHOWS_TITLE_INSIDE: Record<NonNullable<Props['size']>, boolean> = {
   sm: false,
   md: true,
@@ -19,7 +19,7 @@ const SHOWS_TITLE_INSIDE: Record<NonNullable<Props['size']>, boolean> = {
 }
 
 /**
- * 判子（アワード1段階分）
+ * バッジ（アワード1段階分）
  *
  * @remarks
  * 「完走」スタンプ（`TouringStatusMark`）と同じ押印の意匠。

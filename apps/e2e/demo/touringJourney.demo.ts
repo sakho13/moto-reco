@@ -115,7 +115,7 @@ test('ツーリング詳細の飛び石', async ({
   authToken,
 }, testInfo) => {
   const { bikeId, touringId, skippedId } = await registerIzuTouring(authToken)
-  // これまでの記録で付いた判子の演出は映さない
+  // これまでの記録で付いたバッジの演出は映さない
   await markAllAwardsAsSeen(authToken)
   const detailPage = new TouringDetailPage(page)
   const row = (name: string) =>

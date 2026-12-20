@@ -1,7 +1,7 @@
 import type { MyUserBikeId } from './bike'
 
 /**
- * アワード（判子）の指標
+ * アワード（バッジ）の指標
  *
  * - FUEL_COUNT: 給油回数
  * - TOURING_COUNT: ツーリング記録回数
@@ -41,9 +41,9 @@ export type AwardTierDefinition = {
   tier: number
   /** 獲得に必要な値（この値以上で獲得） */
   threshold: number
-  /** 判子の名前 */
+  /** バッジの名前 */
   title: string
-  /** 判子の説明 */
+  /** バッジの説明 */
   description: string
   /** 距離のたとえ（例: 東京〜大阪くらい）。なければ null */
   analogy: string | null

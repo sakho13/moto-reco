@@ -8,23 +8,23 @@ import { GuideTourPage } from '../../pages/guideTourPage'
 import { HomePage } from '../../pages/homePage'
 
 /**
- * 判子の獲得演出 E2E テスト
+ * バッジの獲得演出 E2E テスト
  *
  * @remarks
  * Issue #705。演出そのものを確かめるため、フィクスチャの自動クローズを切る。
- * ログイン時にホームで初回判定が済むため、ログイン後に作った記録の判子は
- * 「判子を獲得しました」で1つずつ表示される。
+ * ログイン時にホームで初回判定が済むため、ログイン後に作った記録のバッジは
+ * 「バッジを獲得しました」で1つずつ表示される。
  */
-test.describe('判子の獲得演出', () => {
+test.describe('バッジの獲得演出', () => {
   test.use({ isAwardCelebrationDismissed: false })
 
-  test('給油を初めて記録すると、その場で「初給油」の判子が押される', async ({
+  test('給油を初めて記録すると、その場で「初給油」のバッジを獲得する', async ({
     authenticatedPage: page,
     authToken,
   }) => {
-    // 総走行距離が1,000km未満なら、愛車の判子は付かない
+    // 総走行距離が1,000km未満なら、愛車のバッジは付かない
     const myUserBikeId = await registerTestBike(authToken, {
-      nickname: '判子テストバイク',
+      nickname: 'バッジテストバイク',
       totalMileage: 500,
     })
 
@@ -40,17 +40,17 @@ test.describe('判子の獲得演出', () => {
 
     await modal.closeButton.click()
     await expect(modal.modal).not.toBeVisible()
-    // 閉じた判子は確認済みになり、次に開いても演出は出ない
+    // 閉じたバッジは確認済みになり、次に開いても演出は出ない
     await expect.poll(() => fetchUnseenAwardTitles(authToken)).toEqual([])
   })
 
-  test('続けて獲得した判子は「次の判子へ」で順番に見せる', async ({
+  test('続けて獲得したバッジは「次のバッジへ」で順番に見せる', async ({
     authenticatedPage: page,
     authToken,
   }) => {
     // 5,000km で「慣らし完了」「五千キロ」の2つ
     await registerTestBike(authToken, {
-      nickname: '判子テストバイク',
+      nickname: 'バッジテストバイク',
       totalMileage: 5000,
     })
 
@@ -59,7 +59,7 @@ test.describe('判子の獲得演出', () => {
 
     const modal = new AwardUnlockModalPage(page)
     await expect(modal.stamp('慣らし完了')).toBeVisible({ timeout: 15_000 })
-    await expect(modal.modal).toContainText('判子テストバイク')
+    await expect(modal.modal).toContainText('バッジテストバイク')
     await modal.nextButton.click()
 
     await expect(modal.stamp('五千キロ')).toBeVisible()
@@ -72,7 +72,7 @@ test.describe('判子の獲得演出', () => {
     authToken,
   }) => {
     await registerTestBike(authToken, {
-      nickname: '判子テストバイク',
+      nickname: 'バッジテストバイク',
       totalMileage: 1000,
     })
 
@@ -92,12 +92,12 @@ test.describe('判子の獲得演出', () => {
   test.describe('使い方の案内がまだのユーザー', () => {
     test.use({ isGuideTourDismissed: false })
 
-    test('判子の演出を先に見せ、閉じてから使い方の案内を始める', async ({
+    test('バッジの演出を先に見せ、閉じてから使い方の案内を始める', async ({
       authenticatedPage: page,
       authToken,
     }) => {
       await registerTestBike(authToken, {
-        nickname: '判子テストバイク',
+        nickname: 'バッジテストバイク',
         totalMileage: 1000,
       })
 

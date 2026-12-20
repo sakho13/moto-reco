@@ -51,7 +51,7 @@ export type AwardBikeSummary = {
 }
 
 /**
- * アワード（判子）のリポジトリ
+ * アワード（バッジ）のリポジトリ
  */
 export interface IAwardRepository {
   /**

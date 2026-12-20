@@ -36,7 +36,7 @@ type AwardContext = {
 }
 
 /**
- * アワード（判子）のアプリケーションサービス
+ * アワード（バッジ）のアプリケーションサービス
  *
  * @remarks
  * - 記録の保存後に `evaluateAfterRecord` を呼び、獲得したアワードを保存する
@@ -82,7 +82,7 @@ export class AwardService {
   }
 
   /**
-   * スタンプ帳（獲得状況と次の目標）を取得する
+   * 走行手帳（獲得状況と次の目標）を取得する
    *
    * @param myUserBikeId - 指定すると、愛車ごとのアワードと次の目標をその愛車に絞る
    */
@@ -249,7 +249,7 @@ export class AwardService {
       const bikeAchieved = achieved.filter(
         (a) => a.scope === 'MY_BIKE' && a.scopeKey === bike.myUserBikeId
       )
-      // 手放した愛車は獲得済みの判子があるときだけ見せる
+      // 手放した愛車は獲得済みのバッジがあるときだけ見せる
       if (!bike.isOwned && bikeAchieved.length === 0) continue
 
       groups.push({
@@ -273,7 +273,7 @@ export class AwardService {
       })
     }
 
-    // 削除した愛車の判子（愛車の記録が消えても判子はユーザーのもの）
+    // 削除した愛車のバッジ（愛車の記録が消えてもバッジはユーザーのもの）
     const existingKeys = new Set(bikes.map((b) => b.myUserBikeId as string))
     const deletedAwards = achieved.filter(
       (a) => a.scope === 'MY_BIKE' && !existingKeys.has(a.scopeKey)

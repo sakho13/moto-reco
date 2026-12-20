@@ -1,5 +1,5 @@
 /**
- * 判子の格（段階を色で表す区分）
+ * バッジの格（段階を色で表す区分）
  *
  * - vermilion: 朱（段階1〜2）
  * - indigo: 藍（段階3〜4）
@@ -8,11 +8,11 @@
 export type AwardGrade = 'vermilion' | 'indigo' | 'gold'
 
 /**
- * 段階から判子の格を求める
+ * 段階からバッジの格を求める
  *
  * @remarks
  * 指標ごとに段階の数は違う（6〜7段階）が、序盤・中盤・終盤の区切りは揃えて
- * どの指標でも「金の判子」が上位の証になるようにする。
+ * どの指標でも「金のバッジ」が上位の証になるようにする。
  */
 export function getAwardGrade(tier: number): AwardGrade {
   if (tier <= 2) return 'vermilion'

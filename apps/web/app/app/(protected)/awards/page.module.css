@@ -7,7 +7,7 @@
   max-width: 28rem;
 }
 
-/* 手帳の表紙。生成りの地に二重罫を引き、判子の数を大きく見せる */
+/* 手帳の表紙。生成りの地に二重罫を引き、バッジの数を大きく見せる */
 .cover {
   display: flex;
   flex-direction: column;

@@ -123,7 +123,7 @@ const defaultLightTheme: ThemeTokens = {
     socialActive: '#163049',
     socialInk: '#FFF3E2',
 
-    // 判子の朱肉・藍・金箔。生成りの地の上で 4.5:1 を確保する
+    // バッジの朱肉・藍・金箔。生成りの地の上で 4.5:1 を確保する
     awardVermilion: '#B23A26',
     awardIndigo: '#2B4C7E',
     awardGold: '#8A6418',

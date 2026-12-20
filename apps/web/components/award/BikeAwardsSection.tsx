@@ -11,10 +11,10 @@ type Props = {
 }
 
 /**
- * 愛車カルテの「この愛車の判子」
+ * 愛車カルテの「この愛車のバッジ」
  *
  * @remarks
- * 愛車ごとの判子（オドメーターなど）を、その愛車の分だけ並べる。
+ * 愛車ごとのバッジ（オドメーターなど）を、その愛車の分だけ並べる。
  * 取得中・取得エラーのときは何も出さない。
  */
 export function BikeAwardsSection({ bikeId }: Props) {
@@ -27,7 +27,7 @@ export function BikeAwardsSection({ bikeId }: Props) {
   return (
     <section className={styles.section} data-testid="bike-awards-section">
       <div className={styles.head}>
-        <h2 className={styles.title}>この愛車の判子</h2>
+        <h2 className={styles.title}>この愛車のバッジ</h2>
         <Link href="/app/awards" className={styles.bookLink}>
           走行手帳を見る
           <ChevronRight aria-hidden="true" className={styles.chevron} />

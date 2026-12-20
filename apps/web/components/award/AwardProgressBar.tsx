@@ -3,12 +3,12 @@ import styles from './AwardProgressBar.module.css'
 type Props = {
   /** 進み具合（0〜1） */
   rate: number
-  /** 読み上げ用の名前（例: 次の判子「行きつけのスタンド」まで） */
+  /** 読み上げ用の名前（例: 次のバッジ「行きつけのスタンド」まで） */
   label: string
 }
 
 /**
- * 次の判子までの進み具合
+ * 次のバッジまでの進み具合
  */
 export function AwardProgressBar({ rate, label }: Props) {
   const percent = Math.round(Math.min(1, Math.max(0, rate)) * 100)

@@ -31,7 +31,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 判子は横に並べ、収まらなければ横にずらして見る（手帳のページをめくる感覚） */
+/* バッジは横に並べ、収まらなければ横にずらして見る（手帳のページをめくる感覚） */
 .stamps {
   display: flex;
   gap: var(--spacing-3);

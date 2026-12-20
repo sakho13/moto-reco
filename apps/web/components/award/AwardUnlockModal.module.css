@@ -51,7 +51,7 @@
   animation-fill-mode: both;
 }
 
-/* まとめて押すときは1つずつ時間差で押す。遅延は li の animation-delay を判子に引き継ぐ */
+/* まとめて見せるときは1つずつ時間差で出す。遅延は li の animation-delay をバッジに引き継ぐ */
 .stampItem > span:first-child {
   animation-delay: inherit;
 }
