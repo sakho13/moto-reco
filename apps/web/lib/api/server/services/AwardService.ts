@@ -1,0 +1,415 @@
+import {
+  AWARD_DEFINITIONS,
+  AWARD_TOURING_DISTANCE_MAX_PER_TOURING_KM,
+  AWARD_USER_SCOPE_KEY,
+  AwardEvaluationService,
+  getAwardDefinition,
+  getBikeStatisticValue,
+  getUserStatisticValue,
+  type AwardBikeSummary,
+  type AwardNextTier,
+  type AwardStatistics,
+  type IAwardRepository,
+  type UserAwardRecord,
+} from '@repo/shared-domain'
+import type {
+  ApiResponseAwardBikeGroup,
+  ApiResponseAwardBook,
+  ApiResponseAwardNextGoal,
+  ApiResponseAwardProgress,
+  ApiResponseUnlockedAward,
+  ApiResponseUnseenAwards,
+  AwardCategory,
+  AwardCategoryDefinition,
+  MyUserBikeId,
+  UserAwardId,
+  UserId,
+} from '@repo/shared-types'
+import { getCurrentDate } from '@repo/shared-utils'
+
+/** 削除した愛車で、獲得時の名前も残っていないときの表示名 */
+const DELETED_BIKE_NAME = '手放した愛車'
+
+type AwardContext = {
+  statistics: AwardStatistics
+  bikes: AwardBikeSummary[]
+}
+
+/**
+ * アワード（判子）のアプリケーションサービス
+ *
+ * @remarks
+ * - 記録の保存後に `evaluateAfterRecord` を呼び、獲得したアワードを保存する
+ * - 初めて判定するユーザーは、これまでの記録で獲得した分を `isRetroactive` 付きで保存する
+ * - 一覧の取得時にもすべての指標を判定し直し、記録時の判定の取りこぼしを直す
+ */
+export class AwardService {
+  private readonly _evaluationService = new AwardEvaluationService()
+
+  constructor(private readonly _awardRepository: IAwardRepository) {}
+
+  /**
+   * 記録の保存後にアワードを判定して保存する
+   *
+   * @param categories - 記録で値が変わりうる指標
+   * @returns 新しく獲得した件数
+   */
+  async evaluateAfterRecord(
+    userId: UserId,
+    categories: readonly AwardCategory[]
+  ): Promise<number> {
+    const initializedCount = await this.initializeIfNeeded(userId)
+    if (initializedCount !== null) return initializedCount
+    return this._evaluateAndSave(userId, categories, false)
+  }
+
+  /**
+   * 初回判定がまだなら、これまでの記録ですべての指標を判定して保存する
+   *
+   * @returns 初回判定をしたときは新しく獲得した件数。済んでいれば null
+   */
+  async initializeIfNeeded(userId: UserId): Promise<number | null> {
+    const initializedAt =
+      await this._awardRepository.findAwardsInitializedAt(userId)
+    if (initializedAt) return null
+
+    const count = await this._evaluateAndSave(userId, undefined, true)
+    await this._awardRepository.saveAwardsInitializedAt(
+      userId,
+      getCurrentDate()
+    )
+    return count
+  }
+
+  /**
+   * スタンプ帳（獲得状況と次の目標）を取得する
+   *
+   * @param myUserBikeId - 指定すると、愛車ごとのアワードと次の目標をその愛車に絞る
+   */
+  async getAwardBook(
+    userId: UserId,
+    myUserBikeId?: MyUserBikeId
+  ): Promise<ApiResponseAwardBook> {
+    const initializedCount = await this.initializeIfNeeded(userId)
+    const context = await this._loadContext(userId)
+    if (initializedCount === null) {
+      await this._saveNewAwards(userId, context, undefined, false)
+    }
+    const achieved = await this._awardRepository.findAwardsByUserId(userId)
+
+    const userAwards = AWARD_DEFINITIONS.filter((d) => d.scope === 'USER').map(
+      (definition) =>
+        this._buildProgress(
+          definition,
+          getUserStatisticValue(definition.category, context.statistics),
+          achieved.filter(
+            (a) =>
+              a.category === definition.category &&
+              a.scopeKey === AWARD_USER_SCOPE_KEY
+          )
+        )
+    )
+    const allBikeAwards = this._buildBikeGroups(context.bikes, achieved)
+    const bikeAwards = myUserBikeId
+      ? allBikeAwards.filter((g) => g.myUserBikeId === myUserBikeId)
+      : allBikeAwards
+
+    const totalCount =
+      userAwards.reduce((sum, p) => sum + p.totalTierCount, 0) +
+      allBikeAwards.reduce(
+        (sum, g) =>
+          sum +
+          g.categories.reduce(
+            (s, p) =>
+              s + (g.status === 'OWN' ? p.totalTierCount : p.achievedTierCount),
+            0
+          ),
+        0
+      )
+
+    const latest = achieved.reduce<UserAwardRecord | null>(
+      (acc, a) =>
+        !acc || a.achievedAt.getTime() >= acc.achievedAt.getTime() ? a : acc,
+      null
+    )
+
+    return {
+      achievedCount: achieved.length,
+      totalCount,
+      userAwards,
+      bikeAwards,
+      latestAward: latest ? this._toUnlockedAward(latest, context.bikes) : null,
+      nextGoal: this._selectNextGoal(userAwards, bikeAwards),
+    }
+  }
+
+  /**
+   * 獲得演出をまだ見ていないアワードを取得する
+   */
+  async getUnseenAwards(userId: UserId): Promise<ApiResponseUnseenAwards> {
+    await this.initializeIfNeeded(userId)
+    const unseen = await this._awardRepository.findUnseenAwards(userId)
+    if (unseen.length === 0) return { awards: [] }
+
+    const bikes = await this._awardRepository.findBikes(userId)
+    return { awards: unseen.map((a) => this._toUnlockedAward(a, bikes)) }
+  }
+
+  /**
+   * 獲得演出を見たことを記録する
+   *
+   * @returns 更新した件数
+   */
+  async markAsSeen(
+    userId: UserId,
+    userAwardIds: readonly UserAwardId[]
+  ): Promise<number> {
+    return this._awardRepository.markAsSeen(
+      userId,
+      userAwardIds,
+      getCurrentDate()
+    )
+  }
+
+  private async _evaluateAndSave(
+    userId: UserId,
+    categories: readonly AwardCategory[] | undefined,
+    isRetroactive: boolean
+  ): Promise<number> {
+    const context = await this._loadContext(userId)
+    return this._saveNewAwards(userId, context, categories, isRetroactive)
+  }
+
+  private async _loadContext(userId: UserId): Promise<AwardContext> {
+    const [user, bikes] = await Promise.all([
+      this._awardRepository.getUserStatistics(
+        userId,
+        AWARD_TOURING_DISTANCE_MAX_PER_TOURING_KM
+      ),
+      this._awardRepository.findBikes(userId),
+    ])
+    return {
+      statistics: {
+        user,
+        bikes: bikes.map((b) => ({
+          myUserBikeId: b.myUserBikeId,
+          isOwned: b.isOwned,
+          odometerKm: b.odometerKm,
+        })),
+      },
+      bikes,
+    }
+  }
+
+  private async _saveNewAwards(
+    userId: UserId,
+    context: AwardContext,
+    categories: readonly AwardCategory[] | undefined,
+    isRetroactive: boolean
+  ): Promise<number> {
+    const achieved = await this._awardRepository.findAwardsByUserId(userId)
+    const newAwards = this._evaluationService.evaluate({
+      statistics: context.statistics,
+      achievedKeys: achieved,
+      categories,
+    })
+    if (newAwards.length === 0) return 0
+
+    const achievedAt = getCurrentDate()
+    const bikeNames = new Map(
+      context.bikes.map((b) => [b.myUserBikeId, b.bikeName])
+    )
+    return this._awardRepository.createAwards(
+      userId,
+      newAwards.map((a) => ({
+        category: a.category,
+        tier: a.tier,
+        scope: a.scope,
+        scopeKey: a.scopeKey,
+        myUserBikeId: a.myUserBikeId,
+        bikeNameSnapshot: a.myUserBikeId
+          ? (bikeNames.get(a.myUserBikeId) ?? null)
+          : null,
+        achievedAt,
+        isRetroactive,
+      }))
+    )
+  }
+
+  private _buildBikeGroups(
+    bikes: readonly AwardBikeSummary[],
+    achieved: readonly UserAwardRecord[]
+  ): ApiResponseAwardBikeGroup[] {
+    const bikeDefinitions = AWARD_DEFINITIONS.filter(
+      (d) => d.scope === 'MY_BIKE'
+    )
+    const groups: ApiResponseAwardBikeGroup[] = []
+
+    for (const bike of bikes) {
+      const bikeAchieved = achieved.filter(
+        (a) => a.scope === 'MY_BIKE' && a.scopeKey === bike.myUserBikeId
+      )
+      // 手放した愛車は獲得済みの判子があるときだけ見せる
+      if (!bike.isOwned && bikeAchieved.length === 0) continue
+
+      groups.push({
+        scopeKey: bike.myUserBikeId,
+        myUserBikeId: bike.myUserBikeId,
+        bikeName: bike.bikeName,
+        status: bike.isOwned ? 'OWN' : 'RELEASED',
+        categories: bikeDefinitions.map((definition) =>
+          this._buildProgress(
+            definition,
+            bike.isOwned
+              ? getBikeStatisticValue(definition.category, {
+                  myUserBikeId: bike.myUserBikeId,
+                  isOwned: bike.isOwned,
+                  odometerKm: bike.odometerKm,
+                })
+              : null,
+            bikeAchieved.filter((a) => a.category === definition.category)
+          )
+        ),
+      })
+    }
+
+    // 削除した愛車の判子（愛車の記録が消えても判子はユーザーのもの）
+    const existingKeys = new Set(bikes.map((b) => b.myUserBikeId as string))
+    const deletedAwards = achieved.filter(
+      (a) => a.scope === 'MY_BIKE' && !existingKeys.has(a.scopeKey)
+    )
+    const deletedKeys = [...new Set(deletedAwards.map((a) => a.scopeKey))]
+    for (const scopeKey of deletedKeys) {
+      const awards = deletedAwards.filter((a) => a.scopeKey === scopeKey)
+      groups.push({
+        scopeKey,
+        myUserBikeId: null,
+        bikeName:
+          awards.find((a) => a.bikeNameSnapshot)?.bikeNameSnapshot ??
+          DELETED_BIKE_NAME,
+        status: 'DELETED',
+        categories: bikeDefinitions.map((definition) =>
+          this._buildProgress(
+            definition,
+            null,
+            awards.filter((a) => a.category === definition.category)
+          )
+        ),
+      })
+    }
+
+    return groups
+  }
+
+  private _buildProgress(
+    definition: AwardCategoryDefinition,
+    currentValue: number | null,
+    achieved: readonly UserAwardRecord[]
+  ): ApiResponseAwardProgress {
+    const achievedAtByTier = new Map(
+      achieved.map((a) => [a.tier, a.achievedAt])
+    )
+    const nextTier: AwardNextTier | null =
+      currentValue === null
+        ? null
+        : this._evaluationService.calculateNextTier(definition, currentValue, [
+            ...achievedAtByTier.keys(),
+          ])
+
+    return {
+      category: definition.category,
+      scope: definition.scope,
+      categoryName: definition.name,
+      unit: definition.unit,
+      currentValue,
+      achievedTierCount: definition.tiers.filter((t) =>
+        achievedAtByTier.has(t.tier)
+      ).length,
+      totalTierCount: definition.tiers.length,
+      tiers: definition.tiers.map((t) => ({
+        tier: t.tier,
+        threshold: t.threshold,
+        title: t.title,
+        description: t.description,
+        analogy: t.analogy,
+        achievedAt: achievedAtByTier.get(t.tier)?.toISOString() ?? null,
+      })),
+      nextTier,
+    }
+  }
+
+  /**
+   * いちばん近い次の目標を選ぶ
+   *
+   * @remarks
+   * 進み具合がいちばん大きいものを選び、同じなら残りが少ないものを選ぶ。
+   */
+  private _selectNextGoal(
+    userAwards: readonly ApiResponseAwardProgress[],
+    bikeAwards: readonly ApiResponseAwardBikeGroup[]
+  ): ApiResponseAwardNextGoal | null {
+    const candidates: ApiResponseAwardNextGoal[] = []
+    const push = (
+      progress: ApiResponseAwardProgress,
+      bike: ApiResponseAwardBikeGroup | null
+    ) => {
+      if (!progress.nextTier || progress.currentValue === null) return
+      candidates.push({
+        category: progress.category,
+        scope: progress.scope,
+        categoryName: progress.categoryName,
+        unit: progress.unit,
+        myUserBikeId: bike?.myUserBikeId ?? null,
+        bikeName: bike?.bikeName ?? null,
+        tier: progress.nextTier.tier,
+        title: progress.nextTier.title,
+        threshold: progress.nextTier.threshold,
+        currentValue: progress.currentValue,
+        remaining: progress.nextTier.remaining,
+        progressRate: progress.nextTier.progressRate,
+      })
+    }
+    userAwards.forEach((p) => push(p, null))
+    bikeAwards
+      .filter((g) => g.status === 'OWN')
+      .forEach((g) => g.categories.forEach((p) => push(p, g)))
+
+    return (
+      [...candidates].sort(
+        (a, b) => b.progressRate - a.progressRate || a.remaining - b.remaining
+      )[0] ?? null
+    )
+  }
+
+  private _toUnlockedAward(
+    award: UserAwardRecord,
+    bikes: readonly AwardBikeSummary[]
+  ): ApiResponseUnlockedAward {
+    const definition = getAwardDefinition(award.category)
+    const tier = definition.tiers.find((t) => t.tier === award.tier)
+    const bikeName =
+      award.scope === 'MY_BIKE'
+        ? (bikes.find((b) => b.myUserBikeId === award.myUserBikeId)?.bikeName ??
+          award.bikeNameSnapshot ??
+          DELETED_BIKE_NAME)
+        : null
+
+    return {
+      userAwardId: award.id,
+      category: award.category,
+      scope: award.scope,
+      categoryName: definition.name,
+      unit: definition.unit,
+      tier: award.tier,
+      totalTierCount: definition.tiers.length,
+      threshold: tier?.threshold ?? 0,
+      title: tier?.title ?? definition.name,
+      description: tier?.description ?? '',
+      analogy: tier?.analogy ?? null,
+      myUserBikeId: award.myUserBikeId,
+      bikeName,
+      achievedAt: award.achievedAt.toISOString(),
+      isRetroactive: award.isRetroactive,
+    }
+  }
+}
