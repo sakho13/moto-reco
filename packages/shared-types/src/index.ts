@@ -1,5 +1,6 @@
 export * from './common/ApiIO'
 export * from './domain/apiKey'
+export * from './domain/award'
 export * from './domain/authprovider'
 export * from './domain/bike'
 export * from './domain/company'

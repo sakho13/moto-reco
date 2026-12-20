@@ -1,3 +1,4 @@
+import type { AwardCategory, AwardScope, AwardUnit } from '../domain/award'
 import type { ProviderType } from '../domain/authprovider'
 import type { EtcDeviceType } from '../domain/bike'
 import type { GoodsCategory } from '../domain/goods'
@@ -612,4 +613,106 @@ export type ApiResponseReleaseNoteItem = {
 
 export type ApiResponseReleaseNoteList = {
   releaseNotes: ApiResponseReleaseNoteItem[]
+}
+
+// アワード（判子）の段階1つ分
+export type ApiResponseAwardTier = {
+  tier: number
+  threshold: number
+  title: string
+  description: string
+  analogy: string | null
+  achievedAt: string | null // 獲得していなければ null
+}
+
+// 指標1つ分のアワードの進み具合
+export type ApiResponseAwardProgress = {
+  category: AwardCategory
+  scope: AwardScope
+  categoryName: string
+  unit: AwardUnit
+  currentValue: number | null // 削除した愛車など、今の値が分からないときは null
+  achievedTierCount: number
+  totalTierCount: number
+  tiers: ApiResponseAwardTier[]
+  nextTier: ApiResponseAwardNextTier | null // すべて獲得済み、または今の値が分からないときは null
+}
+
+// 次に獲得できる段階
+export type ApiResponseAwardNextTier = {
+  tier: number
+  threshold: number
+  title: string
+  remaining: number // あといくつで獲得できるか
+  progressRate: number // 前の段階から次の段階までの進み具合（0〜1）
+}
+
+// 愛車ごとのアワードの状態
+// - OWN: 所有中
+// - RELEASED: 売却・譲渡・廃車済み（獲得済みの判子は残り、新しい判子は付かない）
+// - DELETED: 愛車を削除済み（獲得済みの判子だけ残る）
+export type AwardBikeStatus = 'OWN' | 'RELEASED' | 'DELETED'
+
+// 愛車1台分のアワード
+export type ApiResponseAwardBikeGroup = {
+  scopeKey: string
+  myUserBikeId: string | null // 削除した愛車は null
+  bikeName: string
+  status: AwardBikeStatus
+  categories: ApiResponseAwardProgress[]
+}
+
+// 獲得したアワード1件分（獲得演出・最新の判子で使う）
+export type ApiResponseUnlockedAward = {
+  userAwardId: string
+  category: AwardCategory
+  scope: AwardScope
+  categoryName: string
+  unit: AwardUnit
+  tier: number
+  totalTierCount: number
+  threshold: number
+  title: string
+  description: string
+  analogy: string | null
+  myUserBikeId: string | null
+  bikeName: string | null // 愛車ごとのアワードの愛車名
+  achievedAt: string
+  isRetroactive: boolean // 初回判定でこれまでの記録から獲得したか
+}
+
+// いちばん近い次の目標
+export type ApiResponseAwardNextGoal = {
+  category: AwardCategory
+  scope: AwardScope
+  categoryName: string
+  unit: AwardUnit
+  myUserBikeId: string | null
+  bikeName: string | null
+  tier: number
+  title: string
+  threshold: number
+  currentValue: number
+  remaining: number
+  progressRate: number
+}
+
+// GET /api/v1/awards
+export type ApiResponseAwardBook = {
+  achievedCount: number // 獲得した判子の数（愛車ごとの判子は台数分数える）
+  totalCount: number // 獲得できる判子の数（ユーザー単位 + 所有中・獲得済みの愛車の分）
+  userAwards: ApiResponseAwardProgress[]
+  bikeAwards: ApiResponseAwardBikeGroup[]
+  latestAward: ApiResponseUnlockedAward | null
+  nextGoal: ApiResponseAwardNextGoal | null
+}
+
+// GET /api/v1/awards/unseen
+export type ApiResponseUnseenAwards = {
+  awards: ApiResponseUnlockedAward[]
+}
+
+// POST /api/v1/awards/seen
+export type ApiResponseAwardSeen = {
+  updatedCount: number
 }
