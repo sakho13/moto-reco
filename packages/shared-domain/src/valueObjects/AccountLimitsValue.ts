@@ -19,6 +19,7 @@ export type LimitKey =
   | 'touringPlan'
   | 'maintenanceLog'
   | 'goods'
+  | 'insurance'
   | 'apiKey'
 
 type LimitMessages = Partial<Record<LimitKey, string>>
@@ -30,6 +31,7 @@ const GUEST_MESSAGES: LimitMessages = {
   touringPlan: `ゲストアカウントはツーリングプランを${GUEST_ACCOUNT_LIMITS.TOURING_PLAN}件まで登録できます`,
   maintenanceLog: `ゲストアカウントはメンテナンス履歴を${GUEST_ACCOUNT_LIMITS.MAINTENANCE_LOG}件まで登録できます`,
   goods: `ゲストアカウントはグッズを${GUEST_ACCOUNT_LIMITS.GOODS}件まで登録できます`,
+  insurance: `ゲストアカウントは保険を${GUEST_ACCOUNT_LIMITS.INSURANCE}件まで登録できます`,
   apiKey: 'ゲストアカウントはAPIキーを発行できません',
 }
 
@@ -47,7 +49,7 @@ const PREMIUM_MESSAGES: LimitMessages = {
 const FEATURE_DENIED_MESSAGES: Record<FeatureKey, string> = {
   hostEvent: 'イベントの開催はプレミアムプランで利用できます',
   editMaintenanceSetting: '点検間隔の設定は本登録すると利用できます',
-  maintenanceReminder: 'メンテナンスの通知は本登録すると利用できます',
+  maintenanceReminder: '通知は本登録すると利用できます',
 }
 
 /**
@@ -68,6 +70,7 @@ export class AccountLimitsValue {
     readonly touringPlan: number | null,
     readonly maintenanceLog: number | null,
     readonly goods: number | null,
+    readonly insurance: number | null,
     readonly apiKey: number | null,
     readonly allowedScopes: ApiKeyScope[],
     private readonly _features: Readonly<Record<FeatureKey, boolean>>
@@ -88,6 +91,7 @@ export class AccountLimitsValue {
         GUEST_ACCOUNT_LIMITS.TOURING_PLAN,
         GUEST_ACCOUNT_LIMITS.MAINTENANCE_LOG,
         GUEST_ACCOUNT_LIMITS.GOODS,
+        GUEST_ACCOUNT_LIMITS.INSURANCE,
         0,
         [],
         PLAN_FEATURES.GUEST
@@ -101,6 +105,7 @@ export class AccountLimitsValue {
         null,
         null,
         PREMIUM_USER_LIMITS.TOURING_PLAN,
+        null,
         null,
         null,
         PLAN_LIMITS.PREMIUM.apiKey,
@@ -119,6 +124,7 @@ export class AccountLimitsValue {
         FREE_USER_LIMITS.TOURING_PLAN,
         null,
         null,
+        null,
         PLAN_LIMITS.FREE.apiKey,
         PLAN_ALLOWED_SCOPES.FREE,
         PLAN_FEATURES.FREE
@@ -127,6 +133,7 @@ export class AccountLimitsValue {
     // ADMIN: 全て無制限
     return new AccountLimitsValue(
       role,
+      null,
       null,
       null,
       null,

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
   formatDaysBeforeExample,
+  formatInsuranceDaysBeforeExample,
   formatMileageBeforeExample,
   formatReminderTiming,
 } from '@/components/notification-setting/reminderTiming'
@@ -43,6 +44,25 @@ describe('formatDaysBeforeExample', () => {
     '空欄・範囲外の「%s」では null を返す',
     (value) => {
       expect(formatDaysBeforeExample(value)).toBeNull()
+    }
+  )
+})
+
+describe('formatInsuranceDaysBeforeExample', () => {
+  test.each([
+    ['30', '3月31日'],
+    ['7', '4月23日'],
+    ['90', '1月30日'],
+  ])('%s日前なら、4月30日満了の例で知らせる日を返す', (value, expected) => {
+    expect(formatInsuranceDaysBeforeExample(value)).toBe(
+      `例: 満了日が4月30日なら、${expected}に知らせます。`
+    )
+  })
+
+  test.each(['', '6', '91', '1.5'])(
+    '空欄・範囲外の「%s」では null を返す',
+    (value) => {
+      expect(formatInsuranceDaysBeforeExample(value)).toBeNull()
     }
   )
 })

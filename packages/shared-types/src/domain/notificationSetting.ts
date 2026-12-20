@@ -9,10 +9,20 @@ export type MaintenanceReminderSetting = {
 }
 
 /**
+ * 保険の満了通知の設定
+ */
+export type InsuranceReminderSetting = {
+  inApp: boolean // アプリ内で知らせる
+  email: boolean // メールで知らせる（確認済みの通知用メールアドレスがある場合のみ届く）
+  daysBefore: number // 満了日の何日前に知らせるか
+}
+
+/**
  * ユーザーの通知設定
  */
 export type NotificationSetting = {
   maintenanceReminder: MaintenanceReminderSetting
+  insuranceReminder: InsuranceReminderSetting
 }
 
 /**
@@ -24,6 +34,11 @@ export const DEFAULT_NOTIFICATION_SETTING: NotificationSetting = {
     email: true,
     mileageBefore: 500,
     daysBefore: 14,
+  },
+  insuranceReminder: {
+    inApp: true,
+    email: true,
+    daysBefore: 30,
   },
 }
 

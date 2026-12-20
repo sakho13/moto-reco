@@ -1,12 +1,38 @@
 import type { ApiResponseNotificationItem } from '@repo/shared-types'
 
 /**
- * メンテナンス通知なら、点検予定を見るマイバイクのIDを返す。それ以外は null
+ * お知らせ（メンテナンス通知・保険の満了通知）から開く画面へのリンク
  */
-export function getMaintenanceReminderBikeId(
+export type ReminderLink = {
+  href: string
+  label: string
+}
+
+/**
+ * メンテナンス通知・保険の満了通知なら、対象のバイクの画面へのリンクを返す。それ以外は null
+ *
+ * @remarks
+ * - メンテナンス通知: マイバイクの画面（点検予定）
+ * - 保険の満了通知: マイバイクの保険の画面
+ *
+ * metadata に正しいマイバイクIDがなければ null。
+ */
+export function getReminderLink(
   notification: Pick<ApiResponseNotificationItem, 'type' | 'metadata'>
-): string | null {
-  if (notification.type !== 'BIKE_MAINTENANCE_REMINDER') return null
+): ReminderLink | null {
+  if (
+    notification.type !== 'BIKE_MAINTENANCE_REMINDER' &&
+    notification.type !== 'BIKE_INSURANCE_REMINDER'
+  ) {
+    return null
+  }
+
   const bikeId = notification.metadata?.myUserBikeId
-  return typeof bikeId === 'string' && bikeId !== '' ? bikeId : null
+  if (typeof bikeId !== 'string' || bikeId === '') return null
+
+  const bikePath = `/app/my-bike/${encodeURIComponent(bikeId)}`
+  if (notification.type === 'BIKE_INSURANCE_REMINDER') {
+    return { href: `${bikePath}/insurances`, label: '保険を見る' }
+  }
+  return { href: bikePath, label: '点検予定を見る' }
 }

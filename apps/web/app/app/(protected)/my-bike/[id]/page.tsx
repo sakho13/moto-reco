@@ -19,6 +19,7 @@ import { BikeHeroSection } from '@/components/bike/BikeHeroSection'
 import { BikePrimaryAction } from '@/components/bike/BikePrimaryAction'
 import { BikeRecordLinks } from '@/components/bike/BikeRecordLinks'
 import { BikeStatsSection } from '@/components/bike/BikeStatsSection'
+import { InsuranceSummarySection } from '@/components/bike/InsuranceSummarySection'
 import { MaintenanceScheduleSection } from '@/components/bike/MaintenanceScheduleSection'
 import { BikePhotosCard } from '@/components/photo/BikePhotosCard'
 import { apiGet, authenticatedFetch } from '@/lib/api/client'
@@ -48,7 +49,7 @@ async function fetchFuelLogList(url: string): Promise<ApiResponseFuelLogList> {
  *
  * @remarks
  * 一覧を挟まずアクティブ車両の詳細を直接開く構成（Issue #575）の詳細ページ本体。
- * 見出し・車両情報 → 計器 → 点検の予定 → 主アクション → 記録へのリンクの順に構成する
+ * 見出し・車両情報 → 計器 → 点検の予定 → 保険 → 主アクション → 記録へのリンクの順に構成する
  * （画面案の並び順は、モバイルモック「愛車」の視覚的な流れ：ヒーロー→CTA→行リスト
  * を優先し、CTAを記録へのリンクより先に置いている）。
  */
@@ -194,6 +195,8 @@ function BikeDetailPage() {
       </div>
 
       <MaintenanceScheduleSection bikeId={id} />
+
+      <InsuranceSummarySection bikeId={id} />
 
       <BikePrimaryAction
         bikeId={id}
