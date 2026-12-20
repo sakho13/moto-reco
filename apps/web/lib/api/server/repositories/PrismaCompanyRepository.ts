@@ -1,5 +1,5 @@
-import { CompanyEntity, ICompanyRepository } from '@repo/shared-domain'
-import { CompanyCategory, createCompanyId } from '@repo/shared-types'
+import { CompanyEntity, type ICompanyRepository } from '@repo/shared-domain'
+import { type CompanyCategory, createCompanyId } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 
 export class PrismaCompanyRepository

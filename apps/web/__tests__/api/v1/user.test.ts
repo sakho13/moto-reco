@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { prisma } from '@repo/database'
 import { ResendEmailRepository } from '@repo/email'
+import { app } from '@/lib/api/server/app'
 import {
   createGuestUser,
   createTestUser,
@@ -12,7 +13,6 @@ import {
   handleRegisterByFirebase,
 } from '../../helpers/firebaseTestToken'
 import { createAdminUser } from '../../helpers/notificationHelper'
-import { app } from '@/lib/api/server/app'
 
 afterEach(() => {
   vi.unstubAllEnvs()

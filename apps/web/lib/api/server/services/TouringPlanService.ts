@@ -1,28 +1,28 @@
 import {
-  TouringEntity,
+  ApiV1Error,
+  type IMyUserBikeRepository,
+  type ITouringPlanRepository,
+  type ITouringPlanSpotRepository,
+  type ITouringRepository,
+  type TouringEntity,
   TouringPlanEntity,
   TouringPlanSpotEntity,
-  UserEntity,
-  ApiV1Error,
-  IMyUserBikeRepository,
-  ITouringPlanRepository,
-  ITouringPlanSpotRepository,
-  ITouringRepository,
+  type UserEntity,
 } from '@repo/shared-domain'
 import {
   createTouringPlanId,
   createTouringPlanSpotId,
-  MyUserBikeId,
-  TouringId,
-  TouringPlanId,
-  TouringPlanRouteType,
-  UserId,
+  type MyUserBikeId,
+  type TouringId,
+  type TouringPlanId,
+  type TouringPlanRouteType,
+  type UserId,
 } from '@repo/shared-types'
 import {
   computeTouringPlanSpotTimes,
   getPlannedTotalMinutes,
+  type TouringPlanSpotWithTimes,
   withTouringPlanSpotTimes,
-  TouringPlanSpotWithTimes,
 } from './computeTouringPlanSpotTimes'
 
 type LocationParams = {

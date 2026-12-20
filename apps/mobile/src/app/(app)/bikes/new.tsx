@@ -6,14 +6,14 @@ import { AppButton } from '@/components/ui/AppButton'
 import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { FormScreen } from '@/components/ui/FormScreen'
 import { useAuth } from '@/features/auth/useAuth'
+import { BikeRegisterFormFields } from '@/features/bike/BikeFormFields'
 import { registerUserBike } from '@/features/bike/bikeApi'
 import {
+  type BikeRegisterFormErrors,
   buildBikeRegisterRequest,
   createEmptyBikeRegisterForm,
   validateBikeRegisterForm,
-  type BikeRegisterFormErrors,
 } from '@/features/bike/bikeForm'
-import { BikeRegisterFormFields } from '@/features/bike/BikeFormFields'
 import { useActiveBike } from '@/features/bike/useActiveBike'
 import { getErrorMessage } from '@/lib/errorMessage'
 import { useAppTheme } from '@/theme'

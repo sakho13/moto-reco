@@ -1,6 +1,6 @@
-import styles from './TouringRouteShape.module.css'
 import type { JourneyPoint } from '@/lib/utils/touringJourney'
 import { projectRoute } from '@/lib/utils/touringJourney'
+import styles from './TouringRouteShape.module.css'
 
 /** これを超える地点数では点が重なるので、出発地の点だけを描く */
 const MAX_DOTTED_POINTS = 8

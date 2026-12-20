@@ -1,10 +1,10 @@
 import { Hono } from 'hono'
 import { prisma } from '@repo/database'
 import {
-  ApiResponseMaintenanceScheduleList,
+  type ApiResponseMaintenanceScheduleList,
   createMyUserBikeId,
   MaintenanceScheduleQuerySchema,
-  SuccessResponse,
+  type SuccessResponse,
 } from '@repo/shared-types'
 import { honoAuthMiddleware } from '../../middlewares/honoAuth'
 import { zodValidateQuery } from '../../middlewares/zodValidation'

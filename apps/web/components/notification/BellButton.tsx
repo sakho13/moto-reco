@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@repo/ui/button'
+import { useNotificationUnreadCount } from '@/lib/hooks/useNotifications'
 import styles from './BellButton.module.css'
 import { NotificationDropdown } from './NotificationDropdown'
-import { useNotificationUnreadCount } from '@/lib/hooks/useNotifications'
 
 export function BellButton() {
   const [isOpen, setIsOpen] = useState(false)

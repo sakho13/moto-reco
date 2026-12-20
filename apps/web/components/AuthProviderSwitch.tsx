@@ -1,6 +1,6 @@
 'use client'
 
-import { FormEvent, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { ApiV1Error } from '@repo/shared-domain'
 import type { ProviderType } from '@repo/shared-types'
 import {
@@ -14,11 +14,11 @@ import { ErrorMessage } from '@repo/ui/errorMessage'
 import { FormField } from '@repo/ui/formField'
 import { Input } from '@repo/ui/input'
 import { toast } from '@repo/ui/sonner'
-import styles from './AuthProviderSwitch.module.css'
 import { ModalBase } from '@/components/common/ModalBase'
 import { apiPut } from '@/lib/api/client'
 import type { SwitchableProviderId } from '@/lib/firebase/auth'
 import { useAuth } from '@/lib/hooks/useAuth'
+import styles from './AuthProviderSwitch.module.css'
 
 /** 切り替え先として選択できる認証方式 */
 type SwitchTarget = Extract<ProviderType, 'FIREBASE_EMAIL' | 'FIREBASE_GOOGLE'>

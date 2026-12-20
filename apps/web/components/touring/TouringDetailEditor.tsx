@@ -3,11 +3,11 @@
 import { Fuel, Pencil } from 'lucide-react'
 import type { ApiResponseSpotDetail } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
-import { RouteTimeline } from './RouteTimeline'
-import type { RouteTimelineItem } from './RouteTimeline'
-import styles from './TouringDetailEditor.module.css'
 import type { Journey, JourneyNode } from '@/lib/utils/touringJourney'
 import { formatClock, formatStayTime } from '@/lib/utils/touringJourney'
+import type { RouteTimelineItem } from './RouteTimeline'
+import { RouteTimeline } from './RouteTimeline'
+import styles from './TouringDetailEditor.module.css'
 
 type Props = {
   title: string

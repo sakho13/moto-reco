@@ -1,9 +1,12 @@
-import { TouringPlanEntity, ITouringPlanRepository } from '@repo/shared-domain'
+import {
+  type ITouringPlanRepository,
+  TouringPlanEntity,
+} from '@repo/shared-domain'
 import {
   createMyUserBikeId,
   createTouringPlanId,
-  MyUserBikeId,
-  TouringPlanId,
+  type MyUserBikeId,
+  type TouringPlanId,
 } from '@repo/shared-types'
 import { getCurrentDate } from '@repo/shared-utils'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'

@@ -9,9 +9,9 @@ import {
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import styles from './page.module.css'
 import { FeatureVideo } from '@/components/lp/FeatureVideo'
 import { APP_NAME, APP_VERSION, SITE_URL } from '@/lib/statics'
+import styles from './page.module.css'
 
 export const metadata: Metadata = {
   title: `バイクメンテナンス・給油記録管理アプリ`,

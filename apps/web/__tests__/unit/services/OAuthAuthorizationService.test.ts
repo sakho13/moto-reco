@@ -1,14 +1,14 @@
-import { createHash } from 'crypto'
+import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import {
+  type IOAuthAuthorizationCodeRepository,
+  type IOAuthClientRepository,
+  type IOAuthTokenRepository,
+  type IUserRepository,
   OAuthAuthorizationCodeEntity,
   OAuthClientEntity,
   OAuthTokenEntity,
   UserEntity,
-  IOAuthAuthorizationCodeRepository,
-  IOAuthClientRepository,
-  IOAuthTokenRepository,
-  IUserRepository,
 } from '@repo/shared-domain'
 import { createUserId } from '@repo/shared-types'
 import { OAuthAuthorizationService } from '@/lib/api/server/services/OAuthAuthorizationService'

@@ -1,4 +1,4 @@
-import { HistoryEntity, IHistoryRepository } from '@repo/shared-domain'
+import { HistoryEntity, type IHistoryRepository } from '@repo/shared-domain'
 import {
   createFuelLogId,
   createHistoryId,

@@ -1,10 +1,10 @@
 'use client'
 
 import { onIdTokenChanged, type User } from 'firebase/auth'
-import { createContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, type ReactNode, useEffect, useState } from 'react'
+import type { AuthContextType } from '@/types/auth'
 import * as authService from '../firebase/auth'
 import { getFirebaseAuth } from '../firebase/config'
-import type { AuthContextType } from '@/types/auth'
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 

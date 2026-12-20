@@ -3,7 +3,7 @@ import { TouringPlanEntity } from '@repo/shared-domain'
 import {
   createMyUserBikeId,
   createTouringPlanId,
-  TouringPlan,
+  type TouringPlan,
 } from '@repo/shared-types'
 
 const baseProps = (overrides: Partial<TouringPlan> = {}): TouringPlan => ({

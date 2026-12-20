@@ -1,6 +1,6 @@
 import {
+  type IOAuthAuthorizationCodeRepository,
   OAuthAuthorizationCodeEntity,
-  IOAuthAuthorizationCodeRepository,
 } from '@repo/shared-domain'
 import type { ApiKeyScope } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'

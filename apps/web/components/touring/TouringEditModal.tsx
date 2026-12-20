@@ -1,7 +1,7 @@
 'use client'
 
-import { TouringEditForm } from './TouringEditForm'
 import { ModalBase } from '@/components/common/ModalBase'
+import { TouringEditForm } from './TouringEditForm'
 
 interface TouringEditModalProps {
   bikeId: string

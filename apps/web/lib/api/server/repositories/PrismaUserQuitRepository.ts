@@ -1,4 +1,4 @@
-import { UserQuitEntity, IUserQuitRepository } from '@repo/shared-domain'
+import { type IUserQuitRepository, UserQuitEntity } from '@repo/shared-domain'
 import {
   createUserId,
   createUserQuitId,

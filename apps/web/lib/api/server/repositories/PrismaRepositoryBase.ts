@@ -1,4 +1,4 @@
-import { PrismaClient } from '@repo/database'
+import type { PrismaClient } from '@repo/database'
 
 type PrismaTransactionOrClient =
   | PrismaClient

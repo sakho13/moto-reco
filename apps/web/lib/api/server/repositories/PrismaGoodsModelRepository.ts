@@ -1,14 +1,14 @@
-import { Prisma } from '@repo/database'
+import type { Prisma } from '@repo/database'
 import {
   GoodsModelEntity,
-  GoodsModelSitemapEntry,
-  IGoodsModelRepository,
-  GoodsModelSearchParams,
+  type GoodsModelSearchParams,
+  type GoodsModelSitemapEntry,
+  type IGoodsModelRepository,
 } from '@repo/shared-domain'
 import {
   createCompanyId,
   createGoodsModelId,
-  GoodsModelId,
+  type GoodsModelId,
 } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

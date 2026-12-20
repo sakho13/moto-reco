@@ -1,8 +1,8 @@
 'use client'
 
 import { Suspense } from 'react'
-import authLayoutStyles from '../(auth)/layout.module.css'
 import { VerifyNotificationEmailCard } from '@/components/VerifyNotificationEmailCard'
+import authLayoutStyles from '../(auth)/layout.module.css'
 
 /**
  * 通知メールアドレス確認ページ

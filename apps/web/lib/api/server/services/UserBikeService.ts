@@ -1,19 +1,19 @@
 import {
-  BikeEntity,
+  ApiV1Error,
+  type BikeEntity,
+  type IBikeRepository,
+  type IMyUserBikeRepository,
+  type IUserBikeRepository,
   MyUserBikeEntity,
   UserBikeEntity,
-  UserEntity,
-  ApiV1Error,
-  IBikeRepository,
-  IMyUserBikeRepository,
-  IUserBikeRepository,
+  type UserEntity,
 } from '@repo/shared-domain'
 import {
-  BikeId,
+  type BikeId,
   createMyUserBikeId,
   createUserBikeId,
-  EtcDeviceType,
-  UserId,
+  type EtcDeviceType,
+  type UserId,
 } from '@repo/shared-types'
 import { getCurrentDate } from '@repo/shared-utils'
 

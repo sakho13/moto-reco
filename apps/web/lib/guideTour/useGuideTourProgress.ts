@@ -1,13 +1,13 @@
 'use client'
 
 import { useMemo } from 'react'
+import { useActiveBike } from '@/lib/hooks/useActiveBike'
 import {
-  getGuideTourProgress,
-  isUnusedFeature,
   type GuideTourFeature,
   type GuideTourProgress,
+  getGuideTourProgress,
+  isUnusedFeature,
 } from './guideTourProgress'
-import { useActiveBike } from '@/lib/hooks/useActiveBike'
 
 type UseGuideTourProgressResult = {
   progress: GuideTourProgress

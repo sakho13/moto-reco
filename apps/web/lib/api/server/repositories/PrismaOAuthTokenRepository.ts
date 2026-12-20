@@ -1,4 +1,7 @@
-import { OAuthTokenEntity, IOAuthTokenRepository } from '@repo/shared-domain'
+import {
+  type IOAuthTokenRepository,
+  OAuthTokenEntity,
+} from '@repo/shared-domain'
 import type { ApiKeyScope } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

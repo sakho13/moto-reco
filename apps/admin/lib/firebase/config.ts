@@ -1,5 +1,5 @@
-import { getApps, initializeApp, type FirebaseApp } from 'firebase/app'
-import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth'
+import { type FirebaseApp, getApps, initializeApp } from 'firebase/app'
+import { type Auth, connectAuthEmulator, getAuth } from 'firebase/auth'
 
 const useEmulator =
   process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATOR === 'true' ||

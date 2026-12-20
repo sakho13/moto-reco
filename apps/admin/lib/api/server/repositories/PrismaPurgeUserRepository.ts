@@ -1,5 +1,5 @@
 import type { ProviderType, UserId } from '@repo/shared-types'
-import {
+import type {
   IPurgeUserRepository,
   PurgeTargetAuthProvider,
 } from '../interfaces/IPurgeUserRepository'

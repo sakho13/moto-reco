@@ -1,9 +1,9 @@
-import { initializeApp, getApps, type FirebaseApp } from 'firebase/app'
-import { getAuth, connectAuthEmulator, type Auth } from 'firebase/auth'
+import { type FirebaseApp, getApps, initializeApp } from 'firebase/app'
+import { type Auth, connectAuthEmulator, getAuth } from 'firebase/auth'
 import {
-  getStorage,
   connectStorageEmulator,
   type FirebaseStorage,
+  getStorage,
 } from 'firebase/storage'
 
 const firebaseConfig = {

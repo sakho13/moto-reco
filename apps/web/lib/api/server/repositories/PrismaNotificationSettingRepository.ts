@@ -1,8 +1,8 @@
 import {
-  INotificationSettingRepository,
+  type INotificationSettingRepository,
   NotificationSettingEntity,
 } from '@repo/shared-domain'
-import { createUserId, UserId } from '@repo/shared-types'
+import { createUserId, type UserId } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 
 type NotificationSettingRow = {
@@ -62,5 +62,22 @@ export class PrismaNotificationSettingRepository
     })
 
     return mapToEntity(row)
+  }
+
+  async stopMaintenanceReminderEmail(userId: UserId): Promise<void> {
+    const { maintenanceReminder } =
+      NotificationSettingEntity.createDefault(userId)
+
+    await this.connection.tUserNotificationSetting.upsert({
+      where: { userId },
+      create: {
+        userId,
+        maintenanceReminderInApp: maintenanceReminder.inApp,
+        maintenanceReminderEmail: false,
+        maintenanceReminderMileageBefore: maintenanceReminder.mileageBefore,
+        maintenanceReminderDaysBefore: maintenanceReminder.daysBefore,
+      },
+      update: { maintenanceReminderEmail: false },
+    })
   }
 }

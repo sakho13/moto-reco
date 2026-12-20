@@ -1,8 +1,8 @@
-import { createHash, randomBytes } from 'crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import type {
+  IOAuthClientRepository,
   OAuthClientEntity,
   OAuthTokenEndpointAuthMethod,
-  IOAuthClientRepository,
 } from '@repo/shared-domain'
 import { OAuthError } from '../errors/OAuthError'
 

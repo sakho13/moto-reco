@@ -1,8 +1,8 @@
 import {
-  AuthProviderEntity,
-  UserEntity,
   ApiV1Error,
-  IUserRepository,
+  type AuthProviderEntity,
+  type IUserRepository,
+  UserEntity,
 } from '@repo/shared-domain'
 import { createUserId } from '@repo/shared-types'
 

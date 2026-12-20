@@ -1,5 +1,5 @@
-import styles from './TouringMonthHeading.module.css'
 import { getTouringDistance } from '@/lib/utils/touringJourney'
+import styles from './TouringMonthHeading.module.css'
 
 type Props = {
   label: string

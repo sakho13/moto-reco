@@ -1,4 +1,3 @@
-export { themeNames, themeModes, themes } from './themes'
-export type { ThemeName, ThemeMode } from './themes'
-
+export type { ThemeMode, ThemeName } from './themes'
+export { themeModes, themeNames, themes } from './themes'
 export type { ThemeTokens } from './type'

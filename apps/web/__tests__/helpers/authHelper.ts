@@ -1,10 +1,10 @@
 import { expect } from 'vitest'
+import { app } from '@/lib/api/server/app'
 import { createRandomEmail } from './createRandomEmail'
 import {
   handleAnonymousSignInByFirebase,
   handleRegisterByFirebase,
 } from './firebaseTestToken'
-import { app } from '@/lib/api/server/app'
 
 /**
  * 新規ユーザーを作成してトークンを取得する

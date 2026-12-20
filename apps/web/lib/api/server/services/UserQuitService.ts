@@ -1,13 +1,13 @@
-import { createHash, randomBytes } from 'crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import {
-  UserQuitEntity,
   ApiV1Error,
-  IUserQuitRepository,
-  IUserRepository,
+  type IUserQuitRepository,
+  type IUserRepository,
+  UserQuitEntity,
 } from '@repo/shared-domain'
 import { createUserQuitId, type UserId } from '@repo/shared-types'
 import { getCurrentDate } from '@repo/shared-utils'
-import { PrismaAuthProviderRepository } from '../repositories/PrismaAuthProviderRepository'
+import type { PrismaAuthProviderRepository } from '../repositories/PrismaAuthProviderRepository'
 
 /** 退会から完全物理削除までの猶予期間（日数） */
 const PURGE_GRACE_PERIOD_DAYS = 30

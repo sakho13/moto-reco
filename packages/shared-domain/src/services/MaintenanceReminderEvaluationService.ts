@@ -65,12 +65,25 @@ type MaintenanceReminderTarget =
   MaintenanceReminderEvaluationInput['items'][number]
 
 /**
+ * 走行距離（km）か期間（日）のどちらか一方の判定に使う値。目安がなければ null
+ */
+type ReminderCriterion = {
+  /** 次の点検までの残り。負の値は超過 */
+  remaining: number | null
+  /** 前回の記録から次の点検までの間隔 */
+  interval: number | null
+  /** 次の点検のどれだけ前に知らせるか */
+  before: number
+}
+
+/**
  * メンテナンス通知の対象を判定するドメインサービス
  *
  * @remarks
  * 前回の記録（周期の起点）と点検間隔から次の点検を求め、段階を判定する。
  * - 残り走行距離か残り日数（JST の暦日）のどちらかが 0 以下なら `OVERDUE`
- * - そうでなく、残り走行距離が `mileageBefore` 以下か残り日数が `daysBefore` 以下なら `UPCOMING`
+ * - そうでなく、残り走行距離が `mileageBefore` 以下か残り日数が `daysBefore` 以下なら `UPCOMING`。
+ *   ただし点検間隔が `mileageBefore`（期間は `daysBefore`）以下の項目は、その基準では `UPCOMING` にしない
  * - 通知オフ・点検間隔なし・前回の記録なしの項目は対象外
  * - 1周期につき各段階1回まで。`OVERDUE` を送った周期は `UPCOMING` も知らせない
  */
@@ -152,7 +165,21 @@ export class MaintenanceReminderEvaluationService {
     const remainingDays =
       dueDate !== null ? countJstCalendarDays(input.now, dueDate) : null
 
-    const stage = this.toStage(remainingMileage, remainingDays, input)
+    const stage = this.toStage([
+      {
+        remaining: remainingMileage,
+        interval: item.recommendedMileageInterval,
+        before: input.mileageBefore,
+      },
+      {
+        remaining: remainingDays,
+        interval:
+          dueDate !== null
+            ? countJstCalendarDays(lastLog.performedAt, dueDate)
+            : null,
+        before: input.daysBefore,
+      },
+    ])
     if (!stage) {
       return null
     }
@@ -170,23 +197,21 @@ export class MaintenanceReminderEvaluationService {
   }
 
   private toStage(
-    remainingMileage: number | null,
-    remainingDays: number | null,
-    thresholds: Pick<
-      MaintenanceReminderEvaluationInput,
-      'mileageBefore' | 'daysBefore'
-    >
+    criteria: readonly ReminderCriterion[]
   ): MaintenanceReminderStage | null {
     if (
-      (remainingMileage !== null && remainingMileage <= 0) ||
-      (remainingDays !== null && remainingDays <= 0)
+      criteria.some(({ remaining }) => remaining !== null && remaining <= 0)
     ) {
       return 'OVERDUE'
     }
     if (
-      (remainingMileage !== null &&
-        remainingMileage <= thresholds.mileageBefore) ||
-      (remainingDays !== null && remainingDays <= thresholds.daysBefore)
+      criteria.some(
+        ({ remaining, interval, before }) =>
+          remaining !== null &&
+          interval !== null &&
+          interval > before &&
+          remaining <= before
+      )
     ) {
       return 'UPCOMING'
     }

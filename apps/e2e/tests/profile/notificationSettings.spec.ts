@@ -52,6 +52,62 @@ test.describe('通知設定', () => {
     await expect(settingsPage.emailSwitch).not.toBeChecked()
   })
 
+  test('いつ知らせるかの例が、入力に合わせて変わる', async ({
+    authenticatedPage,
+  }) => {
+    const settingsPage = new NotificationSettingsPage(authenticatedPage)
+    await settingsPage.goto()
+    await expect(settingsPage.mileageBeforeExample).toContainText(
+      '前回から2,500kmで知らせます'
+    )
+    await expect(settingsPage.daysBeforeExample).toContainText(
+      '6ヶ月後の14日前に知らせます'
+    )
+
+    await settingsPage.mileageBeforePresets
+      .getByRole('button', { name: '1,000km' })
+      .click()
+    await expect(settingsPage.mileageBeforeExample).toContainText(
+      '前回から2,000kmで知らせます'
+    )
+    await settingsPage.mileageBeforeInput.fill('3000')
+    await expect(settingsPage.mileageBeforeExample).toContainText(
+      '長すぎるため、前回から3,000kmで知らせます'
+    )
+    await settingsPage.mileageBeforeInput.fill('')
+    await expect(settingsPage.mileageBeforeExample).toHaveCount(0)
+
+    await settingsPage.daysBeforePresets
+      .getByRole('button', { name: '30日' })
+      .click()
+    await expect(settingsPage.daysBeforeExample).toContainText(
+      '6ヶ月後の30日前に知らせます'
+    )
+  })
+
+  test('アプリ内もメールもオフの間は、知らせるタイミングの入力を出さず、値も変えない', async ({
+    authenticatedPage,
+  }) => {
+    const settingsPage = new NotificationSettingsPage(authenticatedPage)
+    await settingsPage.goto()
+    await settingsPage.mileageBeforeInput.fill('50')
+
+    await settingsPage.emailSwitch.uncheck()
+    await expect(settingsPage.mileageBeforeInput).toBeVisible()
+    await settingsPage.inAppSwitch.uncheck()
+    await expect(settingsPage.mileageBeforeInput).toHaveCount(0)
+    await expect(settingsPage.daysBeforeInput).toHaveCount(0)
+    await settingsPage.save()
+
+    await authenticatedPage.reload()
+    await expect(settingsPage.inAppSwitch).not.toBeChecked()
+    await expect(settingsPage.emailSwitch).not.toBeChecked()
+
+    await settingsPage.inAppSwitch.check()
+    await expect(settingsPage.mileageBeforeInput).toHaveValue('500')
+    await expect(settingsPage.daysBeforeInput).toHaveValue('14')
+  })
+
   test('範囲の端では − / ＋ が押せない', async ({ authenticatedPage }) => {
     const settingsPage = new NotificationSettingsPage(authenticatedPage)
     await settingsPage.goto()
@@ -134,7 +190,7 @@ test.describe('通知設定', () => {
     await expect(authenticatedPage).toHaveURL(/\/app\/profile$/)
   })
 
-  test('点検間隔の設定から通知設定へ移動できる', async ({
+  test('点検間隔の設定に今のタイミングが表示され、通知設定へ移動できる', async ({
     authenticatedPage,
     authToken,
   }) => {
@@ -147,11 +203,21 @@ test.describe('通知設定', () => {
     const maintenanceSettingPage = new MaintenanceSettingPage(authenticatedPage)
     await maintenanceSettingPage.goto(bikeId)
     await expect(maintenanceSettingPage.heading).toBeVisible()
+    await expect(
+      authenticatedPage.getByText('点検時期の500km前か14日前に知らせます')
+    ).toBeVisible()
 
     await maintenanceSettingPage.notificationSettingsLink.click()
     await expect(authenticatedPage).toHaveURL(/\/app\/profile\/notifications$/)
+    const settingsPage = new NotificationSettingsPage(authenticatedPage)
+    await expect(settingsPage.heading).toBeVisible()
+
+    await settingsPage.inAppSwitch.uncheck()
+    await settingsPage.emailSwitch.uncheck()
+    await settingsPage.save()
+    await maintenanceSettingPage.goto(bikeId)
     await expect(
-      new NotificationSettingsPage(authenticatedPage).heading
+      authenticatedPage.getByText('点検時期の通知はオフです')
     ).toBeVisible()
   })
 })

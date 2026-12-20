@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { prisma } from '@repo/database'
 import { ResendEmailRepository } from '@repo/email'
 import { getFirebaseAdminAuthClient } from '@repo/firebase-auth-server'
+import { app } from '@/lib/api/server/app'
 import { createGuestUser, createTestUser } from '../../helpers/authHelper'
 import { createRandomEmail } from '../../helpers/createRandomEmail'
 import {
@@ -10,7 +11,6 @@ import {
   handleLoginByFirebase,
   handleSetPasswordToCurrentUser,
 } from '../../helpers/firebaseTestToken'
-import { app } from '@/lib/api/server/app'
 
 afterEach(() => {
   vi.restoreAllMocks()

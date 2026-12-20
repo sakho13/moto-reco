@@ -1,10 +1,14 @@
 import {
-  FuelInsightEntity,
   ApiV1Error,
-  IFuelInsightRepository,
-  IMyUserBikeRepository,
+  type FuelInsightEntity,
+  type IFuelInsightRepository,
+  type IMyUserBikeRepository,
 } from '@repo/shared-domain'
-import { FuelInsightPeriod, MyUserBikeId, UserId } from '@repo/shared-types'
+import type {
+  FuelInsightPeriod,
+  MyUserBikeId,
+  UserId,
+} from '@repo/shared-types'
 
 export class FuelInsightService {
   constructor(

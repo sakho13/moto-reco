@@ -1,4 +1,4 @@
-import { EmailType, type EmailPayloadByType } from '@repo/email'
+import { type EmailPayloadByType, EmailType } from '@repo/email'
 import {
   MaintenanceItemResolutionService,
   MaintenanceReminderEvaluationService,
@@ -76,6 +76,13 @@ export type MaintenanceReminderEmailSender = {
   ): Promise<void>
 }
 
+/**
+ * メールを止めるためのトークンの発行（`UnsubscribeTokenService` が満たす）
+ */
+export type UnsubscribeTokenIssuer = {
+  issue(userId: UserId): string
+}
+
 type BikeEvaluation = {
   bike: MaintenanceReminderTargetBike
   bikeName: string
@@ -117,6 +124,7 @@ export class MaintenanceReminderBatchService {
   constructor(
     private readonly _repository: IMaintenanceReminderRepository,
     private readonly _emailSender: MaintenanceReminderEmailSender,
+    private readonly _unsubscribeTokenIssuer: UnsubscribeTokenIssuer,
     private readonly _evaluationService: MaintenanceReminderEvaluationService = new MaintenanceReminderEvaluationService(),
     private readonly _formatter: MaintenanceReminderMessageFormatter = new MaintenanceReminderMessageFormatter(),
     private readonly _resolutionService: MaintenanceItemResolutionService = new MaintenanceItemResolutionService()
@@ -364,6 +372,7 @@ export class MaintenanceReminderBatchService {
       await this._emailSender.sendByType(EmailType.MAINTENANCE_REMINDER, {
         to: emailTo,
         userName: user.name,
+        unsubscribeToken: this._unsubscribeTokenIssuer.issue(user.userId),
         bikes: notifiedBikes.map(({ evaluation, items }) => ({
           myUserBikeId: evaluation.bike.myUserBikeId,
           bikeName: evaluation.bikeName,

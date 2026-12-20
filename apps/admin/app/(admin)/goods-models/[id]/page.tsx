@@ -27,7 +27,7 @@ export default function GoodsModelShowPage() {
         </Descriptions.Item>
         <Descriptions.Item label="商品画像">
           {record?.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
+            // biome-ignore lint/performance/noImgElement: 画像 URL を next/image を通さずに表示する
             <img
               src={record.imageUrl as string}
               alt=""

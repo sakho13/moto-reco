@@ -38,11 +38,11 @@ export const GOOGLE_QA_FORM_URL = 'https://forms.gle/WDMmUSyKWUMdnQ8u7'
  * ここでは再エクスポートのみ行う。
  */
 export {
-  GUEST_ACCOUNT_LIMITS,
   FREE_USER_LIMITS,
-  PREMIUM_USER_LIMITS,
+  GUEST_ACCOUNT_LIMITS,
   PLAN_ALLOWED_SCOPES,
   PLAN_LIMITS,
+  PREMIUM_USER_LIMITS,
 } from '@repo/shared-domain'
 
 /**

@@ -1,11 +1,11 @@
 'use client'
 
+import styles from './MileageRuler.module.css'
 import {
   buildMileageRulerScale,
   formatRemainingMileage,
   type MileageDraftForecast,
 } from './maintenanceSettingForecast'
-import styles from './MileageRuler.module.css'
 
 type MileageRulerProps = {
   draft: MileageDraftForecast

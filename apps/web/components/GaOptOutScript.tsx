@@ -14,6 +14,9 @@ export function GaOptOutScript() {
   }
 
   return (
-    <script dangerouslySetInnerHTML={{ __html: buildGaOptOutScript(gaId) }} />
+    <script
+      // biome-ignore lint/security/noDangerouslySetInnerHtml: GA のオプトアウト用スクリプトを自前で組み立てて埋め込む
+      dangerouslySetInnerHTML={{ __html: buildGaOptOutScript(gaId) }}
+    />
   )
 }

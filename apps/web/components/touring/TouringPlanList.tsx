@@ -1,15 +1,15 @@
 'use client'
 
 import type { ApiResponseTouringPlanListItem } from '@repo/shared-types'
-import { DurationValue } from './TouringDetailHero'
-import { TouringPebbles } from './TouringPebbles'
-import styles from './TouringPlanList.module.css'
-import { TouringPlanRouteStone } from './TouringRouteStone'
 import { formatDuration } from '@/lib/utils/touringJourney'
 import {
   formatPlanRoute,
   toPlanPebbleStops,
 } from '@/lib/utils/touringPlanJourney'
+import { DurationValue } from './TouringDetailHero'
+import { TouringPebbles } from './TouringPebbles'
+import styles from './TouringPlanList.module.css'
+import { TouringPlanRouteStone } from './TouringRouteStone'
 
 type Props = {
   plans: ApiResponseTouringPlanListItem[]

@@ -3,7 +3,7 @@ import { TouringPlanSpotEntity } from '@repo/shared-domain'
 import {
   createTouringPlanId,
   createTouringPlanSpotId,
-  TouringPlanSpot,
+  type TouringPlanSpot,
 } from '@repo/shared-types'
 
 const baseProps = (

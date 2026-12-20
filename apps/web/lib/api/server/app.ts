@@ -1,10 +1,10 @@
 import { Hono } from 'hono'
 import { logger } from 'hono/logger'
-import { ContentfulStatusCode } from 'hono/utils/http-status'
+import type { ContentfulStatusCode } from 'hono/utils/http-status'
 import { ApiV1Error } from '@repo/shared-domain'
-import { SuccessResponse } from '@repo/shared-types'
+import type { SuccessResponse } from '@repo/shared-types'
 import { OAuthError } from './errors/OAuthError'
-import { HonoVariables } from './types/hono'
+import type { HonoVariables } from './types/hono'
 import ApiV1 from './v1'
 import oauth from './v1/oauth'
 

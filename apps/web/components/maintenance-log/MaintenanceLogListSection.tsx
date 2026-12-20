@@ -3,9 +3,9 @@
 import type { ApiResponseMaintenanceLogDetail } from '@repo/shared-types'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
+import { KeywordSearchBar } from '@/components/common/KeywordSearchBar'
 import { MaintenanceLogItem } from './MaintenanceLogItem'
 import styles from './MaintenanceLogListSection.module.css'
-import { KeywordSearchBar } from '@/components/common/KeywordSearchBar'
 
 type MaintenanceLogListSectionProps = {
   logs: ApiResponseMaintenanceLogDetail[]

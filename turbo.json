@@ -29,11 +29,17 @@
         "MICRO_CMS_SERVICE_DOMAIN",
         "RESEND_API_KEY",
         "RESEND_FROM_EMAIL",
+        "EMAIL_UNSUBSCRIBE_SECRET",
         "ALLOWED_IPS"
       ]
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["^lint"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/biome.jsonc",
+        "$TURBO_ROOT$/turbo.json"
+      ]
     },
     "check-types": {
       "dependsOn": ["^check-types"]
@@ -64,6 +70,7 @@
         "MICRO_CMS_SERVICE_DOMAIN",
         "RESEND_API_KEY",
         "RESEND_FROM_EMAIL",
+        "EMAIL_UNSUBSCRIBE_SECRET",
         "ALLOWED_IPS",
         "ADMIN_PORT"
       ]

@@ -4,9 +4,9 @@ import { resolveSavedFuelLogEfficiencyReason } from '@repo/shared-domain/fuelLog
 import type { ApiResponseFuelLogDetail } from '@repo/shared-types'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
+import { KeywordSearchBar } from '@/components/common/KeywordSearchBar'
 import { FuelLogItem } from './FuelLogItem'
 import styles from './FuelLogListSection.module.css'
-import { KeywordSearchBar } from '@/components/common/KeywordSearchBar'
 
 export interface FuelLogListSectionProps {
   /**

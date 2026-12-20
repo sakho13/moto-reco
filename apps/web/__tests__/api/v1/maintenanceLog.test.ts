@@ -1,5 +1,6 @@
-import { randomUUID } from 'crypto'
+import { randomUUID } from 'node:crypto'
 import { beforeEach, describe, expect, test } from 'vitest'
+import { app } from '@/lib/api/server/app'
 import {
   createGuestUser,
   createTestUser,
@@ -11,7 +12,6 @@ import {
   expect404Error,
   expectValidationError,
 } from '../../helpers/validationHelper'
-import { app } from '@/lib/api/server/app'
 
 describe('Maintenance Log API Endpoints', () => {
   let token: string

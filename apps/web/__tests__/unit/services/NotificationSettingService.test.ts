@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import {
   ApiV1Error,
-  INotificationSettingRepository,
+  type INotificationSettingRepository,
   NotificationSettingEntity,
   UserEntity,
 } from '@repo/shared-domain'
 import {
   createUserId,
   DEFAULT_NOTIFICATION_SETTING,
-  NotificationSetting,
-  UserPlan,
+  type NotificationSetting,
+  type UserPlan,
 } from '@repo/shared-types'
 import { NotificationSettingService } from '@/lib/api/server/services/NotificationSettingService'
 
@@ -48,6 +48,7 @@ describe('NotificationSettingService', () => {
     repository = {
       findByUserId: vi.fn().mockResolvedValue(null),
       upsert: vi.fn(async (entity: NotificationSettingEntity) => entity),
+      stopMaintenanceReminderEmail: vi.fn(),
     }
 
     service = new NotificationSettingService(repository)

@@ -1,14 +1,15 @@
-import { randomUUID } from 'crypto'
+import { randomUUID } from 'node:crypto'
 import {
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
   expect,
   test,
   vi,
-  afterEach,
 } from 'vitest'
 import { prisma } from '@repo/database'
+import { app } from '@/lib/api/server/app'
 import {
   createGuestUser,
   createTestUser,
@@ -16,20 +17,19 @@ import {
 } from '../../helpers/authHelper'
 import { createTestUserBike, getTestBikeId } from '../../helpers/bikeHelper'
 import {
-  createTestFuelLog,
   createMultipleFuelLogs,
+  createTestFuelLog,
 } from '../../helpers/fuelLogHelper'
 import { createTestMaintenanceLog } from '../../helpers/maintenanceLogHelper'
 import {
   createMultipleTourings,
-  createTestTouring,
   createTestSpot,
+  createTestTouring,
 } from '../../helpers/touringHelper'
 import {
-  expectValidationError,
   expect404Error,
+  expectValidationError,
 } from '../../helpers/validationHelper'
-import { app } from '@/lib/api/server/app'
 
 describe('UserBike API Endpoints', () => {
   describe('POST /api/v1/user-bike/register', () => {
@@ -1984,7 +1984,7 @@ describe('UserBike API Endpoints', () => {
 
       expect(Array.isArray(json.data)).toBe(true)
       expect(json.data.length).toBeGreaterThan(0)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: レスポンスの要素を型を付けずに検証する
       json.data.forEach((log: any) => {
         expect(typeof log.fuelLogId).toBe('string')
         expect(typeof log.refueledAt).toBe('string')
@@ -3717,7 +3717,7 @@ describe('UserBike API Endpoints', () => {
       const json = await res.json()
       expect(res.status).toBe(200)
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // biome-ignore lint/suspicious/noExplicitAny: レスポンスの要素を型を付けずに検証する
       json.data.forEach((touring: any) => {
         expect(typeof touring.touringId).toBe('string')
         expect(typeof touring.title).toBe('string')
@@ -3759,7 +3759,7 @@ describe('UserBike API Endpoints', () => {
         const json = await res.json()
         expect(res.status).toBe(200)
         expect(json.data.length).toBe(2)
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // biome-ignore lint/suspicious/noExplicitAny: レスポンスの要素を型を付けずに検証する
         const titles = json.data.map((t: any) => t.title)
         expect(titles).toEqual(
           expect.arrayContaining(['早春ツーリング', '春ツーリング'])

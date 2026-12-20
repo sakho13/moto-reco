@@ -1,8 +1,4 @@
 import { CsvError, parse } from 'csv-parse/sync'
-import type {
-  GoodsModelCreateInput,
-  IGoodsModelCsvImportRepository,
-} from '../interfaces/IGoodsModelCsvImportRepository'
 import {
   GOODS_MODEL_CSV_COLUMNS,
   GOODS_MODEL_CSV_MAX_BYTES,
@@ -13,6 +9,10 @@ import {
   type GoodsModelCsvRow,
   GoodsModelCsvRowSchema,
 } from '@/lib/goodsModelCsv'
+import type {
+  GoodsModelCreateInput,
+  IGoodsModelCsvImportRepository,
+} from '../interfaces/IGoodsModelCsvImportRepository'
 
 export type GoodsModelCsvError = {
   /** データ行番号（ヘッダー行を除いて1始まり）。ファイル全体のエラーは null */

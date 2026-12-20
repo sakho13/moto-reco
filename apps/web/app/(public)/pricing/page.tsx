@@ -1,15 +1,15 @@
 import type { Metadata } from 'next'
+import { PricingCard } from '@/components/docs/pricing/PricingCard'
+import { APP_NAME, SITE_URL } from '@/lib/statics'
 import styles from './page.module.css'
 import {
   ACCOUNT_LIMITS,
   COMPARISON_ROWS,
-  GUEST_ACCOUNT_TTL_DAYS,
-  PRICING_PLANS,
   formatLimit,
   formatMcpAccess,
+  GUEST_ACCOUNT_TTL_DAYS,
+  PRICING_PLANS,
 } from './pricingData'
-import { PricingCard } from '@/components/docs/pricing/PricingCard'
-import { APP_NAME, SITE_URL } from '@/lib/statics'
 
 export const metadata: Metadata = {
   title: `料金プラン`,

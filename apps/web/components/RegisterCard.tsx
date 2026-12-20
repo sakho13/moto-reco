@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { FormEvent, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { useSWRConfig } from 'swr'
 import { ApiV1Error } from '@repo/shared-domain'
 import {
@@ -18,12 +18,12 @@ import { ErrorMessage } from '@repo/ui/errorMessage'
 import { FormField } from '@repo/ui/formField'
 import { Input } from '@repo/ui/input'
 import { toast } from '@repo/ui/sonner'
-import styles from './RegisterCard.module.css'
 import { GoogleIcon } from '@/components/icons/GoogleIcon'
 import { trackEvent } from '@/lib/analytics'
 import { apiGet, apiPost } from '@/lib/api/client'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { useGoogleLogin } from '@/lib/hooks/useGoogleLogin'
+import styles from './RegisterCard.module.css'
 
 export function RegisterCard() {
   const router = useRouter()

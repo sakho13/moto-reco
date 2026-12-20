@@ -2,6 +2,8 @@
 
 import type { ApiResponseTouringListItem } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
+import { KeywordSearchBar } from '@/components/common/KeywordSearchBar'
+import { groupTouringsByMonth } from '@/lib/utils/touringJourney'
 import { TouringListItem } from './TouringListItem'
 import styles from './TouringListSection.module.css'
 import {
@@ -9,8 +11,6 @@ import {
   sumTouringDistance,
   TouringMonthHeading,
 } from './TouringMonthHeading'
-import { KeywordSearchBar } from '@/components/common/KeywordSearchBar'
-import { groupTouringsByMonth } from '@/lib/utils/touringJourney'
 
 export interface TouringListSectionProps {
   tourings: ApiResponseTouringListItem[]

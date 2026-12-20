@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import type {
   IOAuthAuthorizationCodeRepository,
   IOAuthClientRepository,
@@ -36,12 +36,12 @@ export class OAuthAuthorizationService {
   private readonly _clientService: OAuthClientService
 
   constructor(
-    private readonly _clientRepository: IOAuthClientRepository,
+    clientRepository: IOAuthClientRepository,
     private readonly _codeRepository: IOAuthAuthorizationCodeRepository,
     private readonly _tokenRepository: IOAuthTokenRepository,
     private readonly _userRepository: IUserRepository
   ) {
-    this._clientService = new OAuthClientService(_clientRepository)
+    this._clientService = new OAuthClientService(clientRepository)
   }
 
   /**
@@ -312,8 +312,8 @@ export class OAuthAuthorizationService {
   private async rotateTokens(
     tokenRowId: string,
     expectedRefreshTokenHash: string,
-    clientId: string,
-    userId: string,
+    _clientId: string,
+    _userId: string,
     scopes: ApiKeyScope[]
   ): Promise<IssuedTokens> {
     const accessToken = `mcpat_${randomBytes(32).toString('base64url')}`

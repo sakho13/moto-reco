@@ -18,7 +18,6 @@ COPY packages/firebase-auth-server/package.json ./packages/firebase-auth-server/
 COPY packages/shared-domain/package.json ./packages/shared-domain/
 COPY packages/shared-types/package.json ./packages/shared-types/
 COPY packages/shared-utils/package.json ./packages/shared-utils/
-COPY packages/eslint-config/package.json ./packages/eslint-config/
 COPY packages/typescript-config/package.json ./packages/typescript-config/
 
 # 依存関係インストール

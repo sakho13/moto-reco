@@ -76,7 +76,7 @@ export default function AnnouncementListPage() {
           dataIndex="title"
           title="タイトル"
           render={(v: string, record: BaseRecord) => (
-            <Link href={`/announcements/${record['id']}`}>{v}</Link>
+            <Link href={`/announcements/${record.id}`}>{v}</Link>
           )}
         />
         <Table.Column dataIndex="type" title="種別" width={160} />
@@ -111,27 +111,27 @@ export default function AnnouncementListPage() {
           width={200}
           render={(_: unknown, record: BaseRecord) => (
             <Space>
-              {record['status'] === 'DRAFT' && (
+              {record.status === 'DRAFT' && (
                 <EditButton
                   hideText
                   size="small"
-                  recordItemId={record['id'] as string}
+                  recordItemId={record.id as string}
                 />
               )}
-              {record['status'] === 'DRAFT' && (
+              {record.status === 'DRAFT' && (
                 <Button
                   size="small"
                   type="primary"
-                  onClick={() => handlePublish(record['id'] as string)}
+                  onClick={() => handlePublish(record.id as string)}
                 >
                   公開
                 </Button>
               )}
-              {record['status'] === 'PUBLISHED' && (
+              {record.status === 'PUBLISHED' && (
                 <Button
                   size="small"
                   danger
-                  onClick={() => handleExpire(record['id'] as string)}
+                  onClick={() => handleExpire(record.id as string)}
                 >
                   失効
                 </Button>

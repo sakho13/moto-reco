@@ -1,12 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import {
+import type {
   ApiResponseMopedTestQuestion,
   ApiResponseMopedTestQuestionSet,
   MopedTestAnswerOption,
 } from '@repo/shared-types'
-import { getCurrentDate, formatDateTime } from '@repo/shared-utils'
+import { formatDateTime, getCurrentDate } from '@repo/shared-utils'
 import { Button } from '@repo/ui/button'
 import { HistorySection } from './HistorySection'
 import styles from './page.module.css'

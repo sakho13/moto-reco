@@ -1,20 +1,20 @@
 import {
-  FuelLogEntity,
-  UserEntity,
   ApiV1Error,
-  IFuelLogRepository,
-  IMyUserBikeRepository,
-  ITouringRepository,
-  IUserBikeRepository,
-  FuelLogSearchParams,
   FuelEfficiencyCalculationService,
+  FuelLogEntity,
+  type FuelLogSearchParams,
+  type IFuelLogRepository,
+  type IMyUserBikeRepository,
+  type ITouringRepository,
+  type IUserBikeRepository,
+  type UserEntity,
 } from '@repo/shared-domain'
 import {
   createFuelLogId,
-  FuelLogId,
-  MyUserBikeId,
-  TouringId,
-  UserId,
+  type FuelLogId,
+  type MyUserBikeId,
+  type TouringId,
+  type UserId,
 } from '@repo/shared-types'
 
 type RegisterFuelLogParams = {

@@ -5,17 +5,17 @@ import { useEffect, useState } from 'react'
 import useSWR from 'swr'
 import { ApiV1Error } from '@repo/shared-domain'
 import type { ApiResponseSpotDetail } from '@repo/shared-types'
-import { getCurrentDate, formatDateTime } from '@repo/shared-utils'
+import { formatDateTime, getCurrentDate } from '@repo/shared-utils'
 import { Button } from '@repo/ui/button'
 import { toast } from '@repo/ui/sonner'
-import { BikeIcon } from '../icons/BikeIcon'
-import styles from './TouringModeView.module.css'
 import { FuelLogRegisterModal } from '@/components/fuel-log/FuelLogRegisterModal'
 import TouringDestinationWidget from '@/components/touring/TouringDestinationWidget'
 import TouringRouteMap from '@/components/touring/TouringRouteMap'
 import { trackEvent } from '@/lib/analytics'
 import { apiGet, apiPatch, apiPost } from '@/lib/api/client'
 import { useGeolocation } from '@/lib/hooks/useGeolocation'
+import { BikeIcon } from '../icons/BikeIcon'
+import styles from './TouringModeView.module.css'
 
 type TouringModeViewProps = {
   myUserBikeId: string
@@ -298,7 +298,7 @@ export const TouringModeView = ({
   const handleConfirmEnd = () => {
     const parsed = parseInt(endMileageInput, 10)
     const mileage =
-      endMileageInput !== '' && !isNaN(parsed) ? parsed : undefined
+      endMileageInput !== '' && !Number.isNaN(parsed) ? parsed : undefined
     if (
       mileage !== undefined &&
       startMileage !== null &&

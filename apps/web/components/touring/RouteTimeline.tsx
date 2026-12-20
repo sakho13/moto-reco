@@ -1,27 +1,27 @@
 'use client'
 
+import type { Announcements, DragEndEvent } from '@dnd-kit/core'
 import {
-  DndContext,
   closestCenter,
+  DndContext,
   KeyboardSensor,
   PointerSensor,
   TouchSensor,
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
-import type { Announcements, DragEndEvent } from '@dnd-kit/core'
 import {
+  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
-  arrayMove,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { Button } from '@repo/ui/button'
-import styles from './RouteTimeline.module.css'
 import { DragHandleIcon } from '@/components/icons/DragHandleIcon'
 import { EditIcon } from '@/components/icons/EditIcon'
+import styles from './RouteTimeline.module.css'
 
 /**
  * ルートタイムラインの各項目の種別
@@ -319,9 +319,12 @@ export function RouteTimeline({
       )}
       {middleItems.map((item) => {
         const isBreak = item.type === 'BREAK'
+        // badge は行コンポーネントへ渡す props で、配列の要素ではないため key は要らない
         const badge = isBreak ? (
+          // biome-ignore lint/correctness/useJsxKeyInIterable: 配列の要素ではない
           <div className={styles.breakBadge}>休</div>
         ) : (
+          // biome-ignore lint/correctness/useJsxKeyInIterable: 配列の要素ではない
           <div className={styles.spotBadge}>{item.mark ?? ++spotIndex}</div>
         )
 

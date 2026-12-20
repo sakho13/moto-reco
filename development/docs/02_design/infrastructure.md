@@ -300,6 +300,8 @@ MaintenanceReminderBatchService
 - 二重に呼ばれても、送った記録のユニーク制約で同じ通知は作らない。
 - 対象ユーザーが1人失敗してもバッチ全体は継続する（ユーザー単位でtry/catch）。
 - admin は判定に`@repo/shared-domain`、メールの送信に`@repo/email`を使う。admin のCloud Runには`RESEND_API_KEY` / `RESEND_FROM_EMAIL`を渡す（Secret Managerの`resend-api-key` / `resend-from-email`。`motoreco-web`と同じシークレット）。
+- 通知メールには、ログインせずに止めるためのトークンを載せる。署名のシークレット`EMAIL_UNSUBSCRIBE_SECRET`（Secret Managerの`email-unsubscribe-secret`、32文字以上）は、発行するadminと検証するwebで同じ値を使う。値を変えると、送信済みのメールの停止リンクがすべて無効になる。
+- adminに`EMAIL_UNSUBSCRIBE_SECRET`がなければ、どの`mode`でも何も書き込まずに500を返す。
 
 **mode（クエリ）**
 
@@ -313,14 +315,23 @@ MaintenanceReminderBatchService
 
 **リリース時の手順**（リポジトリ管理者がこの順に行う）
 
-1. 通常のデプロイフローでweb・adminをデプロイし、`run-migration.yml`でマイグレーション（`20261213094521_add_maintenance_reminder`）を流す。adminはタグのデプロイ時点で新しいリビジョンに切り替わる。
-2. webの動作を確かめ、`switch-traffic.yml`でトラフィックを切り替える。
-3. adminの管理画面（`/system-api-keys`）でこのバッチ用のシステムAPIキーを発行し、GitHub Secretsの`INTERNAL_MAINTENANCE_REMINDER_SECRET`に登録する。
-4. `maintenance-reminders.yml`を手動実行し、`mode=dryRun`で対象の件数を確かめる。
-5. 手動実行で`mode=baseline`を流す。
-6. 翌日から毎日の実行（`mode=notify`）に任せる。
+1. Secret Managerに`email-unsubscribe-secret`を登録し、webとadminのCloud Runが使うサービスアカウントに読み取り権限を付ける。デプロイのワークフローが参照するため、登録する前にデプロイすると失敗する。
 
-手順3で登録した時点から毎日の実行が動く。3〜5は、08:00 JSTの実行をまたがないように続けて行う。`baseline`より先に毎日の実行が走ると、当てはまる項目の通知がまとめて届く。
+   ```bash
+   openssl rand -base64 48 | tr -d '\n' | gcloud secrets create email-unsubscribe-secret --data-file=-
+   gcloud secrets add-iam-policy-binding email-unsubscribe-secret \
+     --member="serviceAccount:<Cloud Runのサービスアカウント>" \
+     --role="roles/secretmanager.secretAccessor"
+   ```
+
+2. 通常のデプロイフローでweb・adminをデプロイし、`run-migration.yml`でマイグレーション（`20261213094521_add_maintenance_reminder`）を流す。adminはタグのデプロイ時点で新しいリビジョンに切り替わる。
+3. webの動作を確かめ、`switch-traffic.yml`でトラフィックを切り替える。
+4. adminの管理画面（`/system-api-keys`）でこのバッチ用のシステムAPIキーを発行し、GitHub Secretsの`INTERNAL_MAINTENANCE_REMINDER_SECRET`に登録する。
+5. `maintenance-reminders.yml`を手動実行し、`mode=dryRun`で対象の件数を確かめる。
+6. 手動実行で`mode=baseline`を流す。
+7. 翌日から毎日の実行（`mode=notify`）に任せる。
+
+手順4で登録した時点から毎日の実行が動く。4〜6は、08:00 JSTの実行をまたがないように続けて行う。`baseline`より先に毎日の実行が走ると、当てはまる項目の通知がまとめて届く。
 
 ---
 

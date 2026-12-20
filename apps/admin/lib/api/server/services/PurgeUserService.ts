@@ -4,8 +4,8 @@ import {
   getStorageBucketName,
 } from '@repo/firebase-auth-server'
 import type { UserId } from '@repo/shared-types'
-import { IPurgeTargetRepository } from '../interfaces/IPurgeTargetRepository'
-import { IPurgeUserRepository } from '../interfaces/IPurgeUserRepository'
+import type { IPurgeTargetRepository } from '../interfaces/IPurgeTargetRepository'
+import type { IPurgeUserRepository } from '../interfaces/IPurgeUserRepository'
 
 export type PurgeUserResult = {
   succeededUserIds: string[]

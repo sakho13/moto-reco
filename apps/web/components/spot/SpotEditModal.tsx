@@ -1,8 +1,8 @@
 'use client'
 
 import type { ApiResponseSpotDetail } from '@repo/shared-types'
-import { SpotEditForm } from './SpotEditForm'
 import { ModalBase } from '@/components/common/ModalBase'
+import { SpotEditForm } from './SpotEditForm'
 
 interface SpotEditModalProps {
   bikeId: string

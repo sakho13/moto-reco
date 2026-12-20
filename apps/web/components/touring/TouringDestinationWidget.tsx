@@ -3,8 +3,8 @@
 import { Flag } from 'lucide-react'
 import useSWR from 'swr'
 import { Button } from '@repo/ui/button'
-import styles from './TouringDestinationWidget.module.css'
 import { weatherEmoji } from '@/lib/utils/weatherUtils'
+import styles from './TouringDestinationWidget.module.css'
 
 type WeatherData = {
   temperature: number

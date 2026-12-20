@@ -25,11 +25,11 @@ import type {
 import { getFirebaseAuth } from '@/lib/firebase/config'
 import { getGoodsCategoryLabel } from '@/lib/goodsCategory'
 import {
+  buildGoodsModelCsvTemplate,
   GOODS_MODEL_CSV_MAX_BYTES,
   GOODS_MODEL_CSV_MAX_ROWS,
   GOODS_MODEL_CSV_OPTIONAL_COLUMNS,
   GOODS_MODEL_CSV_REQUIRED_COLUMNS,
-  buildGoodsModelCsvTemplate,
 } from '@/lib/goodsModelCsv'
 
 const postCsv = async (

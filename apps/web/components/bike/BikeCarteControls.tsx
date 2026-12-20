@@ -3,8 +3,8 @@
 import type { FuelLogPeriod } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
 import { Select } from '@repo/ui/select'
-import styles from './BikeCarteControls.module.css'
 import { FUEL_LOG_PERIOD_OPTIONS } from '@/lib/statics'
+import styles from './BikeCarteControls.module.css'
 
 type Props = {
   period: FuelLogPeriod

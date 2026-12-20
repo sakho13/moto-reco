@@ -1,6 +1,6 @@
 'use client'
 
-import { type SelectHTMLAttributes, forwardRef } from 'react'
+import { forwardRef, type SelectHTMLAttributes } from 'react'
 import styles from './select.module.css'
 
 /**

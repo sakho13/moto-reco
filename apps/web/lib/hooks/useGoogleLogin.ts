@@ -3,11 +3,11 @@
 import { useRouter } from 'next/navigation'
 import { ApiV1Error } from '@repo/shared-domain'
 import { getFirebaseErrorMessage } from '@repo/shared-utils'
-import { useAuth } from './useAuth'
 import { trackEvent } from '@/lib/analytics'
 import { apiGet, apiPost } from '@/lib/api/client'
 import { getFirebaseAuth } from '@/lib/firebase/config'
 import { syncLoginProvider } from '@/lib/firebase/syncLoginProvider'
+import { useAuth } from './useAuth'
 
 /** ユーザー操作によるキャンセルを示すFirebaseエラーコード */
 const GOOGLE_LOGIN_CANCEL_ERROR_CODES: readonly string[] = [

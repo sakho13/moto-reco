@@ -1,15 +1,15 @@
-import { Prisma } from '@repo/database'
+import type { Prisma } from '@repo/database'
 import {
+  type IMaintenanceLogRepository,
   MaintenanceLogEntity,
-  IMaintenanceLogRepository,
-  MaintenanceLogSearchParams,
+  type MaintenanceLogSearchParams,
 } from '@repo/shared-domain'
 import {
   createMaintenanceLogId,
   createMyUserBikeId,
-  MaintenanceLogId,
-  MaintenanceType,
-  MyUserBikeId,
+  type MaintenanceLogId,
+  type MaintenanceType,
+  type MyUserBikeId,
 } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

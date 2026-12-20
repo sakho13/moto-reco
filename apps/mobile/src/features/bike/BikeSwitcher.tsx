@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { getBikeDisplayMeta, getBikeDisplayName } from '@repo/shared-utils'
-import { useActiveBike } from './useActiveBike'
 import { FONTS, useAppTheme } from '@/theme'
+import { useActiveBike } from './useActiveBike'
 
 /**
  * 選択中の愛車の表示と、愛車の切り替え

@@ -12,11 +12,11 @@ import type {
   ApiResponseAllBikesHistoryList,
   SuccessResponse,
 } from '@repo/shared-types'
-import styles from './page.module.css'
 import { FuelLogEditModal } from '@/components/fuel-log/FuelLogEditModal'
 import { RecentRecordRow } from '@/components/home/RecentRecordRow'
 import { authenticatedFetch } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
+import styles from './page.module.css'
 
 const PAGE_SIZE = 10
 
@@ -60,6 +60,7 @@ function HistoryPage() {
   // ページング（1ページ10件）で対象より前のログが未取得の場合は、
   // `resolveSavedFuelLogEfficiencyReason` の仕様どおり「初回給油」側に
   // フォールバックする。
+  // biome-ignore lint/correctness/useExhaustiveDependencies: historyItems は data から作り直されるため、data が変わったときだけ計算する
   const fuelLogsByBikeMileageAsc = useMemo(() => {
     const map = new Map<string, SavedFuelLogReferenceEntry[]>()
     for (const item of historyItems) {
@@ -72,7 +73,6 @@ function HistoryPage() {
       list.sort((a, b) => a.mileage - b.mileage)
     }
     return map
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data])
 
   const sentinelRef = useRef<HTMLDivElement>(null)

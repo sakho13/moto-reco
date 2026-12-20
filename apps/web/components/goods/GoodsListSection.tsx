@@ -4,10 +4,10 @@ import { useState } from 'react'
 import type { ApiResponseUserGoodsDetail } from '@repo/shared-types'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
+import { PlusIcon } from '@/components/icons/PlusIcon'
 import { GoodsCard } from './GoodsCard'
 import { GoodsEditModal } from './GoodsEditModal'
 import styles from './GoodsListSection.module.css'
-import { PlusIcon } from '@/components/icons/PlusIcon'
 
 export interface GoodsListSectionProps {
   /**
