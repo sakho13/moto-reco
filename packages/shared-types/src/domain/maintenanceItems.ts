@@ -197,6 +197,18 @@ export const MAINTENANCE_ITEMS_MASTER: readonly MaintenanceItemDefinition[] = [
     recommendedPeriodMonths: null,
     description: '警音器',
   },
+
+  // 点検
+  {
+    type: 'PERIODIC_INSPECTION',
+    category: 'INSPECTION',
+    typeName: '1年点検',
+    categoryName: '点検',
+    recommendedMileageInterval: null,
+    recommendedPeriodMonths: 12,
+    description:
+      '定期点検（12か月点検）。126cc以上の二輪は法令で定められた点検。24か月点検や車検時の点検もこの項目で記録する',
+  },
 ] as const
 
 /**

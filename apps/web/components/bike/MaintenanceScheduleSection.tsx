@@ -8,9 +8,9 @@ import { useMaintenanceSchedule } from '@/lib/hooks/useMaintenanceSchedule'
 import styles from './MaintenanceScheduleSection.module.css'
 
 const DISPLAY_COUNT = 3
-// NO_RECORD/NO_INTERVAL を除いた「算出できた項目」を確実に3件集められるよう、
-// 少し多めに取得してからクライアント側で絞り込む
-const FETCH_LIMIT = 6
+
+/** 記録が無いときに、記録を促す行を出す項目 */
+const PROMPT_WHEN_NO_RECORD = 'PERIODIC_INSPECTION'
 
 type Props = {
   bikeId: string
@@ -47,11 +47,15 @@ function formatRemaining(item: ApiResponseMaintenanceScheduleItem): string {
  * （全項目はメンテナンス履歴画面のリンクから確認できる）。
  * 点検間隔の設定画面へのリンクは、編集できるユーザーにだけ出す。
  *
+ * ただし1年点検は、前回の記録が無いと点検予定にも通知にも出ないため、
+ * 通知がオンで記録が無いときだけ「記録する」行を出して記録を促す。
+ * 記録が無い項目も見分けるため、件数を絞らずに全項目を取得する。
+ *
  * データ取得中・取得エラー時はセクションごと出さない
  * （空カード・エラー表示・スケルトンは作らない）。
  */
 export function MaintenanceScheduleSection({ bikeId }: Props) {
-  const { data, error } = useMaintenanceSchedule(bikeId, FETCH_LIMIT)
+  const { data, error } = useMaintenanceSchedule(bikeId)
   const { canEdit } = useCanEditMaintenanceSetting()
 
   if (error || data === undefined) return null
@@ -61,6 +65,10 @@ export function MaintenanceScheduleSection({ bikeId }: Props) {
       (item) => item.status !== 'NO_RECORD' && item.status !== 'NO_INTERVAL'
     )
     .slice(0, DISPLAY_COUNT)
+  // 通知オフの項目は API が返さないため、見つかれば通知オンで記録が無い
+  const promptItem = data.find(
+    (item) => item.type === PROMPT_WHEN_NO_RECORD && item.status === 'NO_RECORD'
+  )
 
   return (
     <section
@@ -92,6 +100,22 @@ export function MaintenanceScheduleSection({ bikeId }: Props) {
             </li>
           ))}
         </ul>
+      )}
+
+      {promptItem && (
+        <div className={styles.prompt} data-testid="periodic-inspection-prompt">
+          <p className={styles.promptText}>
+            {promptItem.typeName}
+            の記録がありません。前回の点検を記録すると、次回の時期をお知らせします。
+          </p>
+          <Link
+            href={`/app/my-bike/${bikeId}/maintenance-logs?register=${promptItem.type}`}
+            className={styles.footerLink}
+          >
+            {promptItem.typeName}を記録する
+            <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
+          </Link>
+        </div>
       )}
 
       <div className={styles.footer}>

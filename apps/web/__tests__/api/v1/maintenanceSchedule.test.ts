@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { beforeEach, describe, expect, test } from 'vitest'
+import { MAINTENANCE_ITEMS_MASTER } from '@repo/shared-types'
 import { app } from '@/lib/api/server/app'
 import { createTestUser, testAuthRequired } from '../../helpers/authHelper'
 import { createTestUserBike } from '../../helpers/bikeHelper'
@@ -78,8 +79,7 @@ describe('Maintenance Schedule API Endpoints', () => {
       expect(json.status).toBe('success')
       expect(json.message).toBe('点検予定取得成功')
       expect(Array.isArray(json.data)).toBe(true)
-      // メンテナンス項目マスタは19項目
-      expect(json.data.length).toBe(19)
+      expect(json.data.length).toBe(MAINTENANCE_ITEMS_MASTER.length)
       for (const item of json.data) {
         expect(item.status).toBe('NO_RECORD')
         expect(item.basis).toBeNull()
@@ -242,7 +242,7 @@ describe('Maintenance Schedule API Endpoints', () => {
       })
 
       const schedule = await getSchedule()
-      expect(schedule).toHaveLength(18)
+      expect(schedule).toHaveLength(MAINTENANCE_ITEMS_MASTER.length - 1)
       expect(schedule.map((d) => d.type)).not.toContain('ENGINE_OIL')
     })
 
@@ -280,7 +280,7 @@ describe('Maintenance Schedule API Endpoints', () => {
       )
       const json = await res.json()
       expect(res.status).toBe(200)
-      expect(json.data).toHaveLength(19)
+      expect(json.data).toHaveLength(MAINTENANCE_ITEMS_MASTER.length)
 
       const engineOil = (
         json.data as Array<
@@ -319,7 +319,7 @@ describe('Maintenance Schedule API Endpoints', () => {
       )
 
       const schedule = await getSchedule()
-      expect(schedule).toHaveLength(19)
+      expect(schedule).toHaveLength(MAINTENANCE_ITEMS_MASTER.length)
       expect(schedule.map((d) => d.type)).toContain('ENGINE_OIL')
     })
   })
