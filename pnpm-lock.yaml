@@ -539,6 +539,10 @@ importers:
       resend:
         specifier: 6.28.1
         version: 6.28.1
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
 
   packages/eslint-config:
     devDependencies:

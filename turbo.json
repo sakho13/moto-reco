@@ -29,6 +29,7 @@
         "MICRO_CMS_SERVICE_DOMAIN",
         "RESEND_API_KEY",
         "RESEND_FROM_EMAIL",
+        "EMAIL_UNSUBSCRIBE_SECRET",
         "ALLOWED_IPS"
       ]
     },
@@ -64,6 +65,7 @@
         "MICRO_CMS_SERVICE_DOMAIN",
         "RESEND_API_KEY",
         "RESEND_FROM_EMAIL",
+        "EMAIL_UNSUBSCRIBE_SECRET",
         "ALLOWED_IPS",
         "ADMIN_PORT"
       ]
