@@ -16,6 +16,10 @@ import { IntervalDial } from '@/components/maintenance-setting/IntervalDial'
 import { updateNotificationSetting } from '@/lib/hooks/useNotificationSetting'
 import styles from './MaintenanceReminderSettingForm.module.css'
 import { NotificationSwitch } from './NotificationSwitch'
+import {
+  formatDaysBeforeExample,
+  formatMileageBeforeExample,
+} from './reminderTiming'
 
 type MaintenanceReminderSettingFormProps = {
   setting: MaintenanceReminderSetting
@@ -47,6 +51,7 @@ const formatDays = (value: number): string => `${value}日`
  * @remarks
  * 範囲チェックは `NotificationSettingUpdateRequestSchema` で行い、
  * エラーは各入力欄の下に出す。保存できたらトーストで知らせる。
+ * アプリ内もメールもオフの間は知らせるタイミングを出さず、保存済みの値のまま送る。
  */
 export function MaintenanceReminderSettingForm({
   setting,
@@ -62,7 +67,10 @@ export function MaintenanceReminderSettingForm({
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  const isReminderOff = !inApp && !email
   const showsEmailMissing = email && !hasNotificationEmail
+  const mileageBeforeExample = formatMileageBeforeExample(mileageBefore)
+  const daysBeforeExample = formatDaysBeforeExample(daysBefore)
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -72,8 +80,12 @@ export function MaintenanceReminderSettingForm({
       maintenanceReminder: {
         inApp,
         email,
-        mileageBefore: parseNumber(mileageBefore),
-        daysBefore: parseNumber(daysBefore),
+        mileageBefore: isReminderOff
+          ? setting.mileageBefore
+          : parseNumber(mileageBefore),
+        daysBefore: isReminderOff
+          ? setting.daysBefore
+          : parseNumber(daysBefore),
       },
     })
     if (!parsed.success) {
@@ -128,65 +140,86 @@ export function MaintenanceReminderSettingForm({
             </Link>
           </p>
         )}
-        {!inApp && !email && (
+        {isReminderOff && (
           <p className={styles.note}>
             アプリ内もメールもオフのため、メンテナンスの通知は届きません
           </p>
         )}
       </fieldset>
 
-      <fieldset className={styles.group}>
-        <legend className={styles.groupLabel}>知らせるタイミング</legend>
-        <div className={styles.dials}>
-          <IntervalDial
-            id="maintenanceReminderMileageBefore"
-            label="何km前に知らせるか"
-            unit="km"
-            value={mileageBefore}
-            onChange={setMileageBefore}
-            step={NOTIFICATION_SETTING_RANGE.MILEAGE_BEFORE_STEP}
-            min={NOTIFICATION_SETTING_RANGE.MILEAGE_BEFORE_MIN}
-            max={NOTIFICATION_SETTING_RANGE.MILEAGE_BEFORE_MAX}
-            startValue={
-              DEFAULT_NOTIFICATION_SETTING.maintenanceReminder.mileageBefore
-            }
-            stepLabel={formatKm(NOTIFICATION_SETTING_RANGE.MILEAGE_BEFORE_STEP)}
-            presets={MILEAGE_BEFORE_PRESETS}
-            formatPreset={formatKm}
-            presetsLabel="何km前の候補"
-            error={fieldErrors.mileageBefore}
-            disabled={isSubmitting}
-            width="wide"
-          />
-          <IntervalDial
-            id="maintenanceReminderDaysBefore"
-            label="何日前に知らせるか"
-            unit="日"
-            value={daysBefore}
-            onChange={setDaysBefore}
-            step={DAYS_BEFORE_STEP}
-            min={NOTIFICATION_SETTING_RANGE.DAYS_BEFORE_MIN}
-            max={NOTIFICATION_SETTING_RANGE.DAYS_BEFORE_MAX}
-            startValue={
-              DEFAULT_NOTIFICATION_SETTING.maintenanceReminder.daysBefore
-            }
-            stepLabel={formatDays(DAYS_BEFORE_STEP)}
-            presets={DAYS_BEFORE_PRESETS}
-            formatPreset={formatDays}
-            presetsLabel="何日前の候補"
-            error={fieldErrors.daysBefore}
-            disabled={isSubmitting}
-            width="narrow"
-          />
-        </div>
-        <p className={styles.note}>
-          次の点検までの残りが、この距離か日数以内になった項目を知らせます。
-        </p>
-      </fieldset>
+      {!isReminderOff && (
+        <>
+          <fieldset className={styles.group}>
+            <legend className={styles.groupLabel}>知らせるタイミング</legend>
+            <p className={styles.description}>
+              点検時期は、バイクの項目ごとの点検間隔で決まります。ここでは、その何km前・何日前に知らせるかを、すべての項目に共通で決めます。
+            </p>
+            <div className={styles.dials}>
+              <IntervalDial
+                id="maintenanceReminderMileageBefore"
+                label="点検時期の何km前に知らせるか"
+                unit="km"
+                value={mileageBefore}
+                onChange={setMileageBefore}
+                step={NOTIFICATION_SETTING_RANGE.MILEAGE_BEFORE_STEP}
+                min={NOTIFICATION_SETTING_RANGE.MILEAGE_BEFORE_MIN}
+                max={NOTIFICATION_SETTING_RANGE.MILEAGE_BEFORE_MAX}
+                startValue={
+                  DEFAULT_NOTIFICATION_SETTING.maintenanceReminder.mileageBefore
+                }
+                stepLabel={formatKm(
+                  NOTIFICATION_SETTING_RANGE.MILEAGE_BEFORE_STEP
+                )}
+                presets={MILEAGE_BEFORE_PRESETS}
+                formatPreset={formatKm}
+                presetsLabel="何km前の候補"
+                error={fieldErrors.mileageBefore}
+                disabled={isSubmitting}
+                width="wide"
+              >
+                {mileageBeforeExample && (
+                  <p className={styles.note} aria-live="polite">
+                    {mileageBeforeExample}
+                  </p>
+                )}
+              </IntervalDial>
+              <IntervalDial
+                id="maintenanceReminderDaysBefore"
+                label="点検時期の何日前に知らせるか"
+                unit="日"
+                value={daysBefore}
+                onChange={setDaysBefore}
+                step={DAYS_BEFORE_STEP}
+                min={NOTIFICATION_SETTING_RANGE.DAYS_BEFORE_MIN}
+                max={NOTIFICATION_SETTING_RANGE.DAYS_BEFORE_MAX}
+                startValue={
+                  DEFAULT_NOTIFICATION_SETTING.maintenanceReminder.daysBefore
+                }
+                stepLabel={formatDays(DAYS_BEFORE_STEP)}
+                presets={DAYS_BEFORE_PRESETS}
+                formatPreset={formatDays}
+                presetsLabel="何日前の候補"
+                error={fieldErrors.daysBefore}
+                disabled={isSubmitting}
+                width="narrow"
+              >
+                {daysBeforeExample && (
+                  <p className={styles.note} aria-live="polite">
+                    {daysBeforeExample}
+                  </p>
+                )}
+              </IntervalDial>
+            </div>
+            <p className={styles.note}>
+              距離と日数は、先に当てはまったほうで知らせます。
+            </p>
+          </fieldset>
 
-      <p className={styles.note}>
-        項目ごとの通知のオン・オフは、マイバイクの「点検間隔の設定」で変えられます。
-      </p>
+          <p className={styles.note}>
+            項目ごとの通知のオン・オフは、マイバイクの「点検間隔の設定」で変えられます。
+          </p>
+        </>
+      )}
 
       {error && <ErrorMessage>{error}</ErrorMessage>}
 

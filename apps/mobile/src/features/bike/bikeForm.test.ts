@@ -32,6 +32,8 @@ const editForm = (
 ): BikeEditFormValues => ({
   nickname: 'ゼファー',
   purchaseDate: null,
+  purchasePrice: '',
+  purchaseMileage: '',
   etcType: null,
   totalMileage: '12345',
   displacement: '400',
@@ -215,16 +217,34 @@ describe('toBikeEditFormValues', () => {
     const values = toBikeEditFormValues({
       nickname: null,
       purchaseDate: '2026-04-01T00:00:00.000Z',
+      purchasePrice: 800000,
+      purchaseMileage: 0,
       etcType: 'ETC2',
       totalMileage: 12345,
       displacement: 400,
     })
     expect(values.nickname).toBe('')
+    expect(values.purchasePrice).toBe('800000')
+    expect(values.purchaseMileage).toBe('0')
     expect(values.purchaseDate?.getDate()).toBe(1)
     expect(values.purchaseDate?.getMonth()).toBe(3)
     expect(values.etcType).toBe('ETC2')
     expect(values.totalMileage).toBe('12345')
     expect(values.displacement).toBe('400')
+  })
+
+  it('購入価格・購入時走行距離が未設定なら空にする', () => {
+    const values = toBikeEditFormValues({
+      nickname: 'ゼファー',
+      purchaseDate: null,
+      purchasePrice: null,
+      purchaseMileage: null,
+      etcType: null,
+      totalMileage: 12345,
+      displacement: 400,
+    })
+    expect(values.purchasePrice).toBe('')
+    expect(values.purchaseMileage).toBe('')
   })
 })
 
@@ -283,6 +303,22 @@ describe('validateBikeEditForm', () => {
     })
   })
 
+  it('購入価格・購入時走行距離は任意で、空なら null、入力があれば数値にする', () => {
+    const empty = validateBikeEditForm(editForm(), {
+      isDisplacementEditable: false,
+      today,
+    })
+    expect(empty.ok && empty.parsed.purchasePrice).toBeNull()
+    expect(empty.ok && empty.parsed.purchaseMileage).toBeNull()
+
+    const filled = validateBikeEditForm(
+      editForm({ purchasePrice: '800000', purchaseMileage: '0' }),
+      { isDisplacementEditable: false, today }
+    )
+    expect(filled.ok && filled.parsed.purchasePrice).toBe(800000)
+    expect(filled.ok && filled.parsed.purchaseMileage).toBe(0)
+  })
+
   it('未来の購入日はエラーを返す', () => {
     expect(
       validateBikeEditForm(editForm({ purchaseDate: new Date(2026, 3, 11) }), {
@@ -299,6 +335,8 @@ describe('buildBikeUpdateRequest', () => {
   const parsed = {
     nickname: null,
     purchaseDate: new Date(2026, 3, 1, 15, 30),
+    purchasePrice: 800000,
+    purchaseMileage: 3000,
     etcType: null,
     totalMileage: 12345,
     displacement: 400,
@@ -313,6 +351,17 @@ describe('buildBikeUpdateRequest', () => {
     expect(request.purchaseDate?.toISOString()).toBe('2026-04-01T00:00:00.000Z')
     expect(request.totalMileage).toBe(12345)
     expect(request.displacement).toBe(400)
+    expect(request.purchasePrice).toBe(800000)
+    expect(request.purchaseMileage).toBe(3000)
+  })
+
+  it('購入価格・購入時走行距離が空なら null を送り、値を消せるようにする', () => {
+    const request = buildBikeUpdateRequest(
+      { ...parsed, purchasePrice: null, purchaseMileage: null },
+      { isDisplacementEditable: false }
+    )
+    expect(request.purchasePrice).toBeNull()
+    expect(request.purchaseMileage).toBeNull()
   })
 
   it('排気量を編集できないときは displacement を送らない', () => {
@@ -322,7 +371,5 @@ describe('buildBikeUpdateRequest', () => {
     )
     expect('displacement' in request).toBe(false)
     expect(request.purchaseDate).toBeNull()
-    expect('purchasePrice' in request).toBe(false)
-    expect('purchaseMileage' in request).toBe(false)
   })
 })

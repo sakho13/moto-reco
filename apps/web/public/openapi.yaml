@@ -236,6 +236,52 @@ paths:
         "500":
           $ref: "#/components/responses/Error500"
 
+  /api/v1/user/notification-settings/unsubscribe:
+    parameters:
+      - name: token
+        in: query
+        required: true
+        description: お知らせメールに記載されたトークン
+        schema:
+          type: string
+          maxLength: 512
+    post:
+      summary: メンテナンスのお知らせメールの停止
+      description: |-
+        認証は不要。トークンのユーザーの「メールで知らせる」だけをオフにする。
+        停止済み・退会済み・削除済みのユーザーでも成功を返す。
+        メールソフトのワンクリック解除（RFC 8058）からも呼ばれる。本文は読まない。
+      tags:
+        - user
+      responses:
+        "200":
+          description: お知らせメールの停止成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                  message:
+                    type: string
+                    example: メンテナンスのお知らせメールを停止しました
+        "400":
+          $ref: "#/components/responses/Error400"
+        "500":
+          $ref: "#/components/responses/Error500"
+    get:
+      summary: お知らせメールを止める画面への転送
+      description: 設定は変えずに、`/app/unsubscribe`へ転送する。ワンクリック解除に対応していないメールソフト向け。
+      tags:
+        - user
+      responses:
+        "302":
+          description: お知らせメールを止める画面へ転送
+
   /api/v1/user/auth/register:
     post:
       summary: ユーザー登録（新規登録または既存ユーザー取得）

@@ -22,7 +22,7 @@ const STAGE_BADGE: Record<
   UPCOMING: { label: '近づいています', tone: 'notice' },
 }
 
-/** 通知設定の画面（メールでのお知らせのオン・オフ） */
+/** 通知設定の画面（お知らせのオン・オフと、知らせるタイミング） */
 const NOTIFICATION_SETTINGS_URL = `${APP_BASE_URL}/app/profile/notifications`
 
 /** 退会の手続きをする画面 */
@@ -33,6 +33,7 @@ const ACCOUNT_URL = `${APP_BASE_URL}/app/profile/account`
  *
  * @remarks
  * 項目は時期を過ぎたものを先に並べる。
+ * メールソフトの登録解除ボタン（RFC 8058 のワンクリック解除）に対応するヘッダーを付ける。
  */
 export class MaintenanceReminderEmail {
   constructor(private readonly _payload: MaintenanceReminderEmailPayload) {}
@@ -66,11 +67,15 @@ export class MaintenanceReminderEmail {
         ].join(''),
         action: { label: '点検予定を見る', url: this._actionUrl() },
         footnoteHtml: [
-          `メールでのお知らせを止めたいときは、${emailLink('通知設定', NOTIFICATION_SETTINGS_URL)}から変えられます。`,
-          '項目ごとのお知らせは、愛車の画面の「点検間隔の設定」から変えられます。',
+          `メールでのお知らせは、${emailLink('こちら', this._unsubscribePageUrl())}からログインせずに止められます。`,
+          `お知らせするタイミングは${emailLink('通知設定', NOTIFICATION_SETTINGS_URL)}から、項目ごとのお知らせは愛車の画面の「点検間隔の設定」から変えられます。`,
           `MotoRecoの利用をやめるときは、${emailLink('認証情報・退会', ACCOUNT_URL)}から退会できます。`,
         ].join('<br>'),
       }),
+      headers: {
+        'List-Unsubscribe': `<${this._unsubscribeApiUrl()}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
     }
   }
 
@@ -102,6 +107,16 @@ export class MaintenanceReminderEmail {
           ? undefined
           : `走行距離は最後に記録した ${bike.currentMileage.toLocaleString('ja-JP')}km をもとにしています。`,
     })
+  }
+
+  /** メールを止める画面 */
+  private _unsubscribePageUrl(): string {
+    return `${APP_BASE_URL}/app/unsubscribe?token=${encodeURIComponent(this._payload.unsubscribeToken)}`
+  }
+
+  /** メールを止める API */
+  private _unsubscribeApiUrl(): string {
+    return `${APP_BASE_URL}/api/v1/user/notification-settings/unsubscribe?token=${encodeURIComponent(this._payload.unsubscribeToken)}`
   }
 
   private _actionUrl(): string {

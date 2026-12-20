@@ -162,6 +162,24 @@ export function BikeEditFormFields({
         disabled={disabled}
         error={errors.purchaseDate}
       />
+      <AppTextField
+        label="購入価格"
+        unit="円"
+        value={values.purchasePrice}
+        onChangeText={(raw) => setNumericField('purchasePrice', raw)}
+        error={errors.purchasePrice}
+        keyboardType="number-pad"
+        editable={!disabled}
+      />
+      <AppTextField
+        label="購入時走行距離"
+        unit="km"
+        value={values.purchaseMileage}
+        onChangeText={(raw) => setNumericField('purchaseMileage', raw)}
+        error={errors.purchaseMileage}
+        keyboardType="number-pad"
+        editable={!disabled}
+      />
       <SegmentedControl
         label="ETC車載器"
         accessibilityLabel="ETC車載器"

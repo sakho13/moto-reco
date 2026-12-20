@@ -48,6 +48,7 @@ describe('NotificationSettingService', () => {
     repository = {
       findByUserId: vi.fn().mockResolvedValue(null),
       upsert: vi.fn(async (entity: NotificationSettingEntity) => entity),
+      stopMaintenanceReminderEmail: vi.fn(),
     }
 
     service = new NotificationSettingService(repository)

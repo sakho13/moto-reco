@@ -221,6 +221,9 @@ importers:
       '@playwright/test':
         specifier: 'catalog:'
         version: 1.64.1
+      '@repo/email':
+        specifier: workspace:*
+        version: link:../../packages/email
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
@@ -504,6 +507,10 @@ importers:
       resend:
         specifier: 6.28.1
         version: 6.28.1
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
 
   packages/firebase-auth-server:
     dependencies:

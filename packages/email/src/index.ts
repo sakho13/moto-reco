@@ -8,3 +8,4 @@ export type {
 export { EmailType } from './domain/email'
 export { ResendEmailRepository } from './repositories/ResendEmailRepository'
 export { EmailService } from './services/EmailService'
+export { UnsubscribeTokenService } from './services/UnsubscribeTokenService'

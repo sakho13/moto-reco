@@ -203,6 +203,8 @@ export function buildBikeRegisterRequest(
 export type BikeEditFormValues = {
   nickname: string
   purchaseDate: Date | null
+  purchasePrice: string
+  purchaseMileage: string
   etcType: EtcDeviceType | null
   totalMileage: string
   displacement: string
@@ -210,13 +212,23 @@ export type BikeEditFormValues = {
 
 /** 編集フォームの入力チェックの結果（項目ごとのエラー文言） */
 export type BikeEditFormErrors = Partial<
-  Record<'nickname' | 'purchaseDate' | 'totalMileage' | 'displacement', string>
+  Record<
+    | 'nickname'
+    | 'purchaseDate'
+    | 'purchasePrice'
+    | 'purchaseMileage'
+    | 'totalMileage'
+    | 'displacement',
+    string
+  >
 >
 
 /** 入力チェックを通った編集フォームの値 */
 export type ParsedBikeEditForm = {
   nickname: string | null
   purchaseDate: Date | null
+  purchasePrice: number | null
+  purchaseMileage: number | null
   etcType: EtcDeviceType | null
   totalMileage: number
   displacement: number
@@ -233,12 +245,22 @@ export function isDisplacementEditable(
 export function toBikeEditFormValues(
   detail: Pick<
     ApiResponseUserBikeDetail,
-    'nickname' | 'purchaseDate' | 'etcType' | 'totalMileage' | 'displacement'
+    | 'nickname'
+    | 'purchaseDate'
+    | 'purchasePrice'
+    | 'purchaseMileage'
+    | 'etcType'
+    | 'totalMileage'
+    | 'displacement'
   >
 ): BikeEditFormValues {
   return {
     nickname: detail.nickname ?? '',
     purchaseDate: toPurchaseDatePickerValue(detail.purchaseDate),
+    purchasePrice:
+      detail.purchasePrice === null ? '' : String(detail.purchasePrice),
+    purchaseMileage:
+      detail.purchaseMileage === null ? '' : String(detail.purchaseMileage),
     etcType: detail.etcType,
     totalMileage: String(detail.totalMileage),
     displacement: String(detail.displacement),
@@ -293,6 +315,8 @@ export function validateBikeEditForm(
     parsed: {
       nickname: nickname.length > 0 ? nickname : null,
       purchaseDate: values.purchaseDate,
+      purchasePrice: parseDigits(values.purchasePrice),
+      purchaseMileage: parseDigits(values.purchaseMileage),
       etcType: values.etcType,
       totalMileage,
       displacement,
@@ -305,7 +329,8 @@ export function validateBikeEditForm(
  *
  * @remarks
  * `displacement` は登録済みモデルの愛車に送ると API がエラーにするため、
- * 排気量を編集できるときだけ含める。購入価格・購入時走行距離は送らない。
+ * 排気量を編集できるときだけ含める。購入価格・購入時走行距離は空なら null を
+ * 送り、保存済みの値を消せるようにする。
  */
 export function buildBikeUpdateRequest(
   parsed: ParsedBikeEditForm,
@@ -317,6 +342,8 @@ export function buildBikeUpdateRequest(
       parsed.purchaseDate === null
         ? null
         : toPurchaseDateRequestValue(parsed.purchaseDate),
+    purchasePrice: parsed.purchasePrice,
+    purchaseMileage: parsed.purchaseMileage,
     etcType: parsed.etcType,
     totalMileage: parsed.totalMileage,
     ...(options.isDisplacementEditable
