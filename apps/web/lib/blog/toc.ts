@@ -14,7 +14,7 @@ export function parseHeadings(html: string): {
   const contentHtml = html.replace(
     /<(h[23])(.*?)>([\s\S]*?)<\/\1>/g,
     (_, tag, attrs: string, inner: string) => {
-      const level = parseInt(tag[1]) as 2 | 3
+      const level = parseInt(tag[1], 10) as 2 | 3
       const text = inner.replace(/<[^>]+>/g, '').trim()
 
       const existingId = attrs.match(/id="([^"]+)"/)

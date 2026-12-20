@@ -1,15 +1,13 @@
 'use client'
 
-import { type InputHTMLAttributes, forwardRef } from 'react'
+import { forwardRef, type InputHTMLAttributes } from 'react'
 import styles from './checkbox.module.css'
 
 /**
  * Checkboxコンポーネントのプロパティ
  */
-export interface CheckboxProps extends Omit<
-  InputHTMLAttributes<HTMLInputElement>,
-  'type'
-> {
+export interface CheckboxProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> {
   /**
    * エラー状態
    * @default false

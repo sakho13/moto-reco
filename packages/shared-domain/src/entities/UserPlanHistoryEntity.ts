@@ -1,8 +1,8 @@
 import {
+  UserId,
+  UserPlan,
   UserPlanHistory,
   UserPlanHistoryId,
-  UserPlan,
-  UserId,
 } from '@repo/shared-types'
 
 export class UserPlanHistoryEntity {

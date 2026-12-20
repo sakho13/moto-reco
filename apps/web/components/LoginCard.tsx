@@ -3,28 +3,29 @@
 import { UserRound } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { FormEvent, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { ApiV1Error } from '@repo/shared-domain'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
 import { ErrorMessage } from '@repo/ui/errorMessage'
 import { FormField } from '@repo/ui/formField'
 import { Input } from '@repo/ui/input'
-import styles from './LoginCard.module.css'
 import { GoogleIcon } from '@/components/icons/GoogleIcon'
 import { trackEvent } from '@/lib/analytics'
 import { apiGet, apiPost } from '@/lib/api/client'
 import { syncLoginProvider } from '@/lib/firebase/syncLoginProvider'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { useGoogleLogin } from '@/lib/hooks/useGoogleLogin'
+import styles from './LoginCard.module.css'
 
 export function LoginCard() {
   const router = useRouter()
   const searchParams = useSearchParams()
   // オープンリダイレクト対策: /app/ 配下の相対パスのみ許可する
   const rawRedirect = searchParams.get('redirect')
-  const redirectTo =
-    rawRedirect && rawRedirect.startsWith('/app/') ? rawRedirect : '/app/home'
+  const redirectTo = rawRedirect?.startsWith('/app/')
+    ? rawRedirect
+    : '/app/home'
   const { signInWithEmail, signOut, signInAsGuest } = useAuth()
   const { loginWithGoogle } = useGoogleLogin()
 

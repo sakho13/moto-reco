@@ -5,12 +5,12 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import type { ApiResponseTouringDetail } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
-import styles from './TouringDetailHero.module.css'
-import { TouringRouteShape } from './TouringRouteShape'
-import { TouringStatusMark } from './TouringStatusMark'
 import { calcTravelMinutes } from '@/lib/utils/googleMaps'
 import type { Journey } from '@/lib/utils/touringJourney'
 import { formatTouringDate } from '@/lib/utils/touringJourney'
+import styles from './TouringDetailHero.module.css'
+import { TouringRouteShape } from './TouringRouteShape'
+import { TouringStatusMark } from './TouringStatusMark'
 
 type Props = {
   touring: ApiResponseTouringDetail

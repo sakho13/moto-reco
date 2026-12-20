@@ -13,9 +13,9 @@ import { ErrorMessage } from '@repo/ui/errorMessage'
 import { FormField } from '@repo/ui/formField'
 import { Input } from '@repo/ui/input'
 import { Select, type SelectOption } from '@repo/ui/select'
+import { ETC_ARTICLE_PATH } from '@/lib/statics'
 import { InfoBox } from './InfoBox'
 import styles from './MyBikeEditForm.module.css'
-import { ETC_ARTICLE_PATH } from '@/lib/statics'
 
 /** ETC車載器の選択肢（空文字は未設定） */
 const ETC_TYPE_OPTIONS: SelectOption[] = [
@@ -29,6 +29,10 @@ const ETC_TYPE_OPTIONS: SelectOption[] = [
 export interface MyBikeEditFormData {
   nickname: string
   purchaseDate: string
+  /** 購入価格（円）。空文字は未設定 */
+  purchasePrice: string
+  /** 購入時走行距離（km）。空文字は未設定 */
+  purchaseMileage: string
   totalMileage: string
   displacement: string
   /** ETC車載器の搭載状況（空文字は未設定） */
@@ -109,6 +113,41 @@ export const MyBikeEditForm = ({
             setFormData((prev) => ({ ...prev, purchaseDate: e.target.value }))
           }
           disabled={isSubmitting}
+        />
+      </FormField>
+
+      <FormField label="購入価格 (円)" htmlFor="purchasePrice">
+        <Input
+          id="purchasePrice"
+          type="number"
+          inputMode="numeric"
+          value={formData.purchasePrice}
+          onChange={(e) =>
+            setFormData((prev) => ({ ...prev, purchasePrice: e.target.value }))
+          }
+          min="0"
+          step="1"
+          disabled={isSubmitting}
+          placeholder="円"
+        />
+      </FormField>
+
+      <FormField label="購入時走行距離 (km)" htmlFor="purchaseMileage">
+        <Input
+          id="purchaseMileage"
+          type="number"
+          inputMode="numeric"
+          value={formData.purchaseMileage}
+          onChange={(e) =>
+            setFormData((prev) => ({
+              ...prev,
+              purchaseMileage: e.target.value,
+            }))
+          }
+          min="0"
+          step="1"
+          disabled={isSubmitting}
+          placeholder="km"
         />
       </FormField>
 

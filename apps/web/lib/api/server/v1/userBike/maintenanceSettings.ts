@@ -2,11 +2,11 @@ import { Hono } from 'hono'
 import { z } from 'zod'
 import { prisma } from '@repo/database'
 import {
-  ApiResponseMaintenanceSetting,
+  type ApiResponseMaintenanceSetting,
   createMyUserBikeId,
   MaintenanceSettingTypeParamSchema,
   MaintenanceSettingUpdateRequestSchema,
-  SuccessResponse,
+  type SuccessResponse,
 } from '@repo/shared-types'
 import { honoAuthMiddleware } from '../../middlewares/honoAuth'
 import {

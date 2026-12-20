@@ -31,7 +31,7 @@
  *   pnpm --filter web check:css-tokens
  */
 
-import { readFileSync, readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -259,8 +259,10 @@ function checkThemeModeSelectors(files) {
    ======================================================================== */
 
 /** 質感（ハイライト・落ち影）を作るための半透明の白黒オーバーレイだけ許可する */
-const ALLOWED_OVERLAY_RE = /^rgba\(\s*(255,\s*255,\s*255|0,\s*0,\s*0)\s*,[^)]*\)$/
+const ALLOWED_OVERLAY_RE =
+  /^rgba\(\s*(255,\s*255,\s*255|0,\s*0,\s*0)\s*,[^)]*\)$/
 
+// biome-ignore format: CSS の色名の一覧は横に詰めたまま読む
 const COLOR_KEYWORDS = new Set([
   'aliceblue', 'antiquewhite', 'aqua', 'aquamarine', 'azure', 'beige', 'bisque',
   'black', 'blanchedalmond', 'blue', 'blueviolet', 'brown', 'burlywood',
@@ -293,7 +295,8 @@ const COLOR_PROPERTY_RE =
 const FUNCTION_COLOR_RE = /\b(rgba?|hsla?|hwb|lab|lch)\([^)]*\)/g
 const HEX_COLOR_RE = /#[0-9a-fA-F]{3,8}\b/g
 /** JS/TSで「文字列リテラル全体が16進カラー」になっているもの */
-const QUOTED_HEX_COLOR_RE = /(['"`])(#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8}))\1/g
+const QUOTED_HEX_COLOR_RE =
+  /(['"`])(#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8}))\1/g
 
 /**
  * 検査3の既知の例外。
@@ -303,12 +306,14 @@ const HARDCODED_COLOR_ALLOWLIST = [
   {
     file: 'apps/web/app/app/(protected)/my-bike/[id]/touring-plans/[planId]/page.module.css',
     selector: '.googleMapsLink',
-    reason: '地図タイル上の Google マップ導線。Google のブランド配色に追従させる',
+    reason:
+      '地図タイル上の Google マップ導線。Google のブランド配色に追従させる',
   },
   {
     file: 'apps/web/app/app/(protected)/my-bike/[id]/tourings/[touringId]/page.module.css',
     selector: '.googleMapsLink',
-    reason: '地図タイル上の Google マップ導線。Google のブランド配色に追従させる',
+    reason:
+      '地図タイル上の Google マップ導線。Google のブランド配色に追従させる',
   },
 ]
 

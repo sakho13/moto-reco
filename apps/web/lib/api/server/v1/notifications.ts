@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { prisma } from '@repo/database'
-import {
+import type {
   ApiResponseNotificationList,
   ApiResponseNotificationUnreadCount,
   SuccessResponse,
@@ -10,7 +10,7 @@ import { PrismaAnnouncementRepository } from '../repositories/PrismaAnnouncement
 import { PrismaNotificationRepository } from '../repositories/PrismaNotificationRepository'
 import { AnnouncementService } from '../services/AnnouncementService'
 import { NotificationService } from '../services/NotificationService'
-import { HonoVariables } from '../types/hono'
+import type { HonoVariables } from '../types/hono'
 
 const notifications = new Hono<{ Variables: HonoVariables }>()
 

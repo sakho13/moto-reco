@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
 import { prisma } from '@repo/database'
-import styles from './page.module.css'
-import ReleaseNoteList from './ReleaseNoteList'
 import { PrismaAnnouncementRepository } from '@/lib/api/server/repositories/PrismaAnnouncementRepository'
 import {
   AnnouncementService,
   type PublishedReleaseNote,
 } from '@/lib/api/server/services/AnnouncementService'
 import { APP_NAME, SITE_URL } from '@/lib/statics'
+import styles from './page.module.css'
+import ReleaseNoteList from './ReleaseNoteList'
 
 export const revalidate = 300
 

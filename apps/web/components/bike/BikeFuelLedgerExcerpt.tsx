@@ -7,10 +7,10 @@ import type {
   ApiResponseFuelLogDetail,
   FuelLogPeriod,
 } from '@repo/shared-types'
-import styles from './BikeFuelLedgerExcerpt.module.css'
-import { FuelLedgerList } from './FuelLedgerList'
 import { FuelLogEditModal } from '@/components/fuel-log/FuelLogEditModal'
 import { BIKE_CARTE_PERIOD_FETCH_SIZE } from '@/lib/statics'
+import styles from './BikeFuelLedgerExcerpt.module.css'
+import { FuelLedgerList } from './FuelLedgerList'
 
 const EXCERPT_COUNT = 5
 

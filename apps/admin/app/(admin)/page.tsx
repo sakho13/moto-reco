@@ -10,9 +10,9 @@ import {
   Row,
   Segmented,
   Space,
+  type TableColumnsType,
   Tag,
   Typography,
-  type TableColumnsType,
 } from 'antd'
 import { useState } from 'react'
 import { getMaintenanceTypeName } from '@repo/shared-types'

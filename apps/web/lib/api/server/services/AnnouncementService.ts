@@ -1,8 +1,8 @@
-import { ApiV1Error } from '@repo/shared-domain'
 import type {
   CreateAnnouncementInput,
   IAnnouncementRepository,
 } from '@repo/shared-domain'
+import { ApiV1Error } from '@repo/shared-domain'
 import type {
   AnnouncementStatus,
   AnnouncementType,
@@ -138,7 +138,7 @@ export class AnnouncementService {
 
   async markAsRead(announcementId: string, userId: UserId): Promise<void> {
     const record = await this._announcementRepository.findById(announcementId)
-    if (!record || record.status !== 'PUBLISHED') {
+    if (record?.status !== 'PUBLISHED') {
       throw new ApiV1Error('NOT_FOUND', 'アナウンスが見つかりません')
     }
     await this._announcementRepository.markAsRead(announcementId, userId)

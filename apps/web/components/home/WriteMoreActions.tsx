@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { Button } from '@repo/ui/button'
-import styles from './WriteMoreActions.module.css'
 import { UnusedFeatureBadge } from '@/components/guideTour/UnusedFeatureBadge'
 import { WrenchIcon } from '@/components/icons/WrenchIcon'
 import { MaintenanceLogRegisterModal } from '@/components/maintenance-log/MaintenanceLogRegisterModal'
@@ -10,6 +9,7 @@ import { mutateMaintenanceSchedule } from '@/lib/api/mutateHistory'
 import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
 import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
+import styles from './WriteMoreActions.module.css'
 
 /**
  * ホーム「今日」見開き（PC）の「書き足す」レール ─ 給油・ツーリング以外

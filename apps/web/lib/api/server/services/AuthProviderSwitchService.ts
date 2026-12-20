@@ -1,13 +1,13 @@
 import {
   ApiV1Error,
-  IAuthProviderRepository,
-  IFirebaseAccountRepository,
-  UserEntity,
+  type IAuthProviderRepository,
+  type IFirebaseAccountRepository,
+  type UserEntity,
 } from '@repo/shared-domain'
 import {
   FIREBASE_LINKABLE_PROVIDER_TYPES,
-  ProviderTypeMap,
   type ProviderType,
+  ProviderTypeMap,
 } from '@repo/shared-types'
 
 export type AuthProviderSwitchResult = {

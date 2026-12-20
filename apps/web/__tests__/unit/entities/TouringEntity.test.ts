@@ -4,7 +4,7 @@ import {
   createMyUserBikeId,
   createTouringId,
   createTouringPlanId,
-  Touring,
+  type Touring,
 } from '@repo/shared-types'
 
 const baseProps = (overrides: Partial<Touring> = {}): Touring => ({

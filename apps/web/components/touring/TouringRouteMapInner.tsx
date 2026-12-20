@@ -3,8 +3,8 @@
 import type L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useEffect, useRef } from 'react'
-import styles from './TouringRouteMapInner.module.css'
 import { getStoneShape } from '@/lib/utils/touringJourney'
+import styles from './TouringRouteMapInner.module.css'
 
 type Callback = (lat: number, lng: number) => void
 
@@ -110,6 +110,7 @@ export default function TouringRouteMapInner({
     })
   }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 地点の内容が変わったときだけ地図を作り直す。applyFocus は毎回作り直される
   useEffect(() => {
     if (!containerRef.current) return
     let isCancelled = false
@@ -231,6 +232,7 @@ export default function TouringRouteMapInner({
     }
   }, [pointsKey])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: applyFocus は毎回作り直されるため、フォーカスが変わったときだけ反映する
   useEffect(() => {
     applyFocus(focusedId)
   }, [focusedId])

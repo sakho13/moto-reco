@@ -2,7 +2,6 @@
 
 import type { ReactNode } from 'react'
 import type { ApiResponseTouringListItem } from '@repo/shared-types'
-import styles from './TouringLedgerList.module.css'
 import {
   formatTouringSummary,
   sumTouringDistance,
@@ -15,6 +14,7 @@ import {
   getTouringDistance,
   groupTouringsByMonth,
 } from '@/lib/utils/touringJourney'
+import styles from './TouringLedgerList.module.css'
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土']
 

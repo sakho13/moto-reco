@@ -2,9 +2,9 @@
 
 import { DashboardOutlined } from '@ant-design/icons'
 import {
-  useNotificationProvider,
-  ThemedLayout,
   RefineThemes,
+  ThemedLayout,
+  useNotificationProvider,
 } from '@refinedev/antd'
 import { Refine } from '@refinedev/core'
 import routerProvider from '@refinedev/nextjs-router'

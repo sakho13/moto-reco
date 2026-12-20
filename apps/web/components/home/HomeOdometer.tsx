@@ -1,8 +1,8 @@
 'use client'
 
-import styles from './HomeOdometer.module.css'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
 import { useBikeHistory } from '@/lib/hooks/useBikeHistory'
+import styles from './HomeOdometer.module.css'
 
 const DASH = '—'
 

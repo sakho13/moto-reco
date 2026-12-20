@@ -10,8 +10,8 @@ import type {
 import { formatDateTime } from '@repo/shared-utils'
 import { Button } from '@repo/ui/button'
 import { Checkbox } from '@repo/ui/checkbox'
-import styles from './FuelLogLinkPicker.module.css'
 import { authenticatedFetch } from '@/lib/api/client'
+import styles from './FuelLogLinkPicker.module.css'
 
 const PAGE_SIZE = 10
 

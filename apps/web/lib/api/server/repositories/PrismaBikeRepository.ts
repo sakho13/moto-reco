@@ -1,10 +1,10 @@
-import { Prisma } from '@repo/database'
+import type { Prisma } from '@repo/database'
 import {
   BikeEntity,
-  IBikeRepository,
-  BikeSearchParams,
+  type BikeSearchParams,
+  type IBikeRepository,
 } from '@repo/shared-domain'
-import { BikeId, createBikeId } from '@repo/shared-types'
+import { type BikeId, createBikeId } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 
 export class PrismaBikeRepository

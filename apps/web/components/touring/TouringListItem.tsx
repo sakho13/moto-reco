@@ -1,11 +1,11 @@
 'use client'
 
 import type { ApiResponseTouringListItem } from '@repo/shared-types'
+import { formatMonthDay, getTouringDistance } from '@/lib/utils/touringJourney'
 import styles from './TouringListItem.module.css'
 import { TouringPebbles } from './TouringPebbles'
 import { TouringRouteStone } from './TouringRouteStone'
 import { TouringStatusMark } from './TouringStatusMark'
-import { formatMonthDay, getTouringDistance } from '@/lib/utils/touringJourney'
 
 export interface TouringListItemProps {
   touring: ApiResponseTouringListItem

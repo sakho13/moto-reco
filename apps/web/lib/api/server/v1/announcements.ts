@@ -1,13 +1,13 @@
 import { Hono } from 'hono'
 import { prisma } from '@repo/database'
-import {
+import type {
   ApiResponseAnnouncementList,
   SuccessResponse,
 } from '@repo/shared-types'
 import { honoAuthMiddleware } from '../middlewares/honoAuth'
 import { PrismaAnnouncementRepository } from '../repositories/PrismaAnnouncementRepository'
 import { AnnouncementService } from '../services/AnnouncementService'
-import { HonoVariables } from '../types/hono'
+import type { HonoVariables } from '../types/hono'
 
 const announcements = new Hono<{ Variables: HonoVariables }>()
 

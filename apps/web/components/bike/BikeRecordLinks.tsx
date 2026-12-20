@@ -7,7 +7,6 @@ import type {
   ApiResponseUserGoodsList,
   SuccessResponse,
 } from '@repo/shared-types'
-import styles from './BikeRecordLinks.module.css'
 import { UnusedFeatureBadge } from '@/components/guideTour/UnusedFeatureBadge'
 import { FuelIcon } from '@/components/icons/FuelIcon'
 import { GoodsIcon } from '@/components/icons/GoodsIcon'
@@ -21,6 +20,7 @@ import {
 import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
 import { useMaintenanceLogCount } from '@/lib/hooks/useMaintenanceLogCount'
 import { formatRecordCount } from '@/lib/recordCount'
+import styles from './BikeRecordLinks.module.css'
 
 // 一覧APIは総件数を返さないため、上限いっぱい（100件）まで取得して件数の
 // 近似値とする。`AttachedGoodsSection` / メンテナンス履歴画面の「項目別ビュー」で

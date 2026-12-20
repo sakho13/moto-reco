@@ -1,13 +1,13 @@
 'use client'
 
+import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
+import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
+import { APP_NAME } from '@/lib/statics'
 import styles from './DesktopSidebar.module.css'
 import { NavigationButton } from './NavigationButton'
 import { navigationItems } from './navigationItems'
 import { RecordButton } from './RecordButton'
 import { SidebarBikeRecordLinks } from './SidebarBikeRecordLinks'
-import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
-import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
-import { APP_NAME } from '@/lib/statics'
 
 /**
  * PCの「綴じ代」（サイドバー）

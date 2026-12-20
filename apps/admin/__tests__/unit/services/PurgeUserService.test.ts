@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { createUserId } from '@repo/shared-types'
-import { IPurgeTargetRepository } from '@/lib/api/server/interfaces/IPurgeTargetRepository'
-import {
+import type { IPurgeTargetRepository } from '@/lib/api/server/interfaces/IPurgeTargetRepository'
+import type {
   IPurgeUserRepository,
   PurgeTargetAuthProvider,
 } from '@/lib/api/server/interfaces/IPurgeUserRepository'

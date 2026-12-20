@@ -3,10 +3,6 @@
 import { ExternalLink, MapPin, Pencil } from 'lucide-react'
 import { useEffect } from 'react'
 import { Button } from '@repo/ui/button'
-import { Road, roadX, sideClass } from './TouringJourney'
-import journeyStyles from './TouringJourney.module.css'
-import styles from './TouringPlanJourney.module.css'
-import { TouringStone } from './TouringStone'
 import { useElementWidth } from '@/lib/hooks/useElementWidth'
 import type {
   JourneyLeg,
@@ -23,6 +19,10 @@ import {
   formatPlanStayTime,
   TOURING_PLAN_ROUTE_TYPE_LABELS,
 } from '@/lib/utils/touringPlanJourney'
+import { Road, roadX, sideClass } from './TouringJourney'
+import journeyStyles from './TouringJourney.module.css'
+import styles from './TouringPlanJourney.module.css'
+import { TouringStone } from './TouringStone'
 
 type Props = {
   journey: PlanJourney

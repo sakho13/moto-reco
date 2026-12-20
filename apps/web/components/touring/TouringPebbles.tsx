@@ -2,8 +2,8 @@ import type {
   ApiResponseTouringDetail,
   ApiResponseTouringStop,
 } from '@repo/shared-types'
-import styles from './TouringPebbles.module.css'
 import { getStoneShape, orderTouringStops } from '@/lib/utils/touringJourney'
+import styles from './TouringPebbles.module.css'
 
 type Props = {
   stops: ApiResponseTouringStop[]

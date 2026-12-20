@@ -57,7 +57,7 @@ export default function SystemApiKeyListPage() {
         onSuccess: (result) => {
           setIsCreateModalOpen(false)
           createForm.resetFields()
-          setGeneratedFullKey(result.data['fullKey'] as string)
+          setGeneratedFullKey(result.data.fullKey as string)
           refresh()
         },
       }

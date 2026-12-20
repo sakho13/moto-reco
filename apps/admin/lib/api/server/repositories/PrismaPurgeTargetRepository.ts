@@ -1,5 +1,5 @@
 import { createUserId } from '@repo/shared-types'
-import {
+import type {
   IPurgeTargetRepository,
   PurgeTargetUser,
 } from '../interfaces/IPurgeTargetRepository'

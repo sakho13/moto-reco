@@ -1,9 +1,9 @@
 import { getApps, initializeApp } from 'firebase/app'
 import {
-  EmailAuthProvider,
-  GoogleAuthProvider,
   connectAuthEmulator,
   createUserWithEmailAndPassword,
+  EmailAuthProvider,
+  GoogleAuthProvider,
   getAuth,
   linkWithCredential,
   reauthenticateWithCredential,

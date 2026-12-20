@@ -1,36 +1,37 @@
 import type {
-  ApiResponseGuideTour,
-  ApiResponseUserProfile,
-  ApiResponseUserPlanHistory,
-  ApiResponseManufacturer,
-  ApiResponseUserBikeList,
-  ApiResponseUserBikeDetail,
+  ApiResponseBikesOngoingTourings,
+  ApiResponseFuelInsight,
   ApiResponseFuelLogDetail,
   ApiResponseFuelLogList,
+  ApiResponseGoodsManufacturer,
+  ApiResponseGuideTour,
+  ApiResponseMaintenanceItems,
   ApiResponseMaintenanceLogDetail,
   ApiResponseMaintenanceLogList,
-  ApiResponseMaintenanceItems,
   ApiResponseMaintenanceSetting,
-  ApiResponseNotificationSetting,
-  ApiResponseUserAuthProviderSwitch,
-  ApiResponseUserQuit,
-  ApiResponseUserRecover,
+  ApiResponseManufacturer,
   ApiResponseNotificationEmailVerify,
-  ApiResponseFuelInsight,
-  ApiResponseTouringDetail,
-  ApiResponseTouringList,
+  ApiResponseNotificationSetting,
+  ApiResponseNotificationUnsubscribe,
   ApiResponseOngoingTouring,
-  ApiResponseBikesOngoingTourings,
   ApiResponseSpotDetail,
   ApiResponseSpotList,
+  ApiResponseTouringDetail,
+  ApiResponseTouringList,
   ApiResponseTouringPlanDetail,
   ApiResponseTouringPlanList,
   ApiResponseTouringPlanLocation,
   ApiResponseTouringPlanSpotDetail,
   ApiResponseTouringPlanSpotList,
+  ApiResponseUserAuthProviderSwitch,
+  ApiResponseUserBikeDetail,
+  ApiResponseUserBikeList,
   ApiResponseUserGoodsDetail,
   ApiResponseUserGoodsList,
-  ApiResponseGoodsManufacturer,
+  ApiResponseUserPlanHistory,
+  ApiResponseUserProfile,
+  ApiResponseUserQuit,
+  ApiResponseUserRecover,
   SuccessResponse,
 } from '@repo/shared-types'
 
@@ -95,6 +96,10 @@ export type ApiEndpoints = {
   }
   '/api/v1/goods/manufacturers': {
     GET: SuccessResponse<ApiResponseGoodsManufacturer>
+  }
+} & {
+  [key: `/api/v1/user/notification-settings/unsubscribe?token=${string}`]: {
+    POST: SuccessResponse<ApiResponseNotificationUnsubscribe>
   }
 } & {
   [key: `/api/v1/user-goods/${string}`]: {

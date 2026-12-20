@@ -18,7 +18,7 @@ const buildService = () => {
 }
 
 const sentHtml = (send: ReturnType<typeof vi.fn>): string =>
-  (send.mock.calls[0]?.[0] as { html: string }).html
+  (send.mock.calls[0]?.[0] as { html: string } | undefined)?.html ?? ''
 
 const sentMessage = (
   send: ReturnType<typeof vi.fn>
@@ -47,6 +47,7 @@ const buildMaintenanceReminderPayload = (
   to: 'rider@example.com',
   userName: 'テストライダー',
   bikes: [buildMaintenanceReminderBike()],
+  unsubscribeToken: 'dXNlci0x.c2ln',
   ...overrides,
 })
 
@@ -329,6 +330,50 @@ describe('メンテナンス通知メール', () => {
       /<a href="https:\/\/moto-reco\.com\/app\/profile\/notifications"[^>]*>通知設定<\/a>/
     )
     expect(html).toContain('「点検間隔の設定」')
+  })
+
+  test('脚注の最初に、ログインせずにメールを止める画面へのリンクが出る', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload()
+    )
+
+    const html = sentHtml(send)
+    expect(html).toMatch(
+      /<a href="https:\/\/moto-reco\.com\/app\/unsubscribe\?token=dXNlci0x\.c2ln"[^>]*>こちら<\/a>/
+    )
+    expect(html.indexOf('/app/unsubscribe')).toBeLessThan(
+      html.indexOf('/app/profile/notifications')
+    )
+  })
+
+  test('メールソフトのワンクリック解除に使うヘッダーが付く', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.MAINTENANCE_REMINDER,
+      buildMaintenanceReminderPayload({ unsubscribeToken: 'a>b&c' })
+    )
+
+    expect(send.mock.calls[0]?.[0].headers).toEqual({
+      'List-Unsubscribe':
+        '<https://moto-reco.com/api/v1/user/notification-settings/unsubscribe?token=a%3Eb%26c>',
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    })
+  })
+
+  test('手続きのためのメールには、ワンクリック解除のヘッダーを付けない', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(EmailType.USER_QUIT, {
+      to: 'rider@example.com',
+      userName: 'テストライダー',
+      recoveryToken: 'token',
+    })
+
+    expect(send.mock.calls[0]?.[0].headers).toBeUndefined()
   })
 
   test('脚注に、通知設定の後へ退会の手続きをする画面へのリンクが出る', async () => {

@@ -2,9 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import styles from './NavigationButton.module.css'
 import { UnusedFeatureBadge } from '@/components/guideTour/UnusedFeatureBadge'
 import type { GuideTourTarget } from '@/lib/guideTour/guideTourTargets'
+import styles from './NavigationButton.module.css'
 
 interface NavigationButtonProps {
   href: string
@@ -36,7 +36,7 @@ export function NavigationButton({
   hideUnusedBadgeOnDesktop = false,
 }: NavigationButtonProps) {
   const pathname = usePathname()
-  const isActive = pathname === href || pathname.startsWith(href + '/')
+  const isActive = pathname === href || pathname.startsWith(`${href}/`)
 
   return (
     <Link

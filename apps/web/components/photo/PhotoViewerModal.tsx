@@ -4,8 +4,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ApiResponsePhotoDetail } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
-import styles from './PhotoViewerModal.module.css'
 import { ModalBase } from '@/components/common/ModalBase'
+import styles from './PhotoViewerModal.module.css'
 
 type Props = {
   /** 見出し。写真の代替テキストにも使う */
@@ -47,7 +47,7 @@ export function PhotoViewerModal({
   return (
     <ModalBase title={title} onClose={onClose} size="lg">
       <figure className={styles.figure}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {/* biome-ignore lint/performance/noImgElement: Storage の画像 URL を next/image を通さずに表示する */}
         <img
           src={photo.photoUrl}
           alt={hasMany ? `${title} ${index + 1}枚目` : title}

@@ -1,10 +1,10 @@
 import {
+  type NumericFieldConstraints,
   parseFieldNumber,
+  type ResolvedPreviousFuelLog,
   resolveSubmitPreviousMileage,
   sanitizeNumericInput,
   shouldUpdateTotalMileage,
-  type NumericFieldConstraints,
-  type ResolvedPreviousFuelLog,
 } from '@repo/shared-domain/fuelLogSheet'
 import type {
   ApiResponseFuelLogDetail,

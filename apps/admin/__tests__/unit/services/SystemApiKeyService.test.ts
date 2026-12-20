@@ -1,7 +1,7 @@
-import { createHash } from 'crypto'
+import { createHash } from 'node:crypto'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { SystemApiKeyEntity } from '@/lib/api/server/entities/SystemApiKeyEntity'
-import { ISystemApiKeyRepository } from '@/lib/api/server/interfaces/ISystemApiKeyRepository'
+import type { ISystemApiKeyRepository } from '@/lib/api/server/interfaces/ISystemApiKeyRepository'
 import { SystemApiKeyService } from '@/lib/api/server/services/SystemApiKeyService'
 
 const buildSystemApiKeyEntity = (

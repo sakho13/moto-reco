@@ -1,12 +1,12 @@
 import { createMiddleware } from 'hono/factory'
 import { prisma } from '@repo/database'
-import { UserEntity, ApiV1Error } from '@repo/shared-domain'
+import { ApiV1Error, UserEntity } from '@repo/shared-domain'
 import { createUserId } from '@repo/shared-types'
 import { getCurrentDate } from '@repo/shared-utils'
 import { GUEST_ACCOUNT_LIMITS } from '../../../statics'
 import { FirebaseAuthRepository } from '../repositories/FirebaseAuthRepository'
 import { PrismaAuthProviderRepository } from '../repositories/PrismaAuthProviderRepository'
-import { HonoVariables } from '../types/hono'
+import type { HonoVariables } from '../types/hono'
 
 /**
  * Hono用認証ミドルウェア
@@ -18,7 +18,7 @@ export const honoAuthMiddleware = createMiddleware<{
   try {
     const authHeader = c.req.header('Authorization')
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!authHeader?.startsWith('Bearer ')) {
       throw new ApiV1Error('AUTH_FAILED', '認証トークンが提供されていません')
     }
 
@@ -114,7 +114,7 @@ export const honoOptionalAuthMiddleware = createMiddleware<{
 }>(async (c, next) => {
   const authHeader = c.req.header('Authorization')
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+  if (!authHeader?.startsWith('Bearer ')) {
     // 認証なしで続行
     await next()
     return

@@ -32,6 +32,7 @@ export default function LocationPickerMapInner({
   const mapRef = useRef<L.Map | null>(null)
   const markerRef = useRef<L.CircleMarker | null>(null)
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 地図はマウント時に一度だけ作る
   useEffect(() => {
     if (!containerRef.current) return
 
@@ -101,7 +102,6 @@ export default function LocationPickerMapInner({
         markerRef.current = null
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // 外部から初期位置が変わった場合（現在地取得など）にマーカーを更新

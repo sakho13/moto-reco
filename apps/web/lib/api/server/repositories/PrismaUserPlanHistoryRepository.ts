@@ -1,12 +1,12 @@
 import {
+  type IUserPlanHistoryRepository,
   UserPlanHistoryEntity,
-  IUserPlanHistoryRepository,
 } from '@repo/shared-domain'
 import {
-  UserId,
-  UserPlan,
   createUserId,
   createUserPlanHistoryId,
+  type UserId,
+  type UserPlan,
 } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

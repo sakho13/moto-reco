@@ -1,7 +1,7 @@
 import {
+  type IOAuthClientRepository,
   OAuthClientEntity,
-  OAuthTokenEndpointAuthMethod,
-  IOAuthClientRepository,
+  type OAuthTokenEndpointAuthMethod,
 } from '@repo/shared-domain'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

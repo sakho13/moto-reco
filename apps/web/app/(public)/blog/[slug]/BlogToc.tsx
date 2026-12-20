@@ -1,8 +1,8 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import styles from './BlogToc.module.css'
 import type { TocHeading } from '@/lib/blog/toc'
+import styles from './BlogToc.module.css'
 
 type Props = {
   headings: TocHeading[]

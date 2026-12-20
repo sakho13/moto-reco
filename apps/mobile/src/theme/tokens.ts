@@ -1,5 +1,5 @@
 import type { TextStyle } from 'react-native'
-import { themes, type ThemeMode, type ThemeTokens } from '@repo/theme'
+import { type ThemeMode, type ThemeTokens, themes } from '@repo/theme'
 
 /** Web の 1rem に相当するピクセル数（ブラウザの既定のフォントサイズ） */
 const REM_IN_PX = 16

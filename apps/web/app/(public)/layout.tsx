@@ -8,7 +8,7 @@ import { APP_NAME, SITE_URL } from '@/lib/statics'
 export const metadata: Metadata = {
   title: {
     absolute: APP_NAME,
-    template: '%s | ' + APP_NAME,
+    template: `%s | ${APP_NAME}`,
   },
   description:
     'バイクのメンテナンス履歴・給油記録・整備スケジュールを一元管理するアプリです。',
@@ -40,14 +40,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <>
-      <ThemeProvider initialThemeName="default">
-        <Navigation />
+    <ThemeProvider initialThemeName="default">
+      <Navigation />
 
-        {children}
+      {children}
 
-        <Footer />
-      </ThemeProvider>
-    </>
+      <Footer />
+    </ThemeProvider>
   )
 }

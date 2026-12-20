@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import { MAINTENANCE_ITEMS_MASTER } from '@repo/shared-types'
+import { app } from '@/lib/api/server/app'
 import {
   createGuestUser,
   createTestUser,
@@ -10,7 +11,6 @@ import {
   expect404Error,
   expectValidationError,
 } from '../../helpers/validationHelper'
-import { app } from '@/lib/api/server/app'
 
 describe('Maintenance API Endpoints', () => {
   describe('GET /api/v1/maintenance/items', () => {

@@ -31,7 +31,6 @@
 - **`@repo/shared-utils`**: 共有ユーティリティ
 - **`@repo/email`**: メール送信パッケージ（Resend連携、ウェルカムメール・通知メール等のテンプレート）
 - **`@repo/firebase-auth-server`**: Firebase 認証サーバー
-- **`@repo/eslint-config`**: ESLint 設定
 - **`@repo/typescript-config`**: TypeScript 設定
 
 すべてのパッケージとアプリは [TypeScript](https://www.typescriptlang.org/) で書かれています。
@@ -56,7 +55,7 @@
 - **メール送信**: Resend
 - **モノレポ**: Turborepo
 - **パッケージマネージャー**: pnpm
-- **開発ツール**: TypeScript, ESLint, Prettier, Vitest, Playwright
+- **開発ツール**: TypeScript, Biome（リント・フォーマット）, Vitest, Playwright
 
 ## 開発環境のセットアップ
 
@@ -97,6 +96,7 @@ NEXT_PUBLIC_APP_VERSION=dev  # アプリのバージョン表示用
 # メール (Resend)
 RESEND_API_KEY=your-resend-api-key
 RESEND_FROM_EMAIL="MotoReco <no-reply@example.com>"
+EMAIL_UNSUBSCRIBE_SECRET=your-random-secret-at-least-32-characters  # お知らせメールを止めるリンクの署名に使う
 
 # モバイルアプリ（Expo は EXPO_PUBLIC_ で始まる変数だけをアプリに埋め込む）
 # 実機から接続する場合は localhost ではなく開発PCのLAN IPを指定する

@@ -3,10 +3,10 @@ import { AccountLimitsValue } from '@repo/shared-domain'
 import {
   ACCOUNT_LIMITS,
   COMPARISON_ROWS,
-  GUEST_ACCOUNT_TTL_DAYS,
-  PRICING_PLANS,
   formatLimit,
   formatMcpAccess,
+  GUEST_ACCOUNT_TTL_DAYS,
+  PRICING_PLANS,
 } from '@/app/(public)/pricing/pricingData'
 import {
   FREE_USER_LIMITS,

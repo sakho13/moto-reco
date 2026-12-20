@@ -1,7 +1,7 @@
 'use client'
 
-import { PlanSpotAddForm } from './PlanSpotAddForm'
 import { ModalBase } from '@/components/common/ModalBase'
+import { PlanSpotAddForm } from './PlanSpotAddForm'
 
 type PlanSpotAddModalProps = {
   bikeId: string

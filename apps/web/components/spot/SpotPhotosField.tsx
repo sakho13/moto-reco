@@ -4,10 +4,10 @@ import { X } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Button } from '@repo/ui/button'
 import { FormField } from '@repo/ui/formField'
-import styles from './SpotPhotosField.module.css'
 import { PhotoDeleteConfirmModal } from '@/components/photo/PhotoDeleteConfirmModal'
 import { PHOTO_ACCEPT, usePhotoActions } from '@/lib/hooks/usePhotoActions'
 import { useTouringSpotPhotos } from '@/lib/hooks/useTouringSpotPhotos'
+import styles from './SpotPhotosField.module.css'
 
 type Props = {
   touringId: string
@@ -51,7 +51,7 @@ export function SpotPhotosField({ touringId, spotId }: Props) {
           <ul className={styles.grid}>
             {photos.map((photo, i) => (
               <li key={photo.photoId} className={styles.item}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {/* biome-ignore lint/performance/noImgElement: Storage の画像 URL を next/image を通さずに表示する */}
                 <img
                   src={photo.photoUrl}
                   alt={`${i + 1}枚目`}

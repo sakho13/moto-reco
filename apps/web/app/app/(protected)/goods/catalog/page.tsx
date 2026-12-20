@@ -14,15 +14,15 @@ import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
 import { Input } from '@repo/ui/input'
 import { Select, type SelectOption } from '@repo/ui/select'
-import styles from './page.module.css'
 import { GoodsCatalogItem } from '@/components/goods/GoodsCatalogItem'
+import { GoodsPurchaseModal } from '@/components/goods/GoodsPurchaseModal'
 import {
   GOODS_CATEGORY_LABELS,
   GOODS_CATEGORY_ORDER,
 } from '@/components/goods/goodsCategoryLabels'
-import { GoodsPurchaseModal } from '@/components/goods/GoodsPurchaseModal'
 import { apiGet, authenticatedFetch } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
+import styles from './page.module.css'
 
 type GoodsModel = ApiResponseGoodsModelSearch['models'][number]
 
@@ -80,9 +80,9 @@ function GoodsCatalogPage() {
     )
 
   // フィルタが変わったらページをリセットする
+  // biome-ignore lint/correctness/useExhaustiveDependencies: フィルタが変わったときだけページをリセットする
   useEffect(() => {
     setSize(1)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [manufacturerId, category, keyword])
 
   const manufacturerOptions: SelectOption[] = [

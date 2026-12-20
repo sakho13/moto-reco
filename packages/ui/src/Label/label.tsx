@@ -1,6 +1,6 @@
 'use client'
 
-import { type LabelHTMLAttributes, forwardRef } from 'react'
+import { forwardRef, type LabelHTMLAttributes } from 'react'
 import styles from './label.module.css'
 
 /**

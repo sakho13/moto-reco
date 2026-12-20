@@ -2,10 +2,10 @@ import { Hono } from 'hono'
 import { prisma } from '@repo/database'
 import { TouringSearchParams } from '@repo/shared-domain'
 import {
-  ApiResponseSpotDetail,
-  ApiResponseSpotList,
-  ApiResponseTouringDetail,
-  ApiResponseTouringList,
+  type ApiResponseSpotDetail,
+  type ApiResponseSpotList,
+  type ApiResponseTouringDetail,
+  type ApiResponseTouringList,
   createFuelLogId,
   createMyUserBikeId,
   createSpotId,
@@ -13,7 +13,7 @@ import {
   SpotRegisterRequestSchema,
   SpotReorderRequestSchema,
   SpotUpdateRequestSchema,
-  SuccessResponse,
+  type SuccessResponse,
   TouringDeleteRequestSchema,
   TouringListQuerySchema,
   TouringRegisterRequestSchema,
@@ -49,8 +49,8 @@ userBikeTourings.get(
     const searchParams = new TouringSearchParams({
       sortBy: query['sort-by'] === 'end-date' ? 'endDate' : 'startDate',
       sortOrder: query['sort-order'],
-      status: query['status'],
-      keyword: query['keyword'],
+      status: query.status,
+      keyword: query.keyword,
     })
 
     const touringRepo = new PrismaTouringRepository(prisma)

@@ -2,13 +2,13 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right'
 import { Pressable, Text, View } from 'react-native'
 import type { ApiResponseFuelLogDetail } from '@repo/shared-types'
 import { formatDateTime } from '@repo/shared-utils'
+import { FONTS, useAppTheme } from '@/theme'
 import {
   formatKm,
   formatLiter,
   formatPricePerLiter,
   formatYen,
 } from './fuelLogFormat'
-import { FONTS, useAppTheme } from '@/theme'
 
 type FuelLogListItemProps = {
   fuelLog: ApiResponseFuelLogDetail

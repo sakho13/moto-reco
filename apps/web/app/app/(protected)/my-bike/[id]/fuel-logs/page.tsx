@@ -13,7 +13,6 @@ import type {
 import { Button } from '@repo/ui/button'
 import { FuelEfficiencyChart } from '@repo/ui/fuelEfficiencyChart'
 import { Select } from '@repo/ui/select'
-import styles from './page.module.css'
 import { BikeCarteControls } from '@/components/bike/BikeCarteControls'
 import { BikeFuelGraphSection } from '@/components/bike/BikeFuelGraphSection'
 import { FuelLedgerSection } from '@/components/bike/FuelLedgerSection'
@@ -25,6 +24,7 @@ import { authenticatedFetch } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { FUEL_LOG_PERIOD_OPTIONS, GUEST_ACCOUNT_LIMITS } from '@/lib/statics'
+import styles from './page.module.css'
 
 function FuelLogsPage() {
   const params = useParams()

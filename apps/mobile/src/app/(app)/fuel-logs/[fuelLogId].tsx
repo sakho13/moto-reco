@@ -9,6 +9,8 @@ import { FormScreen } from '@/components/ui/FormScreen'
 import { LoadingView } from '@/components/ui/LoadingView'
 import { MessageView } from '@/components/ui/MessageView'
 import { useActiveBike } from '@/features/bike/useActiveBike'
+import { FuelLogFormFields } from '@/features/fuelLog/FuelLogFormFields'
+import { useRevalidateFuelLogs } from '@/features/fuelLog/FuelLogsProvider'
 import {
   deleteFuelLog,
   fetchFuelLogDetail,
@@ -17,12 +19,10 @@ import {
 } from '@/features/fuelLog/fuelLogApi'
 import {
   buildFuelLogUpdateRequest,
+  type FuelLogFormErrors,
   toFuelLogFormValues,
   validateFuelLogForm,
-  type FuelLogFormErrors,
 } from '@/features/fuelLog/fuelLogForm'
-import { FuelLogFormFields } from '@/features/fuelLog/FuelLogFormFields'
-import { useRevalidateFuelLogs } from '@/features/fuelLog/FuelLogsProvider'
 import { getErrorMessage } from '@/lib/errorMessage'
 
 type FuelLogEditFormProps = {

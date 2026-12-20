@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import {
-  MaintenanceLogEntity,
-  MyUserBikeEntity,
   ApiV1Error,
-  IMaintenanceLogRepository,
-  IMyUserBikeRepository,
+  type IMaintenanceLogRepository,
+  type IMyUserBikeRepository,
+  MaintenanceLogEntity,
+  type MyUserBikeEntity,
 } from '@repo/shared-domain'
 import {
   createMaintenanceLogId,

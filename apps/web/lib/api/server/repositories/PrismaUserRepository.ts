@@ -1,7 +1,7 @@
 import {
-  AuthProviderEntity,
+  type AuthProviderEntity,
+  type IUserRepository,
   UserEntity,
-  IUserRepository,
 } from '@repo/shared-domain'
 import { createUserId, type UserId } from '@repo/shared-types'
 import { toProviderTypeCondition } from './authProviderTypeCondition'

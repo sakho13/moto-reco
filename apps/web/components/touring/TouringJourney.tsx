@@ -4,8 +4,6 @@ import { Bike, ExternalLink, MapPin } from 'lucide-react'
 import { useEffect } from 'react'
 import type { ApiResponsePhotoDetail } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
-import styles from './TouringJourney.module.css'
-import { TouringPhotoStone, TouringStone } from './TouringStone'
 import { useElementWidth } from '@/lib/hooks/useElementWidth'
 import type { SpotPhotoMap } from '@/lib/hooks/useTouringSpotPhotos'
 import { calcTravelMinutes } from '@/lib/utils/googleMaps'
@@ -23,6 +21,8 @@ import {
   getLegHeight,
   layoutJourney,
 } from '@/lib/utils/touringJourney'
+import styles from './TouringJourney.module.css'
+import { TouringPhotoStone, TouringStone } from './TouringStone'
 
 type Props = {
   journey: Journey
@@ -113,7 +113,7 @@ function PhotoThumbnails({
           aria-label={`${node.name}の写真 ${i + 2}枚目を開く`}
           onClick={() => photo.onOpenPhoto(node.id, i + 1)}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {/* biome-ignore lint/performance/noImgElement: Storage の画像 URL を next/image を通さずに表示する */}
           <img
             src={item.photoUrl}
             alt=""
@@ -380,6 +380,7 @@ export function TouringJourney({
 
   return (
     <div ref={roadRef} className={styles.journey}>
+      {/* biome-ignore lint/suspicious/useIterableCallbackReturn: switch は row.type を網羅している（tsc で確認する） */}
       {rows.map((row) => {
         switch (row.type) {
           case 'stop':

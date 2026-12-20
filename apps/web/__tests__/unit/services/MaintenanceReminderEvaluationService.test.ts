@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
-  MaintenanceReminderEvaluationService,
   type MaintenanceReminderEvaluationInput,
+  MaintenanceReminderEvaluationService,
   type MaintenanceReminderLogSummary,
 } from '@repo/shared-domain'
 
@@ -303,6 +303,89 @@ describe('MaintenanceReminderEvaluationService', () => {
       })
 
       expect(result).toEqual({ reminders: [], keysToRecord: [] })
+    })
+  })
+
+  describe('点検間隔が mileageBefore・daysBefore 以下の項目', () => {
+    // 次の点検は 13000km と JST 2027-03-01 09:00
+    const maintenanceLogs = [
+      logOf('log-oil', '2026-09-01T00:00:00.000Z', 10000, ['ENGINE_OIL']),
+    ]
+
+    test.each([3000, 5000])(
+      '走行距離の間隔が 3000km で mileageBefore が %skm なら、整備した直後に知らせない',
+      (mileageBefore) => {
+        const result = evaluate({
+          mileageBefore,
+          currentMileage: 10000,
+          items: [engineOilItem],
+          maintenanceLogs,
+        })
+
+        expect(result).toEqual({ reminders: [], keysToRecord: [] })
+      }
+    )
+
+    test('走行距離の間隔が mileageBefore より長ければ UPCOMING になる', () => {
+      const result = evaluate({
+        mileageBefore: 2900,
+        currentMileage: 10100,
+        items: [engineOilItem],
+        maintenanceLogs,
+      })
+
+      expect(result.reminders[0]).toMatchObject({
+        stage: 'UPCOMING',
+        remainingMileage: 2900,
+      })
+    })
+
+    test('点検の走行距離に達すれば OVERDUE になる', () => {
+      const result = evaluate({
+        mileageBefore: 5000,
+        currentMileage: 13000,
+        items: [engineOilItem],
+        maintenanceLogs,
+      })
+
+      expect(result.reminders[0]).toMatchObject({
+        stage: 'OVERDUE',
+        remainingMileage: 0,
+      })
+    })
+
+    test('期間が daysBefore に達していれば、走行距離で知らせない項目も UPCOMING になる', () => {
+      const result = evaluate({
+        now: new Date('2027-02-20T03:00:00.000Z'),
+        mileageBefore: 5000,
+        currentMileage: 11000,
+        items: [engineOilItem],
+        maintenanceLogs,
+      })
+
+      expect(result.reminders[0]).toMatchObject({
+        stage: 'UPCOMING',
+        remainingDays: 9,
+      })
+    })
+
+    test('期間の間隔が daysBefore 以下なら、点検の日まで知らせない', () => {
+      const monthlyItem = { ...brakeFluidItem, recommendedPeriodMonths: 1 }
+      // 次の点検は JST 2027-01-12 09:00（31日後）
+      const monthlyLogs = [
+        logOf('log-brake', '2026-12-12T00:00:00.000Z', 9000, ['BRAKE_FLUID']),
+      ]
+      const evaluateAt = (now: string, daysBefore: number) =>
+        evaluate({
+          now: new Date(now),
+          daysBefore,
+          items: [monthlyItem],
+          maintenanceLogs: monthlyLogs,
+        }).reminders.map((reminder) => reminder.stage)
+
+      expect(evaluateAt(NOW, 31)).toEqual([])
+      expect(evaluateAt(NOW, 30)).toEqual(['UPCOMING'])
+      expect(evaluateAt('2027-01-12T03:00:00.000Z', 31)).toEqual(['OVERDUE'])
     })
   })
 

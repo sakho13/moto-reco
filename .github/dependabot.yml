@@ -18,6 +18,10 @@ updates:
         patterns:
           - '*'
         group-by: dependency-name
+    ignore:
+      # pnpm-workspace.yaml の catalogs.ts6 は意図して TS 6 に残しているため、メジャー更新は手動で行う (#481)
+      - dependency-name: 'typescript'
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: github-actions
     directory: '/'

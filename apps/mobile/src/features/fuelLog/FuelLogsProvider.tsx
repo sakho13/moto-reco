@@ -1,8 +1,8 @@
-import { createContext, useCallback, useContext, type ReactNode } from 'react'
+import { createContext, type ReactNode, useCallback, useContext } from 'react'
 import { useSWRConfig } from 'swr'
-import { isFuelLogDetailKeyOf } from './fuelLogApi'
-import { useFuelLogs, type FuelLogsState } from './useFuelLogs'
 import { useActiveBike } from '@/features/bike/useActiveBike'
+import { isFuelLogDetailKeyOf } from './fuelLogApi'
+import { type FuelLogsState, useFuelLogs } from './useFuelLogs'
 
 const FuelLogsContext = createContext<FuelLogsState | undefined>(undefined)
 

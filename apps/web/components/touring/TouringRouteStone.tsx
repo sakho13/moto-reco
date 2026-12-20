@@ -3,8 +3,6 @@ import type {
   ApiResponseTouringListItem,
   ApiResponseTouringPlanListItem,
 } from '@repo/shared-types'
-import { TouringRouteShape } from './TouringRouteShape'
-import styles from './TouringRouteStone.module.css'
 import type { JourneyPoint } from '@/lib/utils/touringJourney'
 import {
   getListRoutePoints,
@@ -17,6 +15,8 @@ import {
   getPlanListRoutePoints,
   getPlanStoneWidth,
 } from '@/lib/utils/touringPlanJourney'
+import { TouringRouteShape } from './TouringRouteShape'
+import styles from './TouringRouteStone.module.css'
 
 function RouteStone({
   id,

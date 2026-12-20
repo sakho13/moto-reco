@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import LocationPickerMap from './LocationPickerMap'
 import { ModalBase } from '@/components/common/ModalBase'
 import { useGeolocation } from '@/lib/hooks/useGeolocation'
+import LocationPickerMap from './LocationPickerMap'
 
 type Location = {
   lat: number

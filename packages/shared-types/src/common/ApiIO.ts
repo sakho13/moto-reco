@@ -97,6 +97,9 @@ export type ApiResponseNotificationEmailVerify = {
   notificationEmail: string
 }
 
+/** お知らせメールの停止は完了メッセージのみを返す（非認証の公開エンドポイントのため個人情報は含めない） */
+export type ApiResponseNotificationUnsubscribe = Record<string, never>
+
 /**
  * 退会処理完了時のレスポンス
  *

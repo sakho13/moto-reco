@@ -12,6 +12,8 @@ import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { FormScreen } from '@/components/ui/FormScreen'
 import { MessageView } from '@/components/ui/MessageView'
 import { useActiveBike } from '@/features/bike/useActiveBike'
+import { FuelLogFormFields } from '@/features/fuelLog/FuelLogFormFields'
+import { useRevalidateFuelLogs } from '@/features/fuelLog/FuelLogsProvider'
 import {
   fetchPreviousFuelLog,
   registerFuelLog,
@@ -19,11 +21,9 @@ import {
 import {
   buildFuelLogRegisterRequest,
   createEmptyFuelLogForm,
-  validateFuelLogForm,
   type FuelLogFormErrors,
+  validateFuelLogForm,
 } from '@/features/fuelLog/fuelLogForm'
-import { FuelLogFormFields } from '@/features/fuelLog/FuelLogFormFields'
-import { useRevalidateFuelLogs } from '@/features/fuelLog/FuelLogsProvider'
 import { getErrorMessage } from '@/lib/errorMessage'
 import { useAppTheme } from '@/theme'
 

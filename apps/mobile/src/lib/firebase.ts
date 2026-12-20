@@ -1,9 +1,9 @@
-import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app'
+import { type FirebaseApp, getApp, getApps, initializeApp } from 'firebase/app'
 import {
+  type Auth,
   connectAuthEmulator,
   getReactNativePersistence,
   initializeAuth,
-  type Auth,
 } from 'firebase/auth'
 import { ENV } from './env'
 import { keyValueStorage } from './keyValueStorage'

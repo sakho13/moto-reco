@@ -9,11 +9,11 @@ import {
   useState,
 } from 'react'
 import {
-  ThemeMode,
-  ThemeName,
+  type ThemeMode,
+  type ThemeName,
+  type ThemeTokens,
   themeModes,
   themes,
-  ThemeTokens,
 } from '@repo/theme'
 
 type ThemeContextValue = {

@@ -1,12 +1,13 @@
 'use client'
 
-import { type TextareaHTMLAttributes, forwardRef } from 'react'
+import { forwardRef, type TextareaHTMLAttributes } from 'react'
 import styles from './textarea.module.css'
 
 /**
  * Textareaコンポーネントのプロパティ
  */
-export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface TextareaProps
+  extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   /**
    * エラー状態
    * @default false

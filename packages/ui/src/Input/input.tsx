@@ -1,6 +1,6 @@
 'use client'
 
-import { type InputHTMLAttributes, forwardRef } from 'react'
+import { forwardRef, type InputHTMLAttributes } from 'react'
 import styles from './input.module.css'
 
 /**

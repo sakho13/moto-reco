@@ -1,8 +1,8 @@
-import {
-  TouringPlanSpotEntity,
+import type {
   ITouringPlanSpotRepository,
+  TouringPlanSpotEntity,
 } from '@repo/shared-domain'
-import { TouringPlanId } from '@repo/shared-types'
+import type { TouringPlanId } from '@repo/shared-types'
 import { calculateTouringPlanSpotTimes } from './calculateTouringPlanSpotTimes'
 
 export type TouringPlanSpotWithTimes = {

@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /** 要素の内側の幅（px）を監視して返す。計測前は0 */
 export function useElementWidth<T extends HTMLElement>(): [

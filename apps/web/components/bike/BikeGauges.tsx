@@ -1,8 +1,8 @@
 'use client'
 
-import styles from './BikeGauges.module.css'
 import { useBikeHistory } from '@/lib/hooks/useBikeHistory'
 import { useFuelInsight } from '@/lib/hooks/useFuelInsight'
+import styles from './BikeGauges.module.css'
 
 const DASH = '—'
 

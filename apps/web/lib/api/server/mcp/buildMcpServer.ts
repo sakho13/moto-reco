@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { prisma } from '@repo/database'
 import type { ApiKeyScope } from '@repo/shared-types'
 import { createUserId } from '@repo/shared-types'
+import { SITE_URL, WEB_URL } from '@/lib/statics'
 import { PrismaUserRepository } from '../repositories/PrismaUserRepository'
 import { registerBikeTools } from './tools/registerBikeTools'
 import { registerMaintenanceTools } from './tools/registerMaintenanceTools'
@@ -9,7 +10,6 @@ import { registerTouringHistoryTools } from './tools/registerTouringHistoryTools
 import { registerTouringPlanReadTools } from './tools/registerTouringPlanReadTools'
 import { registerTouringPlanWriteTools } from './tools/registerTouringPlanWriteTools'
 import type { McpToolContext } from './types'
-import { SITE_URL, WEB_URL } from '@/lib/statics'
 
 /**
  * リクエストごとにMCPサーバーを構築する

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { prisma } from '@repo/database'
-import {
+import type {
   GoodsModelSitemapEntry,
   IGoodsModelRepository,
 } from '@repo/shared-domain'

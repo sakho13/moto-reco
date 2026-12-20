@@ -4,19 +4,19 @@ import {
   ETC_DEVICE_TYPES,
   type EtcDeviceType,
 } from '@repo/shared-types'
+import { AppTextField } from '@/components/ui/AppTextField'
+import { DateField } from '@/components/ui/DateField'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { useAppTheme } from '@/theme'
 import {
   BIKE_NICKNAME_MAX_LENGTH,
-  sanitizeBikeNumericInput,
   type BikeEditFormErrors,
   type BikeEditFormValues,
   type BikeNumericField,
   type BikeRegisterFormErrors,
   type BikeRegisterFormValues,
+  sanitizeBikeNumericInput,
 } from './bikeForm'
-import { AppTextField } from '@/components/ui/AppTextField'
-import { DateField } from '@/components/ui/DateField'
-import { SegmentedControl } from '@/components/ui/SegmentedControl'
-import { useAppTheme } from '@/theme'
 
 type BikeRegisterFormFieldsProps = {
   values: BikeRegisterFormValues
@@ -161,6 +161,24 @@ export function BikeEditFormFields({
         maximumDate={new Date()}
         disabled={disabled}
         error={errors.purchaseDate}
+      />
+      <AppTextField
+        label="購入価格"
+        unit="円"
+        value={values.purchasePrice}
+        onChangeText={(raw) => setNumericField('purchasePrice', raw)}
+        error={errors.purchasePrice}
+        keyboardType="number-pad"
+        editable={!disabled}
+      />
+      <AppTextField
+        label="購入時走行距離"
+        unit="km"
+        value={values.purchaseMileage}
+        onChangeText={(raw) => setNumericField('purchaseMileage', raw)}
+        error={errors.purchaseMileage}
+        keyboardType="number-pad"
+        editable={!disabled}
       />
       <SegmentedControl
         label="ETC車載器"

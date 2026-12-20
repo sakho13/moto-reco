@@ -1,19 +1,19 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import {
+  ApiV1Error,
   FuelLogEntity,
-  MyUserBikeEntity,
-  SpotEntity,
+  type IFuelLogRepository,
+  type IMyUserBikeRepository,
+  type ISpotRepository,
+  type ITouringPlanRepository,
+  type ITouringPlanSpotRepository,
+  type ITouringRepository,
+  type MyUserBikeEntity,
+  type SpotEntity,
   TouringEntity,
   TouringPlanEntity,
   TouringPlanSpotEntity,
   UserEntity,
-  ApiV1Error,
-  IFuelLogRepository,
-  IMyUserBikeRepository,
-  ISpotRepository,
-  ITouringPlanRepository,
-  ITouringPlanSpotRepository,
-  ITouringRepository,
 } from '@repo/shared-domain'
 import {
   createFuelLogId,
@@ -22,8 +22,8 @@ import {
   createTouringPlanId,
   createTouringPlanSpotId,
   createUserId,
-  FuelLog,
-  Touring,
+  type FuelLog,
+  type Touring,
 } from '@repo/shared-types'
 import { TouringService } from '@/lib/api/server/services/TouringService'
 

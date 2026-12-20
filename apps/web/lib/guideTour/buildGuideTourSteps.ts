@@ -2,8 +2,8 @@ import type { DriveStep } from 'driver.js'
 import type { GuideTourStepId } from './guideTourProgress'
 import {
   GUIDE_TOUR_TARGET,
-  toGuideTourSelector,
   type GuideTourTarget,
+  toGuideTourSelector,
 } from './guideTourTargets'
 
 /**
@@ -210,6 +210,7 @@ export function buildGuideTourSteps({
   activeBikeId,
   navigate,
 }: BuildGuideTourStepsOptions): DriveStep[] {
+  // biome-ignore lint/suspicious/useIterableCallbackReturn: switch は stepId を網羅している（tsc で確認する）
   return stepIds.flatMap((stepId): DriveStep[] => {
     switch (stepId) {
       case 'register-bike':
