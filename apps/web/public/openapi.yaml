@@ -24,11 +24,11 @@ paths:
       tags:
         - user
       responses:
-        "200":
+        '200':
           description: プロフィール取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -38,20 +38,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/UserProfile"
+                    $ref: '#/components/schemas/UserProfile'
                   message:
                     type: string
                     example: プロフィール取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     patch:
       summary: ユーザプロフィールの部分更新
       tags:
@@ -61,13 +61,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserUpdateProfile"
+              $ref: '#/components/schemas/UserUpdateProfile'
       responses:
-        "200":
+        '200':
           description: プロフィール更新成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -77,20 +77,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/UserProfile"
+                    $ref: '#/components/schemas/UserProfile'
                   message:
                     type: string
                     example: プロフィール更新成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user/guide-tour:
     get:
@@ -99,11 +99,11 @@ paths:
       tags:
         - user
       responses:
-        "200":
+        '200':
           description: 使い方の案内を閉じた日時の取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -113,16 +113,16 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/GuideTour"
+                    $ref: '#/components/schemas/GuideTour'
                   message:
                     type: string
                     example: 使い方の案内の状態取得成功
-        "401":
-          $ref: "#/components/responses/Error401"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user/guide-tour/dismiss:
     post:
@@ -131,11 +131,11 @@ paths:
       tags:
         - user
       responses:
-        "200":
+        '200':
           description: 使い方の案内を閉じた日時の記録成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -145,16 +145,16 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/GuideTour"
+                    $ref: '#/components/schemas/GuideTour'
                   message:
                     type: string
                     example: 使い方の案内を閉じました
-        "401":
-          $ref: "#/components/responses/Error401"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user/notification-settings:
     get:
@@ -165,11 +165,11 @@ paths:
       tags:
         - user
       responses:
-        "200":
+        '200':
           description: 通知設定取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -182,16 +182,16 @@ paths:
                     type: object
                     properties:
                       notificationSetting:
-                        $ref: "#/components/schemas/NotificationSetting"
+                        $ref: '#/components/schemas/NotificationSetting'
                   message:
                     type: string
                     example: 通知設定取得成功
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
     put:
       summary: 通知設定の更新
       description: |-
@@ -204,13 +204,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/NotificationSetting"
+              $ref: '#/components/schemas/NotificationSetting'
       responses:
-        "200":
+        '200':
           description: 通知設定更新成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -223,18 +223,18 @@ paths:
                     type: object
                     properties:
                       notificationSetting:
-                        $ref: "#/components/schemas/NotificationSetting"
+                        $ref: '#/components/schemas/NotificationSetting'
                   message:
                     type: string
                     example: 通知設定更新成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user/notification-settings/unsubscribe:
     parameters:
@@ -254,7 +254,7 @@ paths:
       tags:
         - user
       responses:
-        "200":
+        '200':
           description: お知らせメールの停止成功
           content:
             application/json:
@@ -269,17 +269,17 @@ paths:
                   message:
                     type: string
                     example: メンテナンスのお知らせメールを停止しました
-        "400":
-          $ref: "#/components/responses/Error400"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '500':
+          $ref: '#/components/responses/Error500'
     get:
       summary: お知らせメールを止める画面への転送
       description: 設定は変えずに、`/app/unsubscribe`へ転送する。ワンクリック解除に対応していないメールソフト向け。
       tags:
         - user
       responses:
-        "302":
+        '302':
           description: お知らせメールを止める画面へ転送
 
   /api/v1/user/auth/register:
@@ -293,13 +293,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserRegister"
+              $ref: '#/components/schemas/UserRegister'
       responses:
-        "201":
+        '201':
           description: ユーザー登録成功（新規作成または既存ユーザー）
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -309,16 +309,16 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/UserProfile"
+                    $ref: '#/components/schemas/UserProfile'
                   message:
                     type: string
                     example: ユーザー登録成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user/auth/quit:
     post:
@@ -331,13 +331,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserQuit"
+              $ref: '#/components/schemas/UserQuit'
       responses:
-        "200":
+        '200':
           description: 退会処理成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -347,18 +347,18 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/UserQuitResponse"
+                    $ref: '#/components/schemas/UserQuitResponse'
                   message:
                     type: string
                     example: 退会処理が完了しました
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user/auth/recover:
     post:
@@ -371,13 +371,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserRecover"
+              $ref: '#/components/schemas/UserRecover'
       responses:
-        "200":
+        '200':
           description: 復帰処理成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -387,20 +387,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/UserRecoverResponse"
+                    $ref: '#/components/schemas/UserRecoverResponse'
                   message:
                     type: string
                     example: 復帰処理が完了しました
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/bikes/manufacturers:
     get:
@@ -408,11 +408,11 @@ paths:
       tags:
         - bikes
       responses:
-        "200":
+        '200':
           description: メーカー一覧取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -427,20 +427,20 @@ paths:
                       manufacturers:
                         type: array
                         items:
-                          $ref: "#/components/schemas/ManufacturerDetail"
+                          $ref: '#/components/schemas/ManufacturerDetail'
                   message:
                     type: string
                     example: メーカー一覧取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/bikes/search:
     get:
@@ -518,11 +518,11 @@ paths:
             default: asc
             description: ソート順序
       responses:
-        "200":
+        '200':
           description: バイク検索成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -537,20 +537,20 @@ paths:
                       bikes:
                         type: array
                         items:
-                          $ref: "#/components/schemas/BikeDetail"
+                          $ref: '#/components/schemas/BikeDetail'
                   message:
                     type: string
                     example: バイク検索成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/register:
     post:
@@ -562,13 +562,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserBikeRegisterDetail"
+              $ref: '#/components/schemas/UserBikeRegisterDetail'
       responses:
-        "201":
+        '201':
           description: ユーザー所有バイク登録成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -578,20 +578,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/UserBikeDetail"
+                    $ref: '#/components/schemas/UserBikeDetail'
                   message:
                     type: string
                     example: ユーザー所有バイク登録成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bikes:
     get:
@@ -618,11 +618,11 @@ paths:
             default: desc
             description: ソート順序
       responses:
-        "200":
+        '200':
           description: ユーザー所有バイク一覧取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -637,20 +637,20 @@ paths:
                       bikes:
                         type: array
                         items:
-                          $ref: "#/components/schemas/UserBikeDetail"
+                          $ref: '#/components/schemas/UserBikeDetail'
                   message:
                     type: string
                     example: ユーザー所有バイク一覧取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}:
     get:
@@ -665,11 +665,11 @@ paths:
             type: string
           description: ユーザー所有バイクID
       responses:
-        "200":
+        '200':
           description: ユーザー所有バイク詳細取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -679,20 +679,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/UserBikeDetail"
+                    $ref: '#/components/schemas/UserBikeDetail'
                   message:
                     type: string
                     example: ユーザー所有バイク詳細取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     patch:
       summary: ユーザー所有バイクの情報更新
       tags:
@@ -709,13 +709,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/UserBikeUpdateDetail"
+              $ref: '#/components/schemas/UserBikeUpdateDetail'
       responses:
-        "200":
+        '200':
           description: ユーザー所有バイク情報更新成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -725,20 +725,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/UserBikeDetail"
+                    $ref: '#/components/schemas/UserBikeDetail'
                   message:
                     type: string
                     example: ユーザー所有バイク情報更新成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}/fuel-logs:
     get:
@@ -809,7 +809,7 @@ paths:
             開始日時（ISO 8601形式）。
             `endDate` と両方指定する必要があります。
             `period` とは排他的に使用してください。
-          example: "2024-01-01T00:00:00.000Z"
+          example: '2024-01-01T00:00:00.000Z'
         - in: query
           name: endDate
           schema:
@@ -819,13 +819,13 @@ paths:
             終了日時（ISO 8601形式）。
             `startDate` と両方指定する必要があります。
             `period` とは排他的に使用してください。
-          example: "2024-01-31T23:59:59.999Z"
+          example: '2024-01-31T23:59:59.999Z'
       responses:
-        "200":
+        '200':
           description: 燃料ログ一覧取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -837,20 +837,20 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/MyUserBikeFuelLogDetail"
+                      $ref: '#/components/schemas/MyUserBikeFuelLogDetail'
                   message:
                     type: string
                     example: 燃料ログ一覧取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     post:
       summary: ユーザー所有バイクの燃料ログ登録
       tags:
@@ -867,13 +867,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MyUserBikeFuelLogRegisterDetail"
+              $ref: '#/components/schemas/MyUserBikeFuelLogRegisterDetail'
       responses:
-        "201":
+        '201':
           description: 燃料ログ登録成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -883,20 +883,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeFuelLogDetail"
+                    $ref: '#/components/schemas/MyUserBikeFuelLogDetail'
                   message:
                     type: string
                     example: 燃料ログ登録成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}/fuel-logs/{fuel-log-id}:
     get:
@@ -917,11 +917,11 @@ paths:
             type: string
           description: 燃料ログID
       responses:
-        "200":
+        '200':
           description: 燃料ログ詳細取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -931,20 +931,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeFuelLogDetail"
+                    $ref: '#/components/schemas/MyUserBikeFuelLogDetail'
                   message:
                     type: string
                     example: 燃料ログ詳細取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     patch:
       summary: ユーザー所有バイクの燃料ログ更新
       tags:
@@ -961,13 +961,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MyUserBikeFuelLogUpdateDetail"
+              $ref: '#/components/schemas/MyUserBikeFuelLogUpdateDetail'
       responses:
-        "200":
+        '200':
           description: 燃料ログ更新成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -977,20 +977,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeFuelLogDetail"
+                    $ref: '#/components/schemas/MyUserBikeFuelLogDetail'
                   message:
                     type: string
                     example: 燃料ログ更新成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     delete:
       summary: ユーザー所有バイクの燃料ログ削除
       tags:
@@ -1007,13 +1007,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MyUserBikeFuelLogDeleteDetail"
+              $ref: '#/components/schemas/MyUserBikeFuelLogDeleteDetail'
       responses:
-        "200":
+        '200':
           description: 燃料ログ削除成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1025,16 +1025,16 @@ paths:
                   message:
                     type: string
                     example: 燃料ログ削除成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}/maintenance-logs:
     post:
@@ -1053,13 +1053,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MyUserBikeMaintenanceLogRegisterDetail"
+              $ref: '#/components/schemas/MyUserBikeMaintenanceLogRegisterDetail'
       responses:
-        "201":
+        '201':
           description: メンテナンス履歴登録成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1069,20 +1069,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeMaintenanceLogDetail"
+                    $ref: '#/components/schemas/MyUserBikeMaintenanceLogDetail'
                   message:
                     type: string
                     example: メンテナンス履歴登録成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     patch:
       summary: ユーザー所有バイクのメンテナンス履歴更新
       tags:
@@ -1099,13 +1099,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MyUserBikeMaintenanceLogUpdateDetail"
+              $ref: '#/components/schemas/MyUserBikeMaintenanceLogUpdateDetail'
       responses:
-        "200":
+        '200':
           description: メンテナンス履歴更新成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1115,20 +1115,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeMaintenanceLogDetail"
+                    $ref: '#/components/schemas/MyUserBikeMaintenanceLogDetail'
                   message:
                     type: string
                     example: メンテナンス履歴更新成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}/maintenance-schedule:
     get:
@@ -1160,15 +1160,15 @@ paths:
           schema:
             type: string
             enum:
-              - "true"
-              - "false"
+              - 'true'
+              - 'false'
           description: trueのとき通知オフの項目も含める（任意。省略時はfalse）
       responses:
-        "200":
+        '200':
           description: 点検予定取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1180,20 +1180,20 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/MyUserBikeMaintenanceScheduleItem"
+                      $ref: '#/components/schemas/MyUserBikeMaintenanceScheduleItem'
                   message:
                     type: string
                     example: 点検予定取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}/maintenance-settings/{maintenance-type}:
     put:
@@ -1215,7 +1215,7 @@ paths:
           name: maintenance-type
           required: true
           schema:
-            $ref: "#/components/schemas/MaintenanceType"
+            $ref: '#/components/schemas/MaintenanceType'
           description: メンテナンス項目の種別
       requestBody:
         required: true
@@ -1244,11 +1244,11 @@ paths:
                   type: boolean
                   description: false の場合は点検予定・通知の対象外
       responses:
-        "200":
+        '200':
           description: メンテナンス項目設定更新成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1261,20 +1261,20 @@ paths:
                     type: object
                     properties:
                       maintenanceItem:
-                        $ref: "#/components/schemas/MyUserBikeMaintenanceItem"
+                        $ref: '#/components/schemas/MyUserBikeMaintenanceItem'
                   message:
                     type: string
                     example: メンテナンス項目設定更新成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     delete:
       summary: マイバイクのメンテナンス項目設定のリセット
       description: |-
@@ -1293,14 +1293,14 @@ paths:
           name: maintenance-type
           required: true
           schema:
-            $ref: "#/components/schemas/MaintenanceType"
+            $ref: '#/components/schemas/MaintenanceType'
           description: メンテナンス項目の種別
       responses:
-        "200":
+        '200':
           description: メンテナンス項目設定リセット成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1313,20 +1313,20 @@ paths:
                     type: object
                     properties:
                       maintenanceItem:
-                        $ref: "#/components/schemas/MyUserBikeMaintenanceItem"
+                        $ref: '#/components/schemas/MyUserBikeMaintenanceItem'
                   message:
                     type: string
                     example: メンテナンス項目設定リセット成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}/fuel-insights:
     get:
@@ -1353,11 +1353,11 @@ paths:
             default: all
           description: 集計期間
       responses:
-        "200":
+        '200':
           description: 燃費インサイト取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1367,20 +1367,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeFuelInsightDetail"
+                    $ref: '#/components/schemas/MyUserBikeFuelInsightDetail'
                   message:
                     type: string
                     example: 燃費インサイト取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}/tourings:
     get:
@@ -1420,11 +1420,11 @@ paths:
               - COMPLETED
           description: ステータスでフィルタリング
       responses:
-        "200":
+        '200':
           description: ツーリング一覧取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1436,20 +1436,20 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/MyUserBikeTouringDetail"
+                      $ref: '#/components/schemas/MyUserBikeTouringDetail'
                   message:
                     type: string
                     example: ツーリング一覧取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     post:
       summary: ユーザー所有バイクのツーリング登録
       tags:
@@ -1466,13 +1466,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MyUserBikeTouringRegisterDetail"
+              $ref: '#/components/schemas/MyUserBikeTouringRegisterDetail'
       responses:
-        "201":
+        '201':
           description: ツーリング登録成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1482,20 +1482,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeTouringDetail"
+                    $ref: '#/components/schemas/MyUserBikeTouringDetail'
                   message:
                     type: string
                     example: ツーリング登録成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     delete:
       summary: ユーザー所有バイクのツーリング削除
       tags:
@@ -1512,13 +1512,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MyUserBikeTouringDeleteDetail"
+              $ref: '#/components/schemas/MyUserBikeTouringDeleteDetail'
       responses:
-        "200":
+        '200':
           description: ツーリング削除成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1530,16 +1530,16 @@ paths:
                   message:
                     type: string
                     example: ツーリング削除成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}/tourings/start-end:
     post:
@@ -1558,13 +1558,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MyUserBikeTouringStartEndDetail"
+              $ref: '#/components/schemas/MyUserBikeTouringStartEndDetail'
       responses:
-        "200":
+        '200':
           description: ツーリング終了成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1574,15 +1574,15 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeTouringDetail"
+                    $ref: '#/components/schemas/MyUserBikeTouringDetail'
                   message:
                     type: string
                     example: ツーリング終了成功
-        "201":
+        '201':
           description: ツーリング開始成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1592,20 +1592,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeTouringDetail"
+                    $ref: '#/components/schemas/MyUserBikeTouringDetail'
                   message:
                     type: string
                     example: ツーリング開始成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}/tourings/{touring-id}:
     get:
@@ -1626,11 +1626,11 @@ paths:
             type: string
           description: ツーリングID
       responses:
-        "200":
+        '200':
           description: ツーリング取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1640,20 +1640,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeTouringDetail"
+                    $ref: '#/components/schemas/MyUserBikeTouringDetail'
                   message:
                     type: string
                     example: ツーリング取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     patch:
       summary: ユーザー所有バイクのツーリング更新
       tags:
@@ -1676,13 +1676,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MyUserBikeTouringUpdateDetail"
+              $ref: '#/components/schemas/MyUserBikeTouringUpdateDetail'
       responses:
-        "200":
+        '200':
           description: ツーリング更新成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1692,20 +1692,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeTouringDetail"
+                    $ref: '#/components/schemas/MyUserBikeTouringDetail'
                   message:
                     type: string
                     example: ツーリング更新成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}/tourings/{touring-id}/spots:
     get:
@@ -1726,11 +1726,11 @@ paths:
             type: string
           description: ツーリングID
       responses:
-        "200":
+        '200':
           description: スポット一覧取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1742,20 +1742,20 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/MyUserBikeTouringSpotDetail"
+                      $ref: '#/components/schemas/MyUserBikeTouringSpotDetail'
                   message:
                     type: string
                     example: スポット一覧取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     post:
       summary: ツーリングのスポット登録
       tags:
@@ -1778,13 +1778,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MyUserBikeTouringSpotRegisterDetail"
+              $ref: '#/components/schemas/MyUserBikeTouringSpotRegisterDetail'
       responses:
-        "201":
+        '201':
           description: スポット登録成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1794,20 +1794,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeTouringSpotDetail"
+                    $ref: '#/components/schemas/MyUserBikeTouringSpotDetail'
                   message:
                     type: string
                     example: スポット登録成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}/tourings/{touring-id}/spots/reorder:
     patch:
@@ -1832,13 +1832,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MyUserBikeTouringSpotReorderDetail"
+              $ref: '#/components/schemas/MyUserBikeTouringSpotReorderDetail'
       responses:
-        "200":
+        '200':
           description: スポット並び替え成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1850,16 +1850,16 @@ paths:
                   message:
                     type: string
                     example: スポット並び替え成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/user-bike/bike/{my-user-bike-id}/tourings/{touring-id}/spots/{spot-id}:
     patch:
@@ -1890,13 +1890,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/MyUserBikeTouringSpotUpdateDetail"
+              $ref: '#/components/schemas/MyUserBikeTouringSpotUpdateDetail'
       responses:
-        "200":
+        '200':
           description: スポット更新成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1906,20 +1906,20 @@ paths:
                     type: string
                     example: success
                   data:
-                    $ref: "#/components/schemas/MyUserBikeTouringSpotDetail"
+                    $ref: '#/components/schemas/MyUserBikeTouringSpotDetail'
                   message:
                     type: string
                     example: スポット更新成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     delete:
       summary: ツーリングのスポット削除
       tags:
@@ -1944,11 +1944,11 @@ paths:
             type: string
           description: スポットID
       responses:
-        "200":
+        '200':
           description: スポット削除成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -1960,16 +1960,16 @@ paths:
                   message:
                     type: string
                     example: スポット削除成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/photo/upload-url:
     post:
@@ -1982,13 +1982,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PhotoUploadUrlRequest"
+              $ref: '#/components/schemas/PhotoUploadUrlRequest'
       responses:
-        "200":
+        '200':
           description: 署名付きアップロードURL生成成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -2000,18 +2000,18 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/PhotoUploadUrlItem"
+                      $ref: '#/components/schemas/PhotoUploadUrlItem'
                   message:
                     type: string
                     example: 署名付きアップロードURL生成成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/photo/touring/{touring-id}:
     post:
@@ -2030,13 +2030,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PhotoRegisterRequest"
+              $ref: '#/components/schemas/PhotoRegisterRequest'
       responses:
-        "201":
+        '201':
           description: ツーリング写真登録成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -2048,20 +2048,20 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/PhotoDetail"
+                      $ref: '#/components/schemas/PhotoDetail'
                   message:
                     type: string
                     example: ツーリング写真登録成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     get:
       summary: ツーリングの写真一覧取得
       tags:
@@ -2074,11 +2074,11 @@ paths:
             type: string
           description: ツーリングID
       responses:
-        "200":
+        '200':
           description: ツーリング写真一覧取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -2090,20 +2090,20 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/PhotoDetail"
+                      $ref: '#/components/schemas/PhotoDetail'
                   message:
                     type: string
                     example: ツーリング写真一覧取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/photo/touring/{touring-id}/spots:
     get:
@@ -2119,11 +2119,11 @@ paths:
             type: string
           description: ツーリングID
       responses:
-        "200":
+        '200':
           description: スポット写真一覧取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -2145,18 +2145,18 @@ paths:
                         photos:
                           type: array
                           items:
-                            $ref: "#/components/schemas/PhotoDetail"
+                            $ref: '#/components/schemas/PhotoDetail'
                   message:
                     type: string
                     example: スポット写真一覧取得成功
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/photo/touring/{touring-id}/spot/{spot-id}:
     post:
@@ -2181,13 +2181,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PhotoRegisterRequest"
+              $ref: '#/components/schemas/PhotoRegisterRequest'
       responses:
-        "201":
+        '201':
           description: スポット写真登録成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -2199,20 +2199,20 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/PhotoDetail"
+                      $ref: '#/components/schemas/PhotoDetail'
                   message:
                     type: string
                     example: スポット写真登録成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     get:
       summary: スポットの写真一覧取得
       tags:
@@ -2231,11 +2231,11 @@ paths:
             type: string
           description: スポットID
       responses:
-        "200":
+        '200':
           description: スポット写真一覧取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -2247,20 +2247,20 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/PhotoDetail"
+                      $ref: '#/components/schemas/PhotoDetail'
                   message:
                     type: string
                     example: スポット写真一覧取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/photo/bike/{my-user-bike-id}:
     post:
@@ -2280,13 +2280,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/PhotoRegisterRequest"
+              $ref: '#/components/schemas/PhotoRegisterRequest'
       responses:
-        "201":
+        '201':
           description: バイク写真登録成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -2298,20 +2298,20 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/PhotoDetail"
+                      $ref: '#/components/schemas/PhotoDetail'
                   message:
                     type: string
                     example: バイク写真登録成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
     get:
       summary: バイク本体に直接紐づく写真一覧取得
       tags:
@@ -2324,11 +2324,11 @@ paths:
             type: string
           description: ユーザー所有バイクID
       responses:
-        "200":
+        '200':
           description: バイク写真一覧取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -2340,20 +2340,20 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/PhotoDetail"
+                      $ref: '#/components/schemas/PhotoDetail'
                   message:
                     type: string
                     example: バイク写真一覧取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/photo:
     get:
@@ -2378,11 +2378,11 @@ paths:
             maximum: 100
           description: 1ページあたりの件数（デフォルト30）
       responses:
-        "200":
+        '200':
           description: マイフォト一覧取得成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -2394,18 +2394,18 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: "#/components/schemas/UserPhotoDetail"
+                      $ref: '#/components/schemas/UserPhotoDetail'
                   message:
                     type: string
                     example: マイフォト一覧取得成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/photo/{photo-id}:
     delete:
@@ -2421,11 +2421,11 @@ paths:
             type: string
           description: 写真ID
       responses:
-        "200":
+        '200':
           description: 写真削除成功
           headers:
             Authorization:
-              $ref: "#/components/headers/Authorization"
+              $ref: '#/components/headers/Authorization'
           content:
             application/json:
               schema:
@@ -2437,22 +2437,22 @@ paths:
                   message:
                     type: string
                     example: 写真削除成功
-        "400":
-          $ref: "#/components/responses/Error400"
-        "401":
-          $ref: "#/components/responses/Error401"
-        "403":
-          $ref: "#/components/responses/Error403"
-        "404":
-          $ref: "#/components/responses/Error404"
-        "500":
-          $ref: "#/components/responses/Error500"
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
 
   /api/v1/health:
     get:
       summary: ヘルスチェック
       responses:
-        "200":
+        '200':
           description: サービス稼働中
           content:
             application/json:
@@ -2500,7 +2500,7 @@ components:
         - maintenanceReminder
       properties:
         maintenanceReminder:
-          $ref: "#/components/schemas/MaintenanceReminderSetting"
+          $ref: '#/components/schemas/MaintenanceReminderSetting'
     MaintenanceReminderSetting:
       type: object
       description: メンテナンス通知の設定
@@ -2570,7 +2570,7 @@ components:
       properties:
         recoveryCode:
           type: string
-          example: "12345"
+          example: '12345'
     UserRecover:
       type: object
       required:
@@ -2581,7 +2581,7 @@ components:
           minLength: 5
           maxLength: 5
           description: 復帰コード（5桁）
-          example: "12345"
+          example: '12345'
     UserRecoverResponse:
       type: object
       properties:
@@ -2798,7 +2798,7 @@ components:
           description: メモ
         isFullTank:
           type: boolean
-          description: "満タン給油かどうか（false: 継ぎ足し給油）"
+          description: '満タン給油かどうか（false: 継ぎ足し給油）'
         fuelEfficiency:
           type: number
           format: float
@@ -2837,7 +2837,7 @@ components:
           description: 合計価格（円）
         isFullTank:
           type: boolean
-          description: "満タン給油かどうか（false: 継ぎ足し給油）。未指定時はtrue（満タン）"
+          description: '満タン給油かどうか（false: 継ぎ足し給油）。未指定時はtrue（満タン）'
           default: true
         memo:
           type: string
@@ -2875,7 +2875,7 @@ components:
           description: 合計価格（円）
         isFullTank:
           type: boolean
-          description: "満タン給油かどうか（false: 継ぎ足し給油）"
+          description: '満タン給油かどうか（false: 継ぎ足し給油）'
         memo:
           type: string
           nullable: true
@@ -2896,7 +2896,7 @@ components:
         - maintenanceType
       properties:
         maintenanceType:
-          $ref: "#/components/schemas/MaintenanceType"
+          $ref: '#/components/schemas/MaintenanceType'
         value:
           type: number
           format: float
@@ -2922,7 +2922,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/MyUserBikeMaintenanceLogItem"
+            $ref: '#/components/schemas/MyUserBikeMaintenanceLogItem'
 
     MyUserBikeMaintenanceLogRegisterDetail:
       type: object
@@ -2945,7 +2945,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/MyUserBikeMaintenanceLogItem"
+            $ref: '#/components/schemas/MyUserBikeMaintenanceLogItem'
         updateTotalMileage:
           type: boolean
           description: メンテナンス履歴登録後にユーザー所有バイクの総走行距離を更新するかどうか。更新する値が現在の総走行距離よりも小さい場合は更新されません。
@@ -2973,7 +2973,7 @@ components:
         items:
           type: array
           items:
-            $ref: "#/components/schemas/MyUserBikeMaintenanceLogItem"
+            $ref: '#/components/schemas/MyUserBikeMaintenanceLogItem'
         updateTotalMileage:
           type: boolean
           description: メンテナンス履歴更新後にユーザー所有バイクの総走行距離を更新するかどうか。更新する値が現在の総走行距離よりも小さい場合は更新されません。
@@ -2995,9 +2995,9 @@ components:
       properties:
         id:
           type: string
-          description: "{userBikeId}_{maintenanceType}"
+          description: '{userBikeId}_{maintenanceType}'
         type:
-          $ref: "#/components/schemas/MaintenanceType"
+          $ref: '#/components/schemas/MaintenanceType'
         category:
           type: string
         typeName:
@@ -3033,9 +3033,9 @@ components:
       type: object
       properties:
         type:
-          $ref: "#/components/schemas/MaintenanceType"
+          $ref: '#/components/schemas/MaintenanceType'
         category:
-          $ref: "#/components/schemas/MaintenanceCategory"
+          $ref: '#/components/schemas/MaintenanceCategory'
         typeName:
           type: string
           description: メンテナンス項目の表示名
@@ -3065,7 +3065,7 @@ components:
           description: 次回点検予定日までの残り日数。basisがPERIODの場合のみ非null。超過時は負値
         lastRecord:
           allOf:
-            - $ref: "#/components/schemas/MyUserBikeMaintenanceScheduleLastRecord"
+            - $ref: '#/components/schemas/MyUserBikeMaintenanceScheduleLastRecord'
           nullable: true
           description: 算出根拠となった直近の整備記録。該当記録が無い場合はnull
         status:
@@ -3234,8 +3234,8 @@ components:
 
     MyUserBikeTouringStartEndDetail:
       oneOf:
-        - $ref: "#/components/schemas/MyUserBikeTouringStartDetail"
-        - $ref: "#/components/schemas/MyUserBikeTouringEndDetail"
+        - $ref: '#/components/schemas/MyUserBikeTouringStartDetail'
+        - $ref: '#/components/schemas/MyUserBikeTouringEndDetail'
       discriminator:
         propertyName: action
 
@@ -3350,7 +3350,7 @@ components:
           type: string
           example: error
         errorCode:
-          $ref: "#/components/schemas/ErrorCode"
+          $ref: '#/components/schemas/ErrorCode'
         message:
           type: string
         detail:
@@ -3517,7 +3517,7 @@ components:
 
     UserPhotoDetail:
       allOf:
-        - $ref: "#/components/schemas/PhotoDetail"
+        - $ref: '#/components/schemas/PhotoDetail'
         - type: object
           properties:
             attachments:
@@ -3657,28 +3657,28 @@ components:
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            $ref: '#/components/schemas/ErrorResponse'
     Error401:
       description: 認証失敗
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            $ref: '#/components/schemas/ErrorResponse'
     Error403:
       description: ユーザー未登録
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            $ref: '#/components/schemas/ErrorResponse'
     Error404:
       description: リソースが見つからない
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            $ref: '#/components/schemas/ErrorResponse'
     Error500:
       description: サーバーエラー
       content:
         application/json:
           schema:
-            $ref: "#/components/schemas/ErrorResponse"
+            $ref: '#/components/schemas/ErrorResponse'

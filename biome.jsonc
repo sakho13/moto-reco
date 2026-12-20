@@ -14,7 +14,10 @@
       "!**/next-env.d.ts",
       "!**/expo-env.d.ts",
       "!apps/mobile/android",
-      "!apps/mobile/ios"
+      "!apps/mobile/ios",
+      // Prettier 時代と同じく、YAML（openapi.yaml など）は整形しない
+      "!**/*.yaml",
+      "!**/*.yml"
     ]
   },
   // Prettier（semi: false, singleQuote, trailingComma: es5, printWidth: 80）に合わせる
