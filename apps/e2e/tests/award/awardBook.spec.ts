@@ -5,13 +5,13 @@ import { AwardBookPage } from '../../pages/awardBookPage'
 import { HomePage } from '../../pages/homePage'
 
 /**
- * 走行手帳（バッジの一覧）E2E テスト
+ * バッジコレクション（バッジの一覧）E2E テスト
  *
  * @remarks
  * Issue #705。バッジの総数は、ライダーのバッジ19個（給油回数7・ツーリング回数6・
  * ツーリング走行距離6）と、手元にある愛車1台ごとのバッジ6個（愛車総走行距離）の合計。
  */
-test.describe('走行手帳', () => {
+test.describe('バッジコレクション', () => {
   test('記録がないときは、ライダーのバッジがすべて未獲得で、愛車の登録を促す', async ({
     authenticatedPage: page,
   }) => {
@@ -21,8 +21,8 @@ test.describe('走行手帳', () => {
     await expect(awardBook.heading).toBeVisible()
     await expect(awardBook.cover).toContainText(/集めたバッジ\s*0\s*／19/)
     await expect(awardBook.riderSectionHeading).toBeVisible()
-    await expect(awardBook.stamp('初給油', false)).toBeVisible()
-    await expect(awardBook.stamp('初ツーリング', false)).toBeVisible()
+    await expect(awardBook.badge('初給油', false)).toBeVisible()
+    await expect(awardBook.badge('初ツーリング', false)).toBeVisible()
     await expect(awardBook.bikeSectionHeading).toBeVisible()
     await expect(awardBook.bikeEmptyMessage).toBeVisible()
   })
@@ -32,7 +32,7 @@ test.describe('走行手帳', () => {
     authToken,
   }) => {
     const myUserBikeId = await registerTestBike(authToken, {
-      nickname: '手帳テストバイク',
+      nickname: 'コレクションテストバイク',
       totalMileage: 10000,
     })
     await registerTestFuelLog(authToken, myUserBikeId, {
@@ -46,19 +46,19 @@ test.describe('走行手帳', () => {
 
     // 初給油 + 慣らし完了・五千キロ・一万キロ到達 = 4 / (19 + 6)
     await expect(awardBook.cover).toContainText(/集めたバッジ\s*4\s*／25/)
-    await expect(awardBook.stamp('初給油', true)).toBeVisible()
-    await expect(awardBook.stamp('給油の手習い', false)).toBeVisible()
+    await expect(awardBook.badge('初給油', true)).toBeVisible()
+    await expect(awardBook.badge('給油の手習い', false)).toBeVisible()
     await expect(
-      page.getByRole('heading', { name: '手帳テストバイク' })
+      page.getByRole('heading', { name: 'コレクションテストバイク' })
     ).toBeVisible()
-    await expect(awardBook.stamp('一万キロ到達', true)).toBeVisible()
-    await expect(awardBook.stamp('三万キロの相棒', false)).toBeVisible()
+    await expect(awardBook.badge('一万キロ到達', true)).toBeVisible()
+    await expect(awardBook.badge('三万キロの相棒', false)).toBeVisible()
     await expect(
       page.getByText(/あと\s*4回\s*で「給油の手習い」/)
     ).toBeVisible()
   })
 
-  test('ホームの「次のバッジ」から走行手帳へ移動できる', async ({
+  test('ホームの「次のバッジ」からバッジコレクションへ移動できる', async ({
     authenticatedPage: page,
     authToken,
   }) => {
@@ -72,7 +72,7 @@ test.describe('走行手帳', () => {
 
     const nextAwardCard = page.getByTestId('next-award-card')
     await expect(nextAwardCard).toContainText(/あと\s*800km\s*で「五千キロ」/)
-    await nextAwardCard.getByRole('link', { name: /走行手帳/ }).click()
+    await nextAwardCard.getByRole('link', { name: /コレクション/ }).click()
 
     const awardBook = new AwardBookPage(page)
     await expect(page).toHaveURL(/\/app\/awards/)

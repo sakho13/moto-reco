@@ -4,7 +4,7 @@ import Link from 'next/link'
 import type { ApiResponseUnlockedAward } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
 import { ModalBase } from '@/components/common/ModalBase'
-import { AwardStamp } from './AwardStamp'
+import { AwardBadge, AwardGradeChip } from './AwardBadge'
 import styles from './AwardUnlockModal.module.css'
 import { formatAwardTier } from './awardGrade'
 
@@ -56,7 +56,7 @@ export function AwardUnlockModal({ celebration, hasNext, onClose }: Props) {
             className={styles.bookLink}
             onClick={onClose}
           >
-            走行手帳を見る
+            バッジコレクションを見る
           </Link>
         </div>
       </div>
@@ -68,7 +68,8 @@ function SingleAward({ award }: { award: ApiResponseUnlockedAward }) {
   return (
     <>
       <div className={styles.stampArea}>
-        <AwardStamp
+        <AwardBadge
+          category={award.category}
           title={award.title}
           tier={award.tier}
           achieved
@@ -76,6 +77,7 @@ function SingleAward({ award }: { award: ApiResponseUnlockedAward }) {
           animate
         />
       </div>
+      <AwardGradeChip category={award.category} tier={award.tier} />
       <p className={styles.awardTitle}>{award.title}</p>
       <p className={styles.meta}>
         {award.bikeName ? `${award.bikeName}・` : ''}
@@ -94,9 +96,9 @@ function RetroactiveAwards({ awards }: { awards: ApiResponseUnlockedAward[] }) {
   return (
     <>
       <p className={styles.description}>
-        これまでの記帳から、バッジを{awards.length}個獲得しました。
+        これまでの記録から、バッジを{awards.length}個獲得しました。
         <br />
-        次のバッジを目指して、記帳を続けましょう。
+        次のバッジを目指して、記録を続けましょう。
       </p>
       <ul className={styles.stampGrid} aria-label="獲得したバッジ">
         {awards.map((award, index) => (
@@ -105,7 +107,8 @@ function RetroactiveAwards({ awards }: { awards: ApiResponseUnlockedAward[] }) {
             className={styles.stampItem}
             style={{ animationDelay: `${index * 0.12}s` }}
           >
-            <AwardStamp
+            <AwardBadge
+              category={award.category}
               title={award.title}
               tier={award.tier}
               achieved

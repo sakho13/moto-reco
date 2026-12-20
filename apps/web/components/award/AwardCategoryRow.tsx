@@ -1,7 +1,7 @@
 import type { ApiResponseAwardProgress } from '@repo/shared-types'
+import { AwardBadge } from './AwardBadge'
 import styles from './AwardCategoryRow.module.css'
 import { AwardProgressBar } from './AwardProgressBar'
-import { AwardStamp } from './AwardStamp'
 import { formatAwardValue } from './awardGrade'
 
 type Props = {
@@ -11,7 +11,7 @@ type Props = {
 }
 
 /**
- * 指標1つ分のバッジの並び（獲得済みは色付き、未獲得は薄い枠）と次のバッジまでの進み具合
+ * 指標1つ分のバッジの並び（獲得済みは金属の色、未獲得は色を抜いた影）と次のバッジまでの進み具合
  */
 export function AwardCategoryRow({ progress, headingAs = 'h3' }: Props) {
   const Heading = headingAs
@@ -32,7 +32,8 @@ export function AwardCategoryRow({ progress, headingAs = 'h3' }: Props) {
       >
         {progress.tiers.map((tier) => (
           <li key={tier.tier} className={styles.stampItem}>
-            <AwardStamp
+            <AwardBadge
+              category={progress.category}
               title={tier.title}
               tier={tier.tier}
               achieved={tier.achievedAt !== null}

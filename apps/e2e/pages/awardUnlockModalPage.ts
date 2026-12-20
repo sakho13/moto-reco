@@ -32,15 +32,17 @@ export class AwardUnlockModalPage {
       exact: true,
     })
     this.nextButton = this.modal.getByRole('button', { name: '次のバッジへ' })
-    this.bookLink = this.modal.getByRole('link', { name: '走行手帳を見る' })
+    this.bookLink = this.modal.getByRole('link', {
+      name: 'バッジコレクションを見る',
+    })
   }
 
   /**
-   * 演出に出ているバッジの印影を取得する
+   * 演出に出ているバッジを取得する
    *
    * @param title - バッジの名前（例: 初給油）
    */
-  stamp(title: string): Locator {
+  badge(title: string): Locator {
     return this.modal.getByRole('img', {
       name: new RegExp(`^${title}（.+・獲得済み）$`),
     })

@@ -7,9 +7,14 @@
 }
 
 .stampArea {
+  position: relative;
+  z-index: 0;
   display: flex;
   justify-content: center;
-  padding-block: var(--spacing-4);
+  /* 後ろで回る光の筋（バッジの大きさの1.44倍）が切れずに薄れていく余白 */
+  padding-block: var(--spacing-8);
+  overflow: hidden;
+  width: 100%;
 }
 
 .awardTitle {

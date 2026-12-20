@@ -42,7 +42,7 @@ function ProfileEditPage() {
             className="flex justify-between items-center text-sm py-2 border-b last:border-b-0"
           >
             <span>
-              走行手帳（バッジ）
+              バッジコレクション
               {awardBook && (
                 <span
                   className="ml-2 text-xs"

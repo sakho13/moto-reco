@@ -123,10 +123,17 @@ const defaultLightTheme: ThemeTokens = {
     socialActive: '#163049',
     socialInk: '#FFF3E2',
 
-    // バッジの朱肉・藍・金箔。生成りの地の上で 4.5:1 を確保する
-    awardVermilion: '#B23A26',
-    awardIndigo: '#2B4C7E',
-    awardGold: '#8A6418',
+    // バッジの金属。影の色（無印）は生成りの地の上で 4.5:1 を確保し、格の名前の文字にも使う
+    awardBronze: '#8A5326',
+    awardBronzeLight: '#E2A86E',
+    awardSilver: '#5E6670',
+    awardSilverLight: '#E4E8EC',
+    awardGold: '#86620F',
+    awardGoldLight: '#F6D873',
+    awardPlatinum: '#2F6670',
+    awardPlatinumLight: '#D4F1F4',
+    // 革ジャンのような深い紺のエナメル
+    awardEnamel: '#1F2A3D',
 
     // 青みを抜いた温かみのある黒
     ink: '#241D16',
@@ -191,10 +198,16 @@ const defaultDarkTheme: ThemeTokens = {
     socialActive: '#708DA8',
     socialInk: '#16211A',
 
-    // 暗い地色の上では明度を上げ、朱・藍・金の順に区別できるようにする
-    awardVermilion: '#E8806A',
-    awardIndigo: '#93AEDB',
-    awardGold: '#E3BE6A',
+    // 暗い地色の上では明度を上げ、金属どうしの違いが分かるようにする
+    awardBronze: '#D08A4E',
+    awardBronzeLight: '#F2C394',
+    awardSilver: '#A9B2BC',
+    awardSilverLight: '#F1F4F7',
+    awardGold: '#D9AE3E',
+    awardGoldLight: '#FBE59A',
+    awardPlatinum: '#7FC2CC',
+    awardPlatinumLight: '#E6FAFC',
+    awardEnamel: '#141B28',
 
     // 白ではなく生成り
     ink: '#EDE3CE',

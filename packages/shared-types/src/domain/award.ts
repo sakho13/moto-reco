@@ -27,6 +27,18 @@ export const AWARD_SCOPES = ['USER', 'MY_BIKE'] as const
 
 export type AwardScope = (typeof AWARD_SCOPES)[number]
 
+/**
+ * バッジの格（金属の種類）
+ *
+ * - BRONZE: ブロンズ（一〜二段）
+ * - SILVER: シルバー（三〜四段）
+ * - GOLD: ゴールド（五段から、最後の段の手前まで）
+ * - PLATINUM: プラチナ（その指標の最後の段）
+ */
+export const AWARD_GRADES = ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM'] as const
+
+export type AwardGrade = (typeof AWARD_GRADES)[number]
+
 /** アワードの値の単位 */
 export type AwardUnit = '回' | 'km'
 

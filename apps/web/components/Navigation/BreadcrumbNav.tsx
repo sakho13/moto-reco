@@ -150,7 +150,7 @@ function buildBreadcrumbs(
   }
 
   if (segments[1] === 'awards') {
-    items.push({ label: '走行手帳' })
+    items.push({ label: 'バッジコレクション' })
     return items
   }
 

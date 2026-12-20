@@ -35,7 +35,7 @@ test.describe('バッジの獲得演出', () => {
 
     const modal = new AwardUnlockModalPage(page)
     await expect(modal.singleTitle).toBeVisible({ timeout: 15_000 })
-    await expect(modal.stamp('初給油')).toBeVisible()
+    await expect(modal.badge('初給油')).toBeVisible()
     await expect(modal.modal).toContainText('給油回数')
 
     await modal.closeButton.click()
@@ -58,16 +58,16 @@ test.describe('バッジの獲得演出', () => {
     await home.goto()
 
     const modal = new AwardUnlockModalPage(page)
-    await expect(modal.stamp('慣らし完了')).toBeVisible({ timeout: 15_000 })
+    await expect(modal.badge('慣らし完了')).toBeVisible({ timeout: 15_000 })
     await expect(modal.modal).toContainText('バッジテストバイク')
     await modal.nextButton.click()
 
-    await expect(modal.stamp('五千キロ')).toBeVisible()
+    await expect(modal.badge('五千キロ')).toBeVisible()
     await modal.closeButton.click()
     await expect(modal.modal).not.toBeVisible()
   })
 
-  test('演出の「走行手帳を見る」で走行手帳へ移動する', async ({
+  test('演出の「バッジコレクションを見る」でバッジコレクションへ移動する', async ({
     authenticatedPage: page,
     authToken,
   }) => {
@@ -80,7 +80,7 @@ test.describe('バッジの獲得演出', () => {
     await home.goto()
 
     const modal = new AwardUnlockModalPage(page)
-    await expect(modal.stamp('慣らし完了')).toBeVisible({ timeout: 15_000 })
+    await expect(modal.badge('慣らし完了')).toBeVisible({ timeout: 15_000 })
     await modal.bookLink.click()
 
     const awardBook = new AwardBookPage(page)
@@ -107,7 +107,7 @@ test.describe('バッジの獲得演出', () => {
       const modal = new AwardUnlockModalPage(page)
       const guideTour = new GuideTourPage(page)
       const firstStep = guideTour.dialogTitled('給油は「記録」から')
-      await expect(modal.stamp('慣らし完了')).toBeVisible({ timeout: 15_000 })
+      await expect(modal.badge('慣らし完了')).toBeVisible({ timeout: 15_000 })
       // 案内のデータが揃うのを待っても、演出の表示中は案内を始めない
       await page.waitForLoadState('networkidle')
       await expect(firstStep).toBeHidden()

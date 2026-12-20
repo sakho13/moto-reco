@@ -1,4 +1,8 @@
-import type { AwardCategory, AwardCategoryDefinition } from '@repo/shared-types'
+import type {
+  AwardCategory,
+  AwardCategoryDefinition,
+  AwardGrade,
+} from '@repo/shared-types'
 
 /**
  * ユーザー単位のアワードの獲得単位のキー
@@ -37,49 +41,49 @@ export const AWARD_DEFINITIONS: readonly AwardCategoryDefinition[] = [
         tier: 1,
         threshold: 1,
         title: '初給油',
-        description: 'はじめての給油を記帳した',
+        description: 'はじめての給油を記録した',
         analogy: null,
       },
       {
         tier: 2,
         threshold: 5,
         title: '給油の手習い',
-        description: '給油を5回記帳した',
+        description: '給油を5回記録した',
         analogy: null,
       },
       {
         tier: 3,
         threshold: 10,
         title: '行きつけのスタンド',
-        description: '給油を10回記帳した',
+        description: '給油を10回記録した',
         analogy: null,
       },
       {
         tier: 4,
         threshold: 30,
         title: '給油の常連',
-        description: '給油を30回記帳した',
+        description: '給油を30回記録した',
         analogy: null,
       },
       {
         tier: 5,
         threshold: 50,
         title: '給油の達人',
-        description: '給油を50回記帳した',
+        description: '給油を50回記録した',
         analogy: null,
       },
       {
         tier: 6,
         threshold: 100,
         title: '給油百回',
-        description: '給油を100回記帳した',
+        description: '給油を100回記録した',
         analogy: null,
       },
       {
         tier: 7,
         threshold: 200,
         title: '給油の大御所',
-        description: '給油を200回記帳した',
+        description: '給油を200回記録した',
         analogy: null,
       },
     ],
@@ -94,42 +98,42 @@ export const AWARD_DEFINITIONS: readonly AwardCategoryDefinition[] = [
         tier: 1,
         threshold: 1,
         title: '初ツーリング',
-        description: 'はじめてのツーリングを記帳した',
+        description: 'はじめてのツーリングを記録した',
         analogy: null,
       },
       {
         tier: 2,
         threshold: 5,
         title: '寄り道好き',
-        description: 'ツーリングを5回記帳した',
+        description: 'ツーリングを5回記録した',
         analogy: null,
       },
       {
         tier: 3,
         threshold: 10,
         title: '旅慣れ',
-        description: 'ツーリングを10回記帳した',
+        description: 'ツーリングを10回記録した',
         analogy: null,
       },
       {
         tier: 4,
         threshold: 30,
         title: '週末の旅人',
-        description: 'ツーリングを30回記帳した',
+        description: 'ツーリングを30回記録した',
         analogy: null,
       },
       {
         tier: 5,
         threshold: 50,
         title: '街道の主',
-        description: 'ツーリングを50回記帳した',
+        description: 'ツーリングを50回記録した',
         analogy: null,
       },
       {
         tier: 6,
         threshold: 100,
         title: '百旅の人',
-        description: 'ツーリングを100回記帳した',
+        description: 'ツーリングを100回記録した',
         analogy: null,
       },
     ],
@@ -249,4 +253,42 @@ export function getAwardDefinition(
     throw new Error(`アワードの定義がありません: ${category}`)
   }
   return definition
+}
+
+/** バッジの格の表示名 */
+export const AWARD_GRADE_LABELS: Readonly<Record<AwardGrade, string>> = {
+  BRONZE: 'ブロンズ',
+  SILVER: 'シルバー',
+  GOLD: 'ゴールド',
+  PLATINUM: 'プラチナ',
+}
+
+/**
+ * 段階からバッジの格を求める
+ *
+ * @remarks
+ * 指標ごとに段階の数は違う（6〜7段階）が、一〜二段はブロンズ・三〜四段はシルバーと
+ * 序盤の区切りは揃え、最後の段はどの指標でもプラチナにして「極めた」証にする。
+ *
+ * @param tier - 段階（1始まり）
+ * @param totalTierCount - その指標の段階の数
+ */
+export function getAwardGrade(
+  tier: number,
+  totalTierCount: number
+): AwardGrade {
+  if (tier >= totalTierCount) return 'PLATINUM'
+  if (tier <= 2) return 'BRONZE'
+  if (tier <= 4) return 'SILVER'
+  return 'GOLD'
+}
+
+/**
+ * 指標と段階からバッジの格を求める
+ */
+export function getAwardGradeOf(
+  category: AwardCategory,
+  tier: number
+): AwardGrade {
+  return getAwardGrade(tier, getAwardDefinition(category).tiers.length)
 }

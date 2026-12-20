@@ -1,7 +1,13 @@
 'use client'
 
 import { useEffect } from 'react'
-import type { ApiResponseAwardBikeGroup } from '@repo/shared-types'
+import { AWARD_GRADE_LABELS, getAwardGrade } from '@repo/shared-domain'
+import {
+  type ApiResponseAwardBikeGroup,
+  type ApiResponseAwardBook,
+  AWARD_GRADES,
+  type AwardGrade,
+} from '@repo/shared-types'
 import { BaseCard } from '@repo/ui/baseCard'
 import { AwardCategoryRow } from '@/components/award/AwardCategoryRow'
 import { AwardProgressBar } from '@/components/award/AwardProgressBar'
@@ -16,12 +22,44 @@ const BIKE_STATUS_LABEL: Record<ApiResponseAwardBikeGroup['status'], string> = {
   DELETED: '削除した愛車',
 }
 
+const GRADE_CLASS_NAMES: Readonly<Record<AwardGrade, string>> = {
+  BRONZE: 'bronze',
+  SILVER: 'silver',
+  GOLD: 'gold',
+  PLATINUM: 'platinum',
+}
+
 /**
- * 走行手帳（集めたバッジの一覧）
+ * 獲得したバッジを格ごとに数える（愛車ごとのバッジは台数分数える）
+ */
+function countAchievedByGrade(
+  book: ApiResponseAwardBook
+): Record<AwardGrade, number> {
+  const counts: Record<AwardGrade, number> = {
+    BRONZE: 0,
+    SILVER: 0,
+    GOLD: 0,
+    PLATINUM: 0,
+  }
+  const progresses = [
+    ...book.userAwards,
+    ...book.bikeAwards.flatMap((group) => group.categories),
+  ]
+  for (const progress of progresses) {
+    for (const tier of progress.tiers) {
+      if (tier.achievedAt === null) continue
+      counts[getAwardGrade(tier.tier, progress.totalTierCount)] += 1
+    }
+  }
+  return counts
+}
+
+/**
+ * バッジコレクション（集めたバッジの一覧）
  *
  * @remarks
  * ライダーのバッジ（全愛車の合計で集める）と、愛車ごとのバッジを並べる。
- * 未獲得のバッジも薄い枠で見せ、次に何を目指せばいいかが分かるようにする。
+ * 未獲得のバッジも色を抜いた影で見せ、次に何を目指せばいいかが分かるようにする。
  */
 function AwardBookPage() {
   const { data, error, isLoading } = useAwardBook()
@@ -48,18 +86,33 @@ function AwardBookPage() {
 
   const overallRate =
     data.totalCount > 0 ? data.achievedCount / data.totalCount : 0
+  const gradeCounts = countAchievedByGrade(data)
 
   return (
     <div className={styles.page}>
       <header className={styles.cover} data-testid="award-book-cover">
-        <h1 className={styles.title}>走行手帳</h1>
-        <p className={styles.lead}>記帳を続けて、バッジを集めましょう。</p>
+        <h1 className={styles.title}>バッジコレクション</h1>
+        <p className={styles.lead}>記録を続けて、バッジを集めましょう。</p>
         <p className={styles.total}>
           集めたバッジ
           <span className={styles.totalValue}>{data.achievedCount}</span>
           <span className={styles.totalOf}>／{data.totalCount}</span>
         </p>
         <AwardProgressBar rate={overallRate} label="集めたバッジの割合" />
+        <ul className={styles.gradeTally} aria-label="格ごとの集めたバッジ">
+          {AWARD_GRADES.map((grade) => (
+            <li
+              key={grade}
+              className={`${styles.gradeItem} ${styles[GRADE_CLASS_NAMES[grade]]}`}
+            >
+              <span className={styles.gradeMedal} aria-hidden="true" />
+              <span className={styles.gradeName}>
+                {AWARD_GRADE_LABELS[grade]}
+              </span>
+              <span className={styles.gradeCount}>{gradeCounts[grade]}</span>
+            </li>
+          ))}
+        </ul>
         {data.nextGoal && (
           <p className={styles.nextGoal}>
             次は

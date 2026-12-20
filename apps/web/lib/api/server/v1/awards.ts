@@ -22,7 +22,7 @@ const createAwardService = () =>
   new AwardService(new PrismaAwardRepository(prisma))
 
 /**
- * 走行手帳（獲得状況と次の目標）を取得する
+ * バッジコレクション（獲得状況と次の目標）を取得する
  */
 awards.get(
   '/',

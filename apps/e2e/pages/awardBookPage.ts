@@ -1,7 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 
 /**
- * 走行手帳（バッジの一覧）ページの Page Object Model
+ * バッジコレクション（バッジの一覧）ページの Page Object Model
  *
  * @remarks
  * /app/awards に対応。
@@ -19,7 +19,10 @@ export class AwardBookPage {
 
   constructor(page: Page) {
     this.page = page
-    this.heading = page.getByRole('heading', { name: '走行手帳', level: 1 })
+    this.heading = page.getByRole('heading', {
+      name: 'バッジコレクション',
+      level: 1,
+    })
     this.cover = page.getByTestId('award-book-cover')
     this.riderSectionHeading = page.getByRole('heading', {
       name: 'ライダーのバッジ',
@@ -32,18 +35,18 @@ export class AwardBookPage {
     )
   }
 
-  /** 走行手帳ページへ遷移する */
+  /** バッジコレクションページへ遷移する */
   async goto(): Promise<void> {
     await this.page.goto('/app/awards')
   }
 
   /**
-   * バッジの印影を取得する
+   * バッジを取得する
    *
    * @param title - バッジの名前（例: 初給油）
    * @param isAchieved - 獲得済みのバッジか
    */
-  stamp(title: string, isAchieved: boolean): Locator {
+  badge(title: string, isAchieved: boolean): Locator {
     return this.page.getByRole('img', {
       name: new RegExp(
         `^${title}（.+・${isAchieved ? '獲得済み' : '未獲得'}）$`

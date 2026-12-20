@@ -1,0 +1,59 @@
+import { describe, expect, test } from 'vitest'
+import {
+  AWARD_DEFINITIONS,
+  AWARD_GRADE_LABELS,
+  getAwardGrade,
+  getAwardGradeOf,
+} from '@repo/shared-domain'
+
+describe('getAwardGrade', () => {
+  test('6段階の指標は ブロンズ2・シルバー2・ゴールド1・プラチナ1 になる', () => {
+    const grades = [1, 2, 3, 4, 5, 6].map((tier) => getAwardGrade(tier, 6))
+    expect(grades).toEqual([
+      'BRONZE',
+      'BRONZE',
+      'SILVER',
+      'SILVER',
+      'GOLD',
+      'PLATINUM',
+    ])
+  })
+
+  test('7段階の指標はゴールドが2つになり、最後の段だけがプラチナになる', () => {
+    const grades = [1, 2, 3, 4, 5, 6, 7].map((tier) => getAwardGrade(tier, 7))
+    expect(grades).toEqual([
+      'BRONZE',
+      'BRONZE',
+      'SILVER',
+      'SILVER',
+      'GOLD',
+      'GOLD',
+      'PLATINUM',
+    ])
+  })
+})
+
+describe('getAwardGradeOf', () => {
+  test('どの指標も最初の段はブロンズ、最後の段はプラチナになる', () => {
+    for (const definition of AWARD_DEFINITIONS) {
+      const lastTier = definition.tiers.length
+      expect(getAwardGradeOf(definition.category, 1)).toBe('BRONZE')
+      expect(getAwardGradeOf(definition.category, lastTier)).toBe('PLATINUM')
+    }
+  })
+
+  test('給油回数（7段階）の六段はゴールド', () => {
+    expect(getAwardGradeOf('FUEL_COUNT', 6)).toBe('GOLD')
+  })
+})
+
+describe('AWARD_GRADE_LABELS', () => {
+  test('格の表示名', () => {
+    expect(AWARD_GRADE_LABELS).toEqual({
+      BRONZE: 'ブロンズ',
+      SILVER: 'シルバー',
+      GOLD: 'ゴールド',
+      PLATINUM: 'プラチナ',
+    })
+  })
+})

@@ -29,7 +29,7 @@ export function BikeAwardsSection({ bikeId }: Props) {
       <div className={styles.head}>
         <h2 className={styles.title}>この愛車のバッジ</h2>
         <Link href="/app/awards" className={styles.bookLink}>
-          走行手帳を見る
+          バッジコレクションを見る
           <ChevronRight aria-hidden="true" className={styles.chevron} />
         </Link>
       </div>

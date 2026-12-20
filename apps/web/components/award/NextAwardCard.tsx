@@ -4,8 +4,8 @@ import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
 import { useAwardBook } from '@/lib/hooks/useAwards'
+import { AwardBadge, AwardGradeChip } from './AwardBadge'
 import { AwardProgressBar } from './AwardProgressBar'
-import { AwardStamp } from './AwardStamp'
 import { formatAwardValue } from './awardGrade'
 import styles from './NextAwardCard.module.css'
 
@@ -13,7 +13,7 @@ import styles from './NextAwardCard.module.css'
  * ホームの「次のバッジ」
  *
  * @remarks
- * いちばん近い目標を1つだけ見せ、「あと少し」で記帳を続けたくなるようにする。
+ * いちばん近い目標を1つだけ見せ、「あと少し」で記録を続けたくなるようにする。
  * 愛車ごとのバッジは、選択中の愛車の分だけを候補にする。
  * 取得中・取得エラーのときは何も出さない。
  */
@@ -30,20 +30,22 @@ export function NextAwardCard() {
       <div className={styles.head}>
         <h2 className={styles.label}>次のバッジ</h2>
         <Link href="/app/awards" className={styles.bookLink}>
-          走行手帳 {data.achievedCount}/{data.totalCount}
+          コレクション {data.achievedCount}/{data.totalCount}
           <ChevronRight aria-hidden="true" className={styles.chevron} />
         </Link>
       </div>
 
       {goal ? (
         <div className={styles.body}>
-          <AwardStamp
+          <AwardBadge
+            category={goal.category}
             title={goal.title}
             tier={goal.tier}
             achieved={false}
             size="sm"
           />
           <div className={styles.text}>
+            <AwardGradeChip category={goal.category} tier={goal.tier} />
             <p className={styles.remaining}>
               あと
               <span className={styles.remainingValue}>

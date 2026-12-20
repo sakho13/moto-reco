@@ -26,7 +26,7 @@ async function fetchAwardData<T>(url: string, errorMessage: string) {
 }
 
 /**
- * 走行手帳（バッジの獲得状況と次の目標）を取得するフック
+ * バッジコレクション（バッジの獲得状況と次の目標）を取得するフック
  *
  * @param myBikeId - 指定すると、愛車ごとのバッジと次の目標をその愛車に絞る
  * @param enabled - false のときは取得しない
