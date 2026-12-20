@@ -8,7 +8,7 @@ import { app } from '@/lib/api/server/app'
 import { createTestUser, testAuthRequired } from '../../helpers/authHelper'
 import { createTestUserBike, getTestBikeId } from '../../helpers/bikeHelper'
 import { createTestFuelLog } from '../../helpers/fuelLogHelper'
-import { createTestTouring } from '../../helpers/touringHelper'
+import { createTestSpot, createTestTouring } from '../../helpers/touringHelper'
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -135,6 +135,71 @@ describe('Awards API Endpoints', () => {
         tier: 2,
         threshold: 500,
         remaining: 350,
+      })
+    })
+
+    test('寄り道は1回のツーリングで立ち寄ったスポットの数を、いちばん多いツーリングで数える', async () => {
+      const user = await createInitializedUser()
+      const { myUserBikeId } = await registerBike(user)
+      const touringA = await createTestTouring(user.token, myUserBikeId, {
+        title: '房総',
+        startDate: '2026-12-01T08:00:00Z',
+        endDate: '2026-12-01T18:00:00Z',
+      })
+      const touringB = await createTestTouring(user.token, myUserBikeId, {
+        title: '秩父',
+        startDate: '2026-12-02T08:00:00Z',
+        endDate: '2026-12-02T18:00:00Z',
+      })
+
+      for (const name of ['道の駅', '灯台', '海鮮丼']) {
+        await createTestSpot(user.token, myUserBikeId, touringA, { name })
+      }
+      // 休憩とスキップしたスポットは数えない
+      await createTestSpot(user.token, myUserBikeId, touringA, {
+        type: 'BREAK',
+        name: 'コンビニ',
+      })
+      const skippedSpotId = await createTestSpot(
+        user.token,
+        myUserBikeId,
+        touringA,
+        { name: '寄れなかった滝' }
+      )
+      const skipRes = await app.request(
+        `/api/v1/user-bike/bike/${myUserBikeId}/tourings/${touringA}/spots/${skippedSpotId}`,
+        {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${user.token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ isSkipped: true }),
+        }
+      )
+      expect(skipRes.status).toBe(200)
+      // 別のツーリングのスポットは足し合わせない
+      for (const name of ['峠', 'ダム']) {
+        await createTestSpot(user.token, myUserBikeId, touringB, { name })
+      }
+
+      // スポットを記録したときに判定され、獲得の演出に出る
+      const unseenSpot = (await getUnseenAwards(user)).filter(
+        (a) => a.category === 'TOURING_SPOT'
+      )
+      expect(unseenSpot.map((a) => a.title)).toEqual([
+        'はじめての寄り道',
+        '寄り道好き',
+      ])
+
+      const book = await getAwardBook(user)
+      const spot = book.userAwards.find((p) => p.category === 'TOURING_SPOT')
+      expect(spot?.currentValue).toBe(3)
+      expect(spot?.achievedTierCount).toBe(2)
+      expect(spot?.nextTier).toMatchObject({
+        tier: 3,
+        threshold: 5,
+        remaining: 2,
       })
     })
 

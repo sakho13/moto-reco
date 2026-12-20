@@ -20,6 +20,7 @@ function buildStatistics(
     user: {
       fuelCount: 0,
       touringCount: 0,
+      touringMaxSpotCount: 0,
       touringDistanceKm: 0,
       ...overrides,
     },
@@ -90,7 +91,12 @@ describe('AwardEvaluationService', () => {
     test('指標を省略するとすべての指標を判定する', () => {
       const result = service.evaluate({
         statistics: buildStatistics(
-          { fuelCount: 1, touringCount: 1, touringDistanceKm: 100 },
+          {
+            fuelCount: 1,
+            touringCount: 1,
+            touringMaxSpotCount: 1,
+            touringDistanceKm: 100,
+          },
           [{ myUserBikeId: bikeA, isOwned: true, odometerKm: 1000 }]
         ),
         achievedKeys: [],
@@ -99,6 +105,7 @@ describe('AwardEvaluationService', () => {
       expect(result.map((r) => r.category)).toEqual([
         'FUEL_COUNT',
         'TOURING_COUNT',
+        'TOURING_SPOT',
         'TOURING_DISTANCE',
         'BIKE_ODOMETER',
       ])
@@ -153,6 +160,29 @@ describe('AwardEvaluationService', () => {
     })
   })
 
+  describe('寄り道（TOURING_SPOT）', () => {
+    test('1回のツーリングで立ち寄ったスポットの数で段階を獲得する', () => {
+      const result = service.evaluate({
+        statistics: buildStatistics({ touringMaxSpotCount: 5 }),
+        achievedKeys: [],
+        categories: ['TOURING_SPOT'],
+      })
+
+      expect(result.map((r) => r.tier)).toEqual([1, 2, 3])
+      expect(result.every((r) => r.scope === 'USER')).toBe(true)
+    })
+
+    test('立ち寄りが2か所なら「寄り道好き」はまだ獲得しない', () => {
+      const result = service.evaluate({
+        statistics: buildStatistics({ touringMaxSpotCount: 2 }),
+        achievedKeys: [],
+        categories: ['TOURING_SPOT'],
+      })
+
+      expect(result.map((r) => r.tier)).toEqual([1])
+    })
+  })
+
   describe('calculateNextTier', () => {
     const fuel = getAwardDefinition('FUEL_COUNT')
 
@@ -163,7 +193,7 @@ describe('AwardEvaluationService', () => {
       expect(next).toEqual({
         tier: 3,
         threshold: 10,
-        title: '行きつけのスタンド',
+        title: '給油の心得',
         remaining: 2,
         progressRate: 0.6,
       })

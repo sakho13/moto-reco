@@ -54,14 +54,14 @@ export const AWARD_DEFINITIONS: readonly AwardCategoryDefinition[] = [
       {
         tier: 3,
         threshold: 10,
-        title: '行きつけのスタンド',
+        title: '給油の心得',
         description: '給油を10回記録した',
         analogy: null,
       },
       {
         tier: 4,
         threshold: 30,
-        title: '給油の常連',
+        title: '給油の熟練',
         description: '給油を30回記録した',
         analogy: null,
       },
@@ -104,7 +104,7 @@ export const AWARD_DEFINITIONS: readonly AwardCategoryDefinition[] = [
       {
         tier: 2,
         threshold: 5,
-        title: '寄り道好き',
+        title: '旅の手習い',
         description: 'ツーリングを5回記録した',
         analogy: null,
       },
@@ -125,7 +125,7 @@ export const AWARD_DEFINITIONS: readonly AwardCategoryDefinition[] = [
       {
         tier: 5,
         threshold: 50,
-        title: '街道の主',
+        title: '旅の達人',
         description: 'ツーリングを50回記録した',
         analogy: null,
       },
@@ -134,6 +134,49 @@ export const AWARD_DEFINITIONS: readonly AwardCategoryDefinition[] = [
         threshold: 100,
         title: '百旅の人',
         description: 'ツーリングを100回記録した',
+        analogy: null,
+      },
+    ],
+  },
+  {
+    category: 'TOURING_SPOT',
+    scope: 'USER',
+    name: '寄り道',
+    unit: '箇所',
+    tiers: [
+      {
+        tier: 1,
+        threshold: 1,
+        title: 'はじめての寄り道',
+        description: 'ツーリングでスポットに立ち寄った',
+        analogy: null,
+      },
+      {
+        tier: 2,
+        threshold: 3,
+        title: '寄り道好き',
+        description: '1回のツーリングで3か所に立ち寄った',
+        analogy: null,
+      },
+      {
+        tier: 3,
+        threshold: 5,
+        title: '寄り道上手',
+        description: '1回のツーリングで5か所に立ち寄った',
+        analogy: null,
+      },
+      {
+        tier: 4,
+        threshold: 8,
+        title: '寄り道の達人',
+        description: '1回のツーリングで8か所に立ち寄った',
+        analogy: null,
+      },
+      {
+        tier: 5,
+        threshold: 12,
+        title: '寄り道の極み',
+        description: '1回のツーリングで12か所に立ち寄った',
         analogy: null,
       },
     ],
@@ -161,7 +204,7 @@ export const AWARD_DEFINITIONS: readonly AwardCategoryDefinition[] = [
       {
         tier: 3,
         threshold: 1_000,
-        title: '千里の道',
+        title: '千キロの旅',
         description: 'ツーリングで合わせて1,000km走った',
         analogy: '東京〜福岡くらい',
       },
@@ -267,8 +310,9 @@ export const AWARD_GRADE_LABELS: Readonly<Record<AwardGrade, string>> = {
  * 段階からバッジの格を求める
  *
  * @remarks
- * 指標ごとに段階の数は違う（6〜7段階）が、一〜二段はブロンズ・三〜四段はシルバーと
+ * 指標ごとに段階の数は違う（5〜7段階）が、一〜二段はブロンズ・三〜四段はシルバーと
  * 序盤の区切りは揃え、最後の段はどの指標でもプラチナにして「極めた」証にする。
+ * 最後の段の手前は、段階の少ない指標でもゴールドにして、どの指標でも4つの格がそろうようにする。
  *
  * @param tier - 段階（1始まり）
  * @param totalTierCount - その指標の段階の数
@@ -278,6 +322,7 @@ export function getAwardGrade(
   totalTierCount: number
 ): AwardGrade {
   if (tier >= totalTierCount) return 'PLATINUM'
+  if (tier === totalTierCount - 1) return 'GOLD'
   if (tier <= 2) return 'BRONZE'
   if (tier <= 4) return 'SILVER'
   return 'GOLD'

@@ -29,6 +29,7 @@ function createRepository(): MockedAwardRepository {
     getUserStatistics: vi.fn().mockResolvedValue({
       fuelCount: 0,
       touringCount: 0,
+      touringMaxSpotCount: 0,
       touringDistanceKm: 0,
     }),
     findBikes: vi.fn().mockResolvedValue([]),
@@ -80,6 +81,7 @@ describe('AwardService', () => {
       repository.getUserStatistics.mockResolvedValue({
         fuelCount: 1,
         touringCount: 0,
+        touringMaxSpotCount: 0,
         touringDistanceKm: 0,
       })
       repository.findBikes.mockResolvedValue([ownedBike])
@@ -102,6 +104,7 @@ describe('AwardService', () => {
       repository.getUserStatistics.mockResolvedValue({
         fuelCount: 1,
         touringCount: 0,
+        touringMaxSpotCount: 0,
         touringDistanceKm: 0,
       })
       repository.findBikes.mockResolvedValue([ownedBike])
@@ -141,6 +144,7 @@ describe('AwardService', () => {
       repository.getUserStatistics.mockResolvedValue({
         fuelCount: 4,
         touringCount: 0,
+        touringMaxSpotCount: 0,
         touringDistanceKm: 0,
       })
       repository.findBikes.mockResolvedValue([ownedBike])

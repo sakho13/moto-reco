@@ -37,7 +37,20 @@ import { TouringService } from '../../services/TouringService'
 import { evaluateAwardsAfterRecord } from '../../utils/evaluateAwardsAfterRecord'
 
 /** ツーリングの記録で値が変わりうるアワードの指標 */
-const TOURING_AWARD_CATEGORIES = ['TOURING_COUNT', 'TOURING_DISTANCE'] as const
+const TOURING_AWARD_CATEGORIES = [
+  'TOURING_COUNT',
+  'TOURING_SPOT',
+  'TOURING_DISTANCE',
+] as const
+
+/**
+ * スポットの記録で値が変わりうるアワードの指標
+ *
+ * @remarks
+ * 数えるのは完了したツーリングのスポットだけ。走行中のスポットはツーリングを終えたときに判定される。
+ * 完了したツーリングにあとからスポットを足したり、スキップを取り消したりしたときのためにここでも判定する。
+ */
+const SPOT_AWARD_CATEGORIES = ['TOURING_SPOT'] as const
 
 const userBikeTourings = new Hono().basePath('/bike/:myUserBikeId/tourings')
 
@@ -542,6 +555,8 @@ userBikeTourings.post(
       departedAt: body.departedAt,
     })
 
+    await evaluateAwardsAfterRecord(userEntity.id, SPOT_AWARD_CATEGORIES)
+
     return c.json<SuccessResponse<ApiResponseSpotDetail>>(
       {
         status: 'success',
@@ -632,6 +647,8 @@ userBikeTourings.patch(
       departedAt: body.departedAt,
       isSkipped: body.isSkipped,
     })
+
+    await evaluateAwardsAfterRecord(userEntity.id, SPOT_AWARD_CATEGORIES)
 
     return c.json<SuccessResponse<ApiResponseSpotDetail>>(
       {

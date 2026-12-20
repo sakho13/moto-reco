@@ -6,7 +6,7 @@ import type { Locator, Page } from '@playwright/test'
  * @remarks
  * /app/awards に対応。
  * - `[data-testid="award-book-cover"]`: 表紙（集めたバッジの数・次の目標）
- * - 「ライダーのバッジ」: ユーザー単位のバッジ（給油回数・ツーリング回数・ツーリング走行距離）
+ * - 「ライダーのバッジ」: ユーザー単位のバッジ（給油回数・ツーリング回数・寄り道・ツーリング走行距離）
  * - 「愛車ごとのバッジ」: 愛車1台ごとのバッジ（愛車総走行距離）
  */
 export class AwardBookPage {

@@ -34,6 +34,10 @@ type TouringDistanceRow = {
   total: bigint | number | null
 }
 
+type TouringSpotCountRow = {
+  max: bigint | number | null
+}
+
 export class PrismaAwardRepository
   extends PrismaRepositoryBase
   implements IAwardRepository
@@ -93,16 +97,17 @@ export class PrismaAwardRepository
     userId: UserId,
     maxTouringDistanceKm: number
   ): Promise<AwardStatistics['user']> {
-    const [fuelCount, touringCount, distanceRows] = await Promise.all([
-      this.connection.tUserMyBikeFuelLog.count({
-        where: { userMyBike: { userId } },
-      }),
-      this.connection.tUserMyBikeTouring.count({
-        where: { userMyBike: { userId }, status: 'COMPLETED' },
-      }),
-      // 列どうしの差は Prisma の集計で扱えないため SQL で合算する
-      this.connection.$queryRaw<TouringDistanceRow[]>(
-        Prisma.sql`
+    const [fuelCount, touringCount, distanceRows, spotRows] = await Promise.all(
+      [
+        this.connection.tUserMyBikeFuelLog.count({
+          where: { userMyBike: { userId } },
+        }),
+        this.connection.tUserMyBikeTouring.count({
+          where: { userMyBike: { userId }, status: 'COMPLETED' },
+        }),
+        // 列どうしの差は Prisma の集計で扱えないため SQL で合算する
+        this.connection.$queryRaw<TouringDistanceRow[]>(
+          Prisma.sql`
           SELECT COALESCE(SUM(t."end_mileage" - t."start_mileage"), 0) AS "total"
           FROM "TUserMyBikeTouring" t
           INNER JOIN "TUserMyBike" b ON b."id" = t."my_bike_id"
@@ -113,12 +118,31 @@ export class PrismaAwardRepository
             AND t."end_mileage" > t."start_mileage"
             AND t."end_mileage" - t."start_mileage" <= ${maxTouringDistanceKm}
         `
-      ),
-    ])
+        ),
+        // 完了したツーリングごとに立ち寄ったスポット（休憩・スキップを除く）を数え、いちばん多い数を取る
+        this.connection.$queryRaw<TouringSpotCountRow[]>(
+          Prisma.sql`
+          SELECT COALESCE(MAX(c."spot_count"), 0) AS "max"
+          FROM (
+            SELECT COUNT(*) AS "spot_count"
+            FROM "TUserMyBikeTouringSpot" s
+            INNER JOIN "TUserMyBikeTouring" t ON t."id" = s."touring_id"
+            INNER JOIN "TUserMyBike" b ON b."id" = t."my_bike_id"
+            WHERE b."user_id" = ${userId}
+              AND t."status" = 'COMPLETED'
+              AND s."type" = 'SPOT'
+              AND s."is_skipped" = false
+            GROUP BY s."touring_id"
+          ) c
+        `
+        ),
+      ]
+    )
 
     return {
       fuelCount,
       touringCount,
+      touringMaxSpotCount: Number(spotRows[0]?.max ?? 0),
       touringDistanceKm: Number(distanceRows[0]?.total ?? 0),
     }
   }

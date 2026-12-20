@@ -932,6 +932,7 @@ enum NotificationType {
 enum AwardCategory {
   FUEL_COUNT // 給油回数
   TOURING_COUNT // ツーリング記録回数
+  TOURING_SPOT // 1回のツーリングで立ち寄ったスポットの数（いちばん多いツーリング）
   TOURING_DISTANCE // ツーリング走行距離（累計）
   BIKE_ODOMETER // 愛車総走行距離（オドメーター）
 }

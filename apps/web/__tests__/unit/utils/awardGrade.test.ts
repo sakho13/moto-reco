@@ -33,6 +33,13 @@ describe('getAwardGrade', () => {
   })
 })
 
+describe('getAwardGrade（段階の少ない指標）', () => {
+  test('5段階の指標は最後の段の手前がゴールドになり、4つの格がそろう', () => {
+    const grades = [1, 2, 3, 4, 5].map((tier) => getAwardGrade(tier, 5))
+    expect(grades).toEqual(['BRONZE', 'BRONZE', 'SILVER', 'GOLD', 'PLATINUM'])
+  })
+})
+
 describe('getAwardGradeOf', () => {
   test('どの指標も最初の段はブロンズ、最後の段はプラチナになる', () => {
     for (const definition of AWARD_DEFINITIONS) {
@@ -42,8 +49,21 @@ describe('getAwardGradeOf', () => {
     }
   })
 
+  test('どの指標にもゴールドの段がある', () => {
+    for (const definition of AWARD_DEFINITIONS) {
+      const grades = definition.tiers.map((t) =>
+        getAwardGradeOf(definition.category, t.tier)
+      )
+      expect(grades).toContain('GOLD')
+    }
+  })
+
   test('給油回数（7段階）の六段はゴールド', () => {
     expect(getAwardGradeOf('FUEL_COUNT', 6)).toBe('GOLD')
+  })
+
+  test('寄り道（5段階）の四段はゴールド', () => {
+    expect(getAwardGradeOf('TOURING_SPOT', 4)).toBe('GOLD')
   })
 })
 

@@ -8,7 +8,7 @@ import { HomePage } from '../../pages/homePage'
  * バッジコレクション（バッジの一覧）E2E テスト
  *
  * @remarks
- * Issue #705。バッジの総数は、ライダーのバッジ19個（給油回数7・ツーリング回数6・
+ * Issue #705。バッジの総数は、ライダーのバッジ24個（給油回数7・ツーリング回数6・寄り道5・
  * ツーリング走行距離6）と、手元にある愛車1台ごとのバッジ6個（愛車総走行距離）の合計。
  */
 test.describe('バッジコレクション', () => {
@@ -19,7 +19,7 @@ test.describe('バッジコレクション', () => {
     await awardBook.goto()
 
     await expect(awardBook.heading).toBeVisible()
-    await expect(awardBook.cover).toContainText(/集めたバッジ\s*0\s*／19/)
+    await expect(awardBook.cover).toContainText(/集めたバッジ\s*0\s*／24/)
     await expect(awardBook.riderSectionHeading).toBeVisible()
     await expect(awardBook.badge('初給油', false)).toBeVisible()
     await expect(awardBook.badge('初ツーリング', false)).toBeVisible()
@@ -44,8 +44,8 @@ test.describe('バッジコレクション', () => {
     const awardBook = new AwardBookPage(page)
     await awardBook.goto()
 
-    // 初給油 + 慣らし完了・五千キロ・一万キロ到達 = 4 / (19 + 6)
-    await expect(awardBook.cover).toContainText(/集めたバッジ\s*4\s*／25/)
+    // 初給油 + 慣らし完了・五千キロ・一万キロ到達 = 4 / (24 + 6)
+    await expect(awardBook.cover).toContainText(/集めたバッジ\s*4\s*／30/)
     await expect(awardBook.badge('初給油', true)).toBeVisible()
     await expect(awardBook.badge('給油の手習い', false)).toBeVisible()
     await expect(

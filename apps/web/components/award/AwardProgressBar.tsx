@@ -3,7 +3,7 @@ import styles from './AwardProgressBar.module.css'
 type Props = {
   /** 進み具合（0〜1） */
   rate: number
-  /** 読み上げ用の名前（例: 次のバッジ「行きつけのスタンド」まで） */
+  /** 読み上げ用の名前（例: 次のバッジ「給油の心得」まで） */
   label: string
 }
 

@@ -28,6 +28,8 @@ export type AwardStatistics = {
     fuelCount: number
     /** 完了したツーリングの回数 */
     touringCount: number
+    /** 1回のツーリングで立ち寄ったスポットの数（完了したツーリングのうち、いちばん多いもの） */
+    touringMaxSpotCount: number
     /** ツーリング走行距離の合計（km） */
     touringDistanceKm: number
   }
@@ -165,6 +167,8 @@ export function getUserStatisticValue(
       return statistics.user.fuelCount
     case 'TOURING_COUNT':
       return statistics.user.touringCount
+    case 'TOURING_SPOT':
+      return statistics.user.touringMaxSpotCount
     case 'TOURING_DISTANCE':
       return statistics.user.touringDistanceKm
     case 'BIKE_ODOMETER':
@@ -184,6 +188,7 @@ export function getBikeStatisticValue(
       return bike.odometerKm
     case 'FUEL_COUNT':
     case 'TOURING_COUNT':
+    case 'TOURING_SPOT':
     case 'TOURING_DISTANCE':
       throw new Error(`愛車ごとの指標ではありません: ${category}`)
   }
