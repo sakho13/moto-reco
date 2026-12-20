@@ -1,10 +1,14 @@
 import {
-  UserPlanHistoryEntity,
   ApiV1Error,
-  IUserPlanHistoryRepository,
-  IUserRepository,
+  type IUserPlanHistoryRepository,
+  type IUserRepository,
+  UserPlanHistoryEntity,
 } from '@repo/shared-domain'
-import { UserId, UserPlan, createUserPlanHistoryId } from '@repo/shared-types'
+import {
+  createUserPlanHistoryId,
+  type UserId,
+  type UserPlan,
+} from '@repo/shared-types'
 
 export class UserPlanService {
   private _userRepository: IUserRepository

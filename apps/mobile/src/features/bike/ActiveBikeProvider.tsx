@@ -1,19 +1,19 @@
 import {
   createContext,
+  type ReactNode,
   useCallback,
   useEffect,
   useMemo,
   useState,
-  type ReactNode,
 } from 'react'
 import useSWR, { type KeyedMutator } from 'swr'
 import type {
   ApiResponseUserBikeList,
   SuccessResponse,
 } from '@repo/shared-types'
-import { selectActiveBike } from './selectActiveBike'
 import { apiClient } from '@/lib/api'
 import { keyValueStorage, STORAGE_KEYS } from '@/lib/keyValueStorage'
+import { selectActiveBike } from './selectActiveBike'
 
 /** 愛車一覧の1台分 */
 export type UserBike = ApiResponseUserBikeList['bikes'][number]

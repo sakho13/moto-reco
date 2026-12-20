@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { TouringPlanSpotType } from '@repo/shared-types'
+import type { TouringPlanSpotType } from '@repo/shared-types'
 import { calculateTouringPlanSpotTimes } from '@/lib/api/server/services/calculateTouringPlanSpotTimes'
 
 type SpotTimeInput = {

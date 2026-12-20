@@ -1,8 +1,8 @@
 'use client'
 
 import { Button } from '@repo/ui/button'
-import styles from './TouringDeleteConfirmModal.module.css'
 import { ModalBase } from '@/components/common/ModalBase'
+import styles from './TouringDeleteConfirmModal.module.css'
 
 interface TouringDeleteConfirmModalProps {
   onCancel: () => void

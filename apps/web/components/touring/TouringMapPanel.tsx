@@ -2,16 +2,16 @@
 
 import { ChevronLeft, ExternalLink, MapPin } from 'lucide-react'
 import { useEffect, useRef } from 'react'
-import styles from './TouringMapPanel.module.css'
-import type { MapPoint } from './TouringRouteMap'
-import TouringRouteMap from './TouringRouteMap'
-import { TouringStone } from './TouringStone'
 import type { Journey, JourneyNode } from '@/lib/utils/touringJourney'
 import {
   formatDuration,
   formatStayTime,
   getStoneShape,
 } from '@/lib/utils/touringJourney'
+import styles from './TouringMapPanel.module.css'
+import type { MapPoint } from './TouringRouteMap'
+import TouringRouteMap from './TouringRouteMap'
+import { TouringStone } from './TouringStone'
 
 type Props = {
   journey: Journey
@@ -94,6 +94,7 @@ export function TouringMapPanel({
     journey.nodes[0]
   const focusedNodeId = focused?.id ?? null
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: フォーカスした地点が変わったときにスクロールする
   useEffect(() => {
     stripRef.current
       ?.querySelector('[aria-pressed="true"]')

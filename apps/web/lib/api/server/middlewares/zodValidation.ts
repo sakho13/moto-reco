@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator'
-import { ZodSchema } from 'zod'
+import type { ZodSchema } from 'zod'
 import { convertZodErrorToApiError } from '../utils/zodErrorHandler'
 
 /**

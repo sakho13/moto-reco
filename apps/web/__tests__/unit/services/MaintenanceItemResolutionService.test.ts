@@ -6,7 +6,7 @@ import {
 import {
   createMyUserBikeId,
   MAINTENANCE_ITEMS_MASTER,
-  MaintenanceType,
+  type MaintenanceType,
 } from '@repo/shared-types'
 
 const myUserBikeId = createMyUserBikeId('bike-1')

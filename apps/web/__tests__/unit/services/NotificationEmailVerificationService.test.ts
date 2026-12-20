@@ -1,9 +1,9 @@
-import { createHash } from 'crypto'
+import { createHash } from 'node:crypto'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import {
   ApiV1Error,
-  INotificationEmailVerificationRepository,
-  IUserRepository,
+  type INotificationEmailVerificationRepository,
+  type IUserRepository,
   NotificationEmailVerificationEntity,
   UserEntity,
 } from '@repo/shared-domain'

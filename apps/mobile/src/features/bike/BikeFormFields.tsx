@@ -4,19 +4,19 @@ import {
   ETC_DEVICE_TYPES,
   type EtcDeviceType,
 } from '@repo/shared-types'
+import { AppTextField } from '@/components/ui/AppTextField'
+import { DateField } from '@/components/ui/DateField'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { useAppTheme } from '@/theme'
 import {
   BIKE_NICKNAME_MAX_LENGTH,
-  sanitizeBikeNumericInput,
   type BikeEditFormErrors,
   type BikeEditFormValues,
   type BikeNumericField,
   type BikeRegisterFormErrors,
   type BikeRegisterFormValues,
+  sanitizeBikeNumericInput,
 } from './bikeForm'
-import { AppTextField } from '@/components/ui/AppTextField'
-import { DateField } from '@/components/ui/DateField'
-import { SegmentedControl } from '@/components/ui/SegmentedControl'
-import { useAppTheme } from '@/theme'
 
 type BikeRegisterFormFieldsProps = {
   values: BikeRegisterFormValues

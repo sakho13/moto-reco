@@ -1,16 +1,16 @@
 'use client'
 
-import { ChevronDown, Motorbike as BikeIcon, Plus } from 'lucide-react'
+import { Motorbike as BikeIcon, ChevronDown, Plus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import useSWR from 'swr'
 import { AccountLimitsValue } from '@repo/shared-domain'
 import { getBikeDisplayMeta, getBikeDisplayName } from '@repo/shared-utils'
 import { Button } from '@repo/ui/button'
-import styles from './BikeSwitcher.module.css'
 import { apiGet } from '@/lib/api/client'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
 import { useAuth } from '@/lib/hooks/useAuth'
+import styles from './BikeSwitcher.module.css'
 
 /**
  * ヘッダーに置くアクティブ車両の表示・切り替え・追加UI

@@ -2,10 +2,10 @@
 
 import 'driver.js/dist/driver.css'
 import {
-  driver,
   type DestroyReason,
-  type DriveStep,
   type Driver,
+  type DriveStep,
+  driver,
   type HookOpts,
   type PopoverDOM,
 } from 'driver.js'
@@ -22,7 +22,6 @@ import {
 import useSWR, { mutate } from 'swr'
 import type { ApiResponseGuideTour } from '@repo/shared-types'
 import { getCurrentDate } from '@repo/shared-utils'
-import styles from './GuideTourProvider.module.css'
 import { trackEvent } from '@/lib/analytics'
 import { apiGet, apiPost } from '@/lib/api/client'
 import {
@@ -32,13 +31,14 @@ import {
   type GuideTourStepData,
 } from '@/lib/guideTour/buildGuideTourSteps'
 import {
-  getGuideTourStepIds,
   type GuideTourStepId,
+  getGuideTourStepIds,
 } from '@/lib/guideTour/guideTourProgress'
 import { useGuideTourProgress } from '@/lib/guideTour/useGuideTourProgress'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { useMediaQuery } from '@/lib/hooks/useMediaQuery'
+import styles from './GuideTourProvider.module.css'
 
 type GuideTourContextType = {
   /** ホームへ移り、使い方の案内を最初から流す */

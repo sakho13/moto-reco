@@ -3,8 +3,8 @@
 import type { ApiResponseMaintenanceLogDetail } from '@repo/shared-types'
 import { MAINTENANCE_ITEMS_MASTER } from '@repo/shared-types'
 import { formatDate } from '@repo/shared-utils'
-import styles from './MaintenanceLogItem.module.css'
 import { ClickableListCard } from '@/components/ClickableListCard'
+import styles from './MaintenanceLogItem.module.css'
 
 type MaintenanceLogItemProps = {
   log: ApiResponseMaintenanceLogDetail

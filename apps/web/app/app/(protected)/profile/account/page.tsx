@@ -9,13 +9,13 @@ import { Button } from '@repo/ui/button'
 import { Checkbox } from '@repo/ui/checkbox'
 import { ErrorMessage } from '@repo/ui/errorMessage'
 import { Textarea } from '@repo/ui/textarea'
-import styles from './page.module.css'
 import { AuthProviderSwitch } from '@/components/AuthProviderSwitch'
 import { ModalBase } from '@/components/common/ModalBase'
 import { trackEvent } from '@/lib/analytics'
 import { apiPost } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useAuth } from '@/lib/hooks/useAuth'
+import styles from './page.module.css'
 
 const PROVIDER_LABEL: Record<string, string> = {
   password: 'メール/パスワード',

@@ -13,9 +13,9 @@ import { ErrorMessage } from '@repo/ui/errorMessage'
 import { FormField } from '@repo/ui/formField'
 import { Input } from '@repo/ui/input'
 import { Select, type SelectOption } from '@repo/ui/select'
+import { ETC_ARTICLE_PATH } from '@/lib/statics'
 import { InfoBox } from './InfoBox'
 import styles from './MyBikeEditForm.module.css'
-import { ETC_ARTICLE_PATH } from '@/lib/statics'
 
 /** ETC車載器の選択肢（空文字は未設定） */
 const ETC_TYPE_OPTIONS: SelectOption[] = [

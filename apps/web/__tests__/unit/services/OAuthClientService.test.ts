@@ -1,6 +1,9 @@
-import { createHash } from 'crypto'
+import { createHash } from 'node:crypto'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
-import { OAuthClientEntity, IOAuthClientRepository } from '@repo/shared-domain'
+import {
+  type IOAuthClientRepository,
+  OAuthClientEntity,
+} from '@repo/shared-domain'
 import { OAuthError } from '@/lib/api/server/errors/OAuthError'
 import { OAuthClientService } from '@/lib/api/server/services/OAuthClientService'
 

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test } from 'vitest'
+import { app } from '@/lib/api/server/app'
 import { createTestUser, testAuthRequired } from '../../helpers/authHelper'
 import { createTestUserBike } from '../../helpers/bikeHelper'
 import {
@@ -10,7 +11,6 @@ import {
   expect404Error,
   expectValidationError,
 } from '../../helpers/validationHelper'
-import { app } from '@/lib/api/server/app'
 
 describe('UserGoods API Endpoints', () => {
   let token: string

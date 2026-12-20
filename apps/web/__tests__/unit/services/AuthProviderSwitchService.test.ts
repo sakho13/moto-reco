@@ -1,8 +1,8 @@
 import { describe, expect, test, vi } from 'vitest'
 import {
   ApiV1Error,
-  IAuthProviderRepository,
-  IFirebaseAccountRepository,
+  type IAuthProviderRepository,
+  type IFirebaseAccountRepository,
   UserEntity,
 } from '@repo/shared-domain'
 import { createUserId, type ProviderType } from '@repo/shared-types'

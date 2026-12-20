@@ -1,8 +1,8 @@
 import {
-  INotificationSettingRepository,
+  type INotificationSettingRepository,
   NotificationSettingEntity,
 } from '@repo/shared-domain'
-import { createUserId, UserId } from '@repo/shared-types'
+import { createUserId, type UserId } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 
 type NotificationSettingRow = {

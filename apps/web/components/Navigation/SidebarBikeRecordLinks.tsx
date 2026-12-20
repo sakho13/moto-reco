@@ -2,13 +2,13 @@
 
 import Link from 'next/link'
 import { getBikeDisplayName } from '@repo/shared-utils'
-import styles from './SidebarBikeRecordLinks.module.css'
 import { FuelIcon } from '@/components/icons/FuelIcon'
 import { TouringIcon } from '@/components/icons/TouringIcon'
 import { WrenchIcon } from '@/components/icons/WrenchIcon'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
 import { useMaintenanceLogCount } from '@/lib/hooks/useMaintenanceLogCount'
 import { formatRecordCount } from '@/lib/recordCount'
+import styles from './SidebarBikeRecordLinks.module.css'
 
 /**
  * サイドバー下部の「○○の記録」（Issue #575「05 画面案 ─ PC」愛車）

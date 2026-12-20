@@ -4,10 +4,10 @@ import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import type { ApiResponseMaintenanceScheduleItem } from '@repo/shared-types'
 import { getCurrentDate } from '@repo/shared-utils'
-import { computeMaintenanceProgressRatio } from './maintenanceProgress'
-import styles from './UpcomingMaintenanceRail.module.css'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
 import { useMaintenanceSchedule } from '@/lib/hooks/useMaintenanceSchedule'
+import { computeMaintenanceProgressRatio } from './maintenanceProgress'
+import styles from './UpcomingMaintenanceRail.module.css'
 
 const DISPLAY_COUNT = 3
 // NO_RECORD/NO_INTERVAL を除いた「算出できた項目」を確実に集められるよう、

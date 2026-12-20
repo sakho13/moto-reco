@@ -2,11 +2,11 @@
 
 import { roundToOneDecimal } from '@repo/shared-domain/fuelLogSheet'
 import { getCurrentDate } from '@repo/shared-utils'
-import styles from './HomeGauges.module.css'
-import { buildMonthlySummary } from './monthlySummary'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
 import { useBikeHistory } from '@/lib/hooks/useBikeHistory'
 import { useFuelInsight } from '@/lib/hooks/useFuelInsight'
+import styles from './HomeGauges.module.css'
+import { buildMonthlySummary } from './monthlySummary'
 
 const DASH = '—'
 

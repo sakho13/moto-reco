@@ -1,27 +1,27 @@
 import {
   createUserWithEmailAndPassword,
+  signOut as firebaseSignOut,
   onAuthStateChanged,
   signInWithEmailAndPassword,
-  signOut as firebaseSignOut,
   type User,
 } from 'firebase/auth'
 import {
   createContext,
+  type ReactNode,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from 'react'
 import { useSWRConfig } from 'swr'
 import { ApiV1Error } from '@repo/shared-domain'
 import type { ApiResponseUserProfile } from '@repo/shared-types'
-import { classifyProfileError, type ProfileOutcome } from './profileOutcome'
 import { apiClient } from '@/lib/api'
 import { getErrorMessage } from '@/lib/errorMessage'
 import { firebaseAuth } from '@/lib/firebase'
 import { keyValueStorage, STORAGE_KEYS } from '@/lib/keyValueStorage'
+import { classifyProfileError, type ProfileOutcome } from './profileOutcome'
 
 /**
  * アプリの認証状態
@@ -32,10 +32,7 @@ import { keyValueStorage, STORAGE_KEYS } from '@/lib/keyValueStorage'
  * - `signedIn`: ログイン済み（アプリ本体を出す）
  */
 export type AuthStatus =
-  | 'initializing'
-  | 'signedOut'
-  | 'needsRegistration'
-  | 'signedIn'
+  'initializing' | 'signedOut' | 'needsRegistration' | 'signedIn'
 
 export type AuthContextValue = {
   status: AuthStatus

@@ -1,9 +1,9 @@
 import { Hono } from 'hono'
 import { prisma } from '@repo/database'
 import {
-  ApiResponseNotificationSetting,
+  type ApiResponseNotificationSetting,
   NotificationSettingUpdateRequestSchema,
-  SuccessResponse,
+  type SuccessResponse,
 } from '@repo/shared-types'
 import { honoAuthMiddleware } from '../../middlewares/honoAuth'
 import { zodValidateJson } from '../../middlewares/zodValidation'

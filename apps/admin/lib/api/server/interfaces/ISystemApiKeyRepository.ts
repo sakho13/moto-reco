@@ -1,4 +1,4 @@
-import { SystemApiKeyEntity } from '../entities/SystemApiKeyEntity'
+import type { SystemApiKeyEntity } from '../entities/SystemApiKeyEntity'
 
 export interface ISystemApiKeyRepository {
   /**

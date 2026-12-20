@@ -2,9 +2,9 @@ import { Prisma } from '@repo/database'
 import {
   FuelEfficiencyCalculationService,
   FuelInsightEntity,
-  IFuelInsightRepository,
+  type IFuelInsightRepository,
 } from '@repo/shared-domain'
-import { FuelInsightPeriod, MyUserBikeId } from '@repo/shared-types'
+import type { FuelInsightPeriod, MyUserBikeId } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 
 type FuelInsightSourceRow = {
@@ -24,8 +24,6 @@ const buildPeriodCondition = (period: FuelInsightPeriod) => {
       return Prisma.sql`AND "refueled_at" >= NOW() - INTERVAL '6 months'`
     case 'past-year':
       return Prisma.sql`AND "refueled_at" >= NOW() - INTERVAL '1 year'`
-    case 'all':
-    case 'last-5':
     default:
       return Prisma.empty
   }

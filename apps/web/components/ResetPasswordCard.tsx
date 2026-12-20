@@ -1,14 +1,14 @@
 'use client'
 
 import Link from 'next/link'
-import { FormEvent, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
 import { ErrorMessage } from '@repo/ui/errorMessage'
 import { FormField } from '@repo/ui/formField'
 import { Input } from '@repo/ui/input'
-import styles from './ResetPasswordCard.module.css'
 import { useAuth } from '@/lib/hooks/useAuth'
+import styles from './ResetPasswordCard.module.css'
 
 export function ResetPasswordCard() {
   const { requestPasswordReset } = useAuth()

@@ -4,20 +4,20 @@ import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import {
-  ETC_DEVICE_TYPE_LABELS,
   type ApiResponseUserBikeDetail,
+  ETC_DEVICE_TYPE_LABELS,
 } from '@repo/shared-types'
 import {
   formatDate,
+  getBikeDisplayName,
   getCurrentDate,
   isUnsetDate,
-  getBikeDisplayName,
 } from '@repo/shared-utils'
 import { Button } from '@repo/ui/button'
-import styles from './BikeHeroSection.module.css'
-import { MyBikeEditModal } from './MyBikeEditModal'
 import { EditIcon } from '@/components/icons/EditIcon'
 import { ETC_ARTICLE_PATH } from '@/lib/statics'
+import styles from './BikeHeroSection.module.css'
+import { MyBikeEditModal } from './MyBikeEditModal'
 
 const UNSET = '未設定'
 

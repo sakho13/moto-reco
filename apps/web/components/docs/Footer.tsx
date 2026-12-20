@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import styles from './Footer.module.css'
 import { GOOGLE_QA_FORM_URL } from '@/lib/statics'
+import styles from './Footer.module.css'
 
 export function Footer() {
   const pathname = usePathname()

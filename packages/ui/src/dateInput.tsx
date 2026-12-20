@@ -1,2 +1,2 @@
-export { DateInput } from './DateInput/dateInput'
 export type { DateInputProps } from './DateInput/dateInput'
+export { DateInput } from './DateInput/dateInput'

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native'
-import { SafeAreaView, type Edge } from 'react-native-safe-area-context'
+import { type Edge, SafeAreaView } from 'react-native-safe-area-context'
 import { useAppTheme } from '@/theme'
 
 type FormScreenProps = {

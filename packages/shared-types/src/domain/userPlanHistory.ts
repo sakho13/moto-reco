@@ -1,5 +1,4 @@
-import type { UserId } from './user'
-import type { UserPlan } from './user'
+import type { UserId, UserPlan } from './user'
 
 export type UserPlanHistoryId = string & { readonly brand: unique symbol }
 export const createUserPlanHistoryId = (id: string): UserPlanHistoryId =>

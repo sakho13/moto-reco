@@ -6,12 +6,12 @@ import { ApiV1Error } from '@repo/shared-domain'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
 import { ErrorMessage } from '@repo/ui/errorMessage'
-import styles from './page.module.css'
 import { MaintenanceReminderSettingForm } from '@/components/notification-setting/MaintenanceReminderSettingForm'
 import { apiGet } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useCanUseMaintenanceReminder } from '@/lib/hooks/useCanUseMaintenanceReminder'
 import { useNotificationSetting } from '@/lib/hooks/useNotificationSetting'
+import styles from './page.module.css'
 
 function NotificationSettingsPage() {
   const router = useRouter()

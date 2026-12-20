@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import { DEFAULT_NOTIFICATION_SETTING } from '@repo/shared-types'
+import { app } from '@/lib/api/server/app'
 import {
   createGuestUser,
   createTestUser,
   testAuthRequired,
 } from '../../helpers/authHelper'
 import { expectValidationError } from '../../helpers/validationHelper'
-import { app } from '@/lib/api/server/app'
 
 const URL = '/api/v1/user/notification-settings'
 

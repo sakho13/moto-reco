@@ -4,10 +4,10 @@ import { useParams, useRouter } from 'next/navigation'
 import useSWR from 'swr'
 import { ApiV1Error } from '@repo/shared-domain'
 import { Button } from '@repo/ui/button'
-import styles from './page.module.css'
 import { TouringPlanList } from '@/components/touring/TouringPlanList'
 import { apiGet } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
+import styles from './page.module.css'
 
 function TouringPlansPage() {
   const params = useParams()

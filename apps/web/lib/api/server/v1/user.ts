@@ -3,23 +3,23 @@ import { prisma } from '@repo/database'
 import { EmailService, EmailType, ResendEmailRepository } from '@repo/email'
 import { ApiV1Error } from '@repo/shared-domain'
 import {
-  ApiResponseGuideTour,
-  ApiResponseNotificationEmailVerify,
-  ApiResponseUserProfile,
-  ApiResponseUserPlanHistory,
-  ApiResponseUserAuthProviderSwitch,
-  ApiResponseUserQuit,
-  ApiResponseUserRecover,
+  type ApiResponseGuideTour,
+  type ApiResponseNotificationEmailVerify,
+  type ApiResponseUserAuthProviderSwitch,
+  type ApiResponseUserPlanHistory,
+  type ApiResponseUserProfile,
+  type ApiResponseUserQuit,
+  type ApiResponseUserRecover,
   ChangePlanRequestSchema,
+  createUserId,
   GuestRegisterRequestSchema,
   NotificationEmailVerifyRequestSchema,
-  SuccessResponse,
+  type SuccessResponse,
   UserAuthProviderSwitchRequestSchema,
-  UserAuthRecoverRequestSchema,
   UserAuthQuitRequestSchema,
+  UserAuthRecoverRequestSchema,
   UserAuthRegisterRequestSchema,
   UserProfilePatchRequestSchema,
-  createUserId,
 } from '@repo/shared-types'
 import { getCurrentDate } from '@repo/shared-utils'
 import { honoAuthMiddleware } from '../middlewares/honoAuth'
@@ -225,7 +225,7 @@ user.post(
   zodValidateJson(UserAuthRegisterRequestSchema),
   async (c) => {
     const authHeader = c.req.header('Authorization')
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!authHeader?.startsWith('Bearer ')) {
       throw new ApiV1Error('AUTH_FAILED', '認証トークンが提供されていません')
     }
 
@@ -482,7 +482,7 @@ user.post(
   zodValidateJson(GuestRegisterRequestSchema),
   async (c) => {
     const authHeader = c.req.header('Authorization')
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!authHeader?.startsWith('Bearer ')) {
       throw new ApiV1Error('AUTH_FAILED', '認証トークンが提供されていません')
     }
 

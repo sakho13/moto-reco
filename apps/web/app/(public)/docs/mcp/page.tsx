@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Tabs } from '@repo/ui/tabs'
-import styles from './page.module.css'
 import { APP_NAME, SITE_URL } from '@/lib/statics'
+import styles from './page.module.css'
 
 export const metadata: Metadata = {
   title: `MCP セットアップ`,

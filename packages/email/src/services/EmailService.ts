@@ -1,4 +1,4 @@
-import { EmailType, type EmailPayloadByType } from '../domain/email'
+import { type EmailPayloadByType, EmailType } from '../domain/email'
 import type { EmailRepository } from '../interfaces/EmailRepository'
 import { MaintenanceReminderEmail } from '../templates/MaintenanceReminderEmail'
 import { NotificationEmailVerificationEmail } from '../templates/NotificationEmailVerificationEmail'

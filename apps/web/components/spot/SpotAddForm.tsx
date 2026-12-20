@@ -13,9 +13,9 @@ import { FormField } from '@repo/ui/formField'
 import { Input } from '@repo/ui/input'
 import { toast } from '@repo/ui/sonner'
 import { Textarea } from '@repo/ui/textarea'
-import styles from './SpotAddForm.module.css'
 import { LocationPickerModal } from '@/components/map/LocationPickerModal'
 import { apiPost } from '@/lib/api/client'
+import styles from './SpotAddForm.module.css'
 
 type SpotAddFormProps = {
   bikeId: string

@@ -2,19 +2,19 @@
 
 import { useMemo } from 'react'
 import {
-  LineChart,
+  CartesianGrid,
   Line,
+  LineChart,
+  ReferenceDot,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
   XAxis,
   YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  ReferenceLine,
-  ReferenceDot,
 } from 'recharts'
 import type { ApiResponseFuelLogDetail } from '@repo/shared-types'
 import type { FuelChartDataPoint } from './fuelChartTypes'
-import { prepareChartData, calculateFuelStats } from './fuelChartUtils'
+import { calculateFuelStats, prepareChartData } from './fuelChartUtils'
 import styles from './fuelEfficiencyChart.module.css'
 
 export interface FuelEfficiencyChartProps {
@@ -36,7 +36,7 @@ interface CustomTooltipProps {
  * カスタムツールチップコンポーネント
  */
 const CustomTooltip = ({ active, payload }: CustomTooltipProps) => {
-  if (!active || !payload || !payload.length || !payload[0]) {
+  if (!active || !payload?.length || !payload[0]) {
     return null
   }
 

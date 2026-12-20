@@ -9,12 +9,12 @@ import {
   useState,
 } from 'react'
 import useSWR from 'swr'
-import { apiGet } from '../api/client'
-import { useAuth } from '../hooks/useAuth'
 import type {
   ActiveBikeContextType,
   ActiveBikeSummary,
 } from '@/types/activeBike'
+import { apiGet } from '../api/client'
+import { useAuth } from '../hooks/useAuth'
 
 export const ActiveBikeContext = createContext<
   ActiveBikeContextType | undefined

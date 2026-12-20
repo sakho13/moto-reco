@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import styles from './page.module.css'
 import { FeatureVideo } from '@/components/lp/FeatureVideo'
 import { APP_NAME, SITE_URL } from '@/lib/statics'
+import styles from './page.module.css'
 
 export const metadata: Metadata = {
   title: `このアプリについて`,

@@ -1,18 +1,18 @@
 import {
-  signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
-  signInWithPopup,
-  sendPasswordResetEmail,
-  GoogleAuthProvider,
   EmailAuthProvider,
+  signInAnonymously as firebaseSignInAnonymously,
+  signOut as firebaseSignOut,
+  GoogleAuthProvider,
   linkWithPopup,
   reauthenticateWithCredential,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  type User,
+  type UserCredential,
   unlink,
   updatePassword,
-  signOut as firebaseSignOut,
-  signInAnonymously as firebaseSignInAnonymously,
-  type UserCredential,
-  type User,
 } from 'firebase/auth'
 import { getFirebaseAuth } from './config'
 

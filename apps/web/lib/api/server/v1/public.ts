@@ -1,13 +1,13 @@
 import { Hono } from 'hono'
 import { prisma } from '@repo/database'
-import {
+import type {
   ApiResponseMopedTestQuestionSet,
   ApiResponseReleaseNoteList,
   SuccessResponse,
 } from '@repo/shared-types'
+import { getMopedTestQuestionSet } from '@/lib/moped-test/questions'
 import { PrismaAnnouncementRepository } from '../repositories/PrismaAnnouncementRepository'
 import { AnnouncementService } from '../services/AnnouncementService'
-import { getMopedTestQuestionSet } from '@/lib/moped-test/questions'
 
 const publicRoute = new Hono()
 

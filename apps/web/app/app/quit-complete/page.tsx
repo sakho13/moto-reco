@@ -1,7 +1,7 @@
 'use client'
 
-import authLayoutStyles from '../(auth)/layout.module.css'
 import { QuitCompleteCard } from '@/components/QuitCompleteCard'
+import authLayoutStyles from '../(auth)/layout.module.css'
 
 /**
  * 退会手続き完了ページ

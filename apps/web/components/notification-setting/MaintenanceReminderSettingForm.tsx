@@ -5,17 +5,17 @@ import { useState } from 'react'
 import { ApiV1Error } from '@repo/shared-domain'
 import {
   DEFAULT_NOTIFICATION_SETTING,
+  type MaintenanceReminderSetting,
   NOTIFICATION_SETTING_RANGE,
   NotificationSettingUpdateRequestSchema,
-  type MaintenanceReminderSetting,
 } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
 import { ErrorMessage } from '@repo/ui/errorMessage'
 import { toast } from '@repo/ui/sonner'
-import styles from './MaintenanceReminderSettingForm.module.css'
-import { NotificationSwitch } from './NotificationSwitch'
 import { IntervalDial } from '@/components/maintenance-setting/IntervalDial'
 import { updateNotificationSetting } from '@/lib/hooks/useNotificationSetting'
+import styles from './MaintenanceReminderSettingForm.module.css'
+import { NotificationSwitch } from './NotificationSwitch'
 
 type MaintenanceReminderSettingFormProps = {
   setting: MaintenanceReminderSetting

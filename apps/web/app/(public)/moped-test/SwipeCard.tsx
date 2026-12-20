@@ -216,7 +216,7 @@ export function SwipeCard({
         <h2 className={styles.questionStatement}>{question.statement}</h2>
 
         {question.imagePath && (
-          // eslint-disable-next-line @next/next/no-img-element
+          // biome-ignore lint/performance/noImgElement: 画像 URL を next/image を通さずに表示する
           <img
             src={`/${question.imagePath}`}
             alt="問題の図"

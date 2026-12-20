@@ -1,11 +1,11 @@
 'use client'
 
+import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
+import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
 import styles from './MobileNavigation.module.css'
 import { NavigationButton } from './NavigationButton'
 import { navigationItems } from './navigationItems'
 import { RecordButton } from './RecordButton'
-import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
-import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
 
 export function MobileNavigation() {
   const [homeItem, myBikeItem] = navigationItems

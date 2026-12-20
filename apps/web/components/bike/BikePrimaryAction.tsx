@@ -3,10 +3,10 @@
 import { useState } from 'react'
 import { mutate } from 'swr'
 import { Button } from '@repo/ui/button'
-import styles from './BikePrimaryAction.module.css'
 import { FuelLogRegisterModal } from '@/components/fuel-log/FuelLogRegisterModal'
 import { FuelIcon } from '@/components/icons/FuelIcon'
 import { GUEST_ACCOUNT_LIMITS } from '@/lib/statics'
+import styles from './BikePrimaryAction.module.css'
 
 type Props = {
   bikeId: string

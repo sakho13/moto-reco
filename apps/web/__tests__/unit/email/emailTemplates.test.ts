@@ -18,7 +18,7 @@ const buildService = () => {
 }
 
 const sentHtml = (send: ReturnType<typeof vi.fn>): string =>
-  (send.mock.calls[0]?.[0] as { html: string }).html
+  (send.mock.calls[0]?.[0] as { html: string } | undefined)?.html ?? ''
 
 const sentMessage = (
   send: ReturnType<typeof vi.fn>

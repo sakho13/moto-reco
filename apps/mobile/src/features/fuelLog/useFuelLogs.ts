@@ -2,8 +2,8 @@ import { useCallback } from 'react'
 import useSWRInfinite from 'swr/infinite'
 import type { ApiResponseFuelLogList } from '@repo/shared-types'
 import {
-  fetchFuelLogPage,
   FUEL_LOG_PAGE_SIZE,
+  fetchFuelLogPage,
   getFuelLogPagePath,
 } from './fuelLogApi'
 

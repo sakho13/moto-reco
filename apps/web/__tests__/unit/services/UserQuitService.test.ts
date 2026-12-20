@@ -1,14 +1,14 @@
-import { createHash } from 'crypto'
+import { createHash } from 'node:crypto'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import {
+  ApiV1Error,
+  type IUserQuitRepository,
+  type IUserRepository,
   UserEntity,
   UserQuitEntity,
-  ApiV1Error,
-  IUserQuitRepository,
-  IUserRepository,
 } from '@repo/shared-domain'
 import { createUserId, createUserQuitId } from '@repo/shared-types'
-import { PrismaAuthProviderRepository } from '@/lib/api/server/repositories/PrismaAuthProviderRepository'
+import type { PrismaAuthProviderRepository } from '@/lib/api/server/repositories/PrismaAuthProviderRepository'
 import { UserQuitService } from '@/lib/api/server/services/UserQuitService'
 
 const buildUserEntity = (

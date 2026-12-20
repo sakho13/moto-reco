@@ -1,4 +1,4 @@
-import { ThemeTokens } from './type'
+import type { ThemeTokens } from './type'
 
 export const themeNames = ['default'] as const
 

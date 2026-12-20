@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
-import { MopedTestClient } from './MopedTestClient'
 import { SITE_URL } from '@/lib/statics'
+import { MopedTestClient } from './MopedTestClient'
 
 export const metadata: Metadata = {
   title: '原付免許試験の練習問題',

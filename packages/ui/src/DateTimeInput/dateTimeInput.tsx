@@ -1,12 +1,10 @@
 'use client'
 
-import { type InputHTMLAttributes, forwardRef } from 'react'
+import { forwardRef, type InputHTMLAttributes } from 'react'
 import { Input, type InputProps } from '../Input/input'
 
-export interface DateTimeInputProps extends Omit<
-  InputHTMLAttributes<HTMLInputElement>,
-  'type' | 'step'
-> {
+export interface DateTimeInputProps
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'step'> {
   /**
    * 時間の刻み幅（分単位）。ブラウザのUI上で選択できる時間の間隔に影響する。
    * @default 1

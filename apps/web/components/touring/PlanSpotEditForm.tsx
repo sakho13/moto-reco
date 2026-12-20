@@ -13,12 +13,12 @@ import { Input } from '@repo/ui/input'
 import { Select } from '@repo/ui/select'
 import { toast } from '@repo/ui/sonner'
 import { Textarea } from '@repo/ui/textarea'
-import styles from './PlanSpotEditForm.module.css'
 import { LocationPickerModal } from '@/components/map/LocationPickerModal'
 import { SpotDeleteConfirmModal } from '@/components/spot/SpotDeleteConfirmModal'
 import { trackEvent } from '@/lib/analytics'
 import { apiDelete, apiPatch } from '@/lib/api/client'
 import { buildGoogleMapsTwoPointUrl } from '@/lib/utils/googleMaps'
+import styles from './PlanSpotEditForm.module.css'
 
 interface PlanSpotEditFormProps {
   bikeId: string

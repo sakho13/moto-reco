@@ -1,19 +1,19 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import {
-  MyUserBikeEntity,
+  ApiV1Error,
+  type IMyUserBikeRepository,
+  type ISpotRepository,
+  type ITouringRepository,
+  type MyUserBikeEntity,
   SpotEntity,
   TouringEntity,
-  ApiV1Error,
-  IMyUserBikeRepository,
-  ISpotRepository,
-  ITouringRepository,
 } from '@repo/shared-domain'
 import {
   createMyUserBikeId,
   createSpotId,
   createTouringId,
   createUserId,
-  Spot,
+  type Spot,
 } from '@repo/shared-types'
 import { SpotService } from '@/lib/api/server/services/SpotService'
 

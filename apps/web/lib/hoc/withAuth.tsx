@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, type ComponentType } from 'react'
+import { type ComponentType, useEffect, useRef } from 'react'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { buildLoginPath } from '@/lib/utils/loginPath'
 

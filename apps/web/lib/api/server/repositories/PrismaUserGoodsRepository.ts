@@ -1,8 +1,8 @@
-import { Prisma } from '@repo/database'
+import type { Prisma } from '@repo/database'
 import {
+  type IUserGoodsRepository,
   UserGoodsEntity,
-  IUserGoodsRepository,
-  UserGoodsSearchParams,
+  type UserGoodsSearchParams,
 } from '@repo/shared-domain'
 import {
   createCompanyId,
@@ -10,8 +10,8 @@ import {
   createMyUserBikeId,
   createUserGoodsId,
   createUserId,
-  UserGoodsId,
-  UserId,
+  type UserGoodsId,
+  type UserId,
 } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

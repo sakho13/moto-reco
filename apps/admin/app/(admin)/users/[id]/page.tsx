@@ -8,11 +8,11 @@ import {
   Form,
   Input,
   Modal,
+  message,
   Select,
   Table,
   Tag,
   Typography,
-  message,
 } from 'antd'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -110,6 +110,7 @@ export default function UserShowPage() {
     }
   }
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: fetchHistories は毎回作り直されるため、対象ユーザーが変わったときだけ取得する
   useEffect(() => {
     if (isUser && userId) {
       void fetchHistories(userId)

@@ -1,10 +1,10 @@
-export { EmailService } from './services/EmailService'
-export { ResendEmailRepository } from './repositories/ResendEmailRepository'
-export { EmailType } from './domain/email'
 export type {
-  EmailType as EmailTypeValue,
   EmailPayloadByType,
+  EmailType as EmailTypeValue,
   MaintenanceReminderEmailBike,
   MaintenanceReminderEmailItem,
   MaintenanceReminderEmailPayload,
 } from './domain/email'
+export { EmailType } from './domain/email'
+export { ResendEmailRepository } from './repositories/ResendEmailRepository'
+export { EmailService } from './services/EmailService'

@@ -1,5 +1,5 @@
 import { SystemApiKeyEntity } from '../entities/SystemApiKeyEntity'
-import { ISystemApiKeyRepository } from '../interfaces/ISystemApiKeyRepository'
+import type { ISystemApiKeyRepository } from '../interfaces/ISystemApiKeyRepository'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 
 export class PrismaSystemApiKeyRepository

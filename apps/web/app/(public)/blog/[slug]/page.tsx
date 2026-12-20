@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { BlogToc } from './BlogToc'
-import styles from './page.module.css'
 import { parseHeadings } from '@/lib/blog/toc'
 import { getBlogBySlug } from '@/lib/microcms/blog'
 import { APP_NAME, SITE_URL } from '@/lib/statics'
+import { BlogToc } from './BlogToc'
+import styles from './page.module.css'
 
 export const revalidate = 300
 
@@ -104,6 +104,7 @@ export default async function BlogDetailPage({ params }: Props) {
 
         <div
           className={styles.content}
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: microCMS で管理者が書いた記事本文の HTML を表示する
           dangerouslySetInnerHTML={{ __html: contentHtml }}
         />
       </article>

@@ -1,7 +1,7 @@
 import type { ProviderType } from '@repo/shared-types'
 import { toast } from '@repo/ui/sonner'
-import { unlinkProvidersExcept, type SwitchableProviderId } from './auth'
 import { apiPut } from '@/lib/api/client'
+import { type SwitchableProviderId, unlinkProvidersExcept } from './auth'
 
 /** ログインに使える認証方式 */
 export type LoginProviderType = Extract<

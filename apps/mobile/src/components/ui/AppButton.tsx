@@ -1,11 +1,11 @@
 import {
   ActivityIndicator,
   Pressable,
+  type PressableProps,
   StyleSheet,
   Text,
-  type PressableProps,
 } from 'react-native'
-import { FONTS, useAppTheme, type AppTheme } from '@/theme'
+import { type AppTheme, FONTS, useAppTheme } from '@/theme'
 
 type ButtonVariant = 'primary' | 'secondary' | 'danger'
 

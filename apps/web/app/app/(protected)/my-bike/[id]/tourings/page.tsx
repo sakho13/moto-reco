@@ -9,12 +9,12 @@ import type {
   SuccessResponse,
 } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
-import styles from './page.module.css'
 import { InfoBox } from '@/components/bike/InfoBox'
 import { TouringLedgerSection } from '@/components/bike/TouringLedgerSection'
 import { TouringListSection } from '@/components/touring/TouringListSection'
 import { authenticatedFetch } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
+import styles from './page.module.css'
 
 function TouringsPage() {
   const params = useParams()

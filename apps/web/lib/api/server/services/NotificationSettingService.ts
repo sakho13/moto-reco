@@ -1,8 +1,8 @@
 import {
   ApiV1Error,
-  INotificationSettingRepository,
+  type INotificationSettingRepository,
   NotificationSettingEntity,
-  UserEntity,
+  type UserEntity,
 } from '@repo/shared-domain'
 import type { NotificationSetting, UserId } from '@repo/shared-types'
 

@@ -3,10 +3,10 @@
 import type { AuthProvider } from '@refinedev/core'
 import {
   GoogleAuthProvider,
+  onAuthStateChanged,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
-  onAuthStateChanged,
   type User,
 } from 'firebase/auth'
 import { getFirebaseAuth } from '@/lib/firebase/config'

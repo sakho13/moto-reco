@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'vitest'
 import { prisma } from '@repo/database'
 import { MAINTENANCE_ITEMS_MASTER } from '@repo/shared-types'
+import { app } from '@/lib/api/server/app'
+import { mcpApp } from '@/lib/api/server/mcpApp'
 import { createGuestUser, createTestUser } from '../helpers/authHelper'
 import { createTestUserBike } from '../helpers/bikeHelper'
 import { createTestMaintenanceLog } from '../helpers/maintenanceLogHelper'
 import { issueTestMcpAccessToken, setTestUserPlan } from '../helpers/mcpHelper'
 import { createTestSpot, createTestTouring } from '../helpers/touringHelper'
-import { app } from '@/lib/api/server/app'
-import { mcpApp } from '@/lib/api/server/mcpApp'
 
 async function postMcp(body: unknown, accessToken?: string) {
   return mcpApp.request('/api/mcp', {

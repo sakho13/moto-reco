@@ -1,5 +1,5 @@
-import { createHash, randomBytes } from 'crypto'
-import { SystemApiKeyEntity } from '../entities/SystemApiKeyEntity'
+import { createHash, randomBytes } from 'node:crypto'
+import type { SystemApiKeyEntity } from '../entities/SystemApiKeyEntity'
 import type { ISystemApiKeyRepository } from '../interfaces/ISystemApiKeyRepository'
 
 export type GeneratedSystemApiKey = {
@@ -63,7 +63,7 @@ export class SystemApiKeyService {
   async verifyApiKey(fullKey: string): Promise<boolean> {
     const keyHash = createHash('sha256').update(fullKey).digest('hex')
     const apiKey = await this._systemApiKeyRepository.findByKeyHash(keyHash)
-    if (!apiKey || !apiKey.isActive) return false
+    if (!apiKey?.isActive) return false
 
     await this._systemApiKeyRepository.touchLastUsedAt(apiKey.id, new Date())
     return true

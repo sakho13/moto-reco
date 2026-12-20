@@ -1,8 +1,8 @@
-import { createHash, randomBytes } from 'crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import {
   ApiV1Error,
-  INotificationEmailVerificationRepository,
-  IUserRepository,
+  type INotificationEmailVerificationRepository,
+  type IUserRepository,
   NotificationEmailVerificationEntity,
 } from '@repo/shared-domain'
 import {
@@ -128,7 +128,7 @@ export class NotificationEmailVerificationService {
       hashToken(token)
     )
 
-    if (!verification || !verification.isUsableAt(now)) {
+    if (!verification?.isUsableAt(now)) {
       throw new ApiV1Error('INVALID_REQUEST', INVALID_TOKEN_MESSAGE)
     }
 

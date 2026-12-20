@@ -2,10 +2,10 @@ import { Hono } from 'hono'
 import { prisma } from '@repo/database'
 import { GoodsModelSearchParams } from '@repo/shared-domain'
 import {
-  ApiResponseGoodsManufacturer,
-  ApiResponseGoodsModelSearch,
+  type ApiResponseGoodsManufacturer,
+  type ApiResponseGoodsModelSearch,
   GoodsModelSearchQuerySchema,
-  SuccessResponse,
+  type SuccessResponse,
 } from '@repo/shared-types'
 import { honoAdminMiddleware } from '../middlewares/honoAdmin'
 import { honoAuthMiddleware } from '../middlewares/honoAuth'

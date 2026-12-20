@@ -1,4 +1,4 @@
-import { EmailType, type EmailPayloadByType } from '@repo/email'
+import { type EmailPayloadByType, EmailType } from '@repo/email'
 import {
   MaintenanceItemResolutionService,
   MaintenanceReminderEvaluationService,

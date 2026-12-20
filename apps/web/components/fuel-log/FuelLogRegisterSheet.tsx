@@ -7,16 +7,16 @@ import {
   buildPreviousFuelLogQuery,
   calculateFuelEfficiencyComparison,
   calculateLiveGauges,
+  FUEL_EFFICIENCY_STATUS_MESSAGES,
   formatFuelEfficiencyComparisonNote,
   formatIntegerDisplay,
   formatPreviousStubHeading,
   formatRefueledAtChipLabel,
-  FUEL_EFFICIENCY_STATUS_MESSAGES,
+  type NumericFieldConstraints,
   parseFieldNumber,
   resolveSubmitPreviousMileage,
   sanitizeNumericInput,
   shouldUpdateTotalMileage,
-  type NumericFieldConstraints,
 } from '@repo/shared-domain/fuelLogSheet'
 import { getNowLocalDateTimeString } from '@repo/shared-utils'
 import { Button } from '@repo/ui/button'
@@ -25,9 +25,9 @@ import { ErrorMessage } from '@repo/ui/errorMessage'
 import { FormField } from '@repo/ui/formField'
 import { Textarea } from '@repo/ui/textarea'
 import { ToggleSection } from '@repo/ui/toggleSection'
+import { fetchPreviousFuelLog } from '@/lib/api/fuelLogs'
 import styles from './FuelLogRegisterSheet.module.css'
 import { NumericKeypad } from './NumericKeypad'
-import { fetchPreviousFuelLog } from '@/lib/api/fuelLogs'
 
 export interface FuelLogRegisterSheetSubmitValues {
   refueledAt: string
@@ -166,6 +166,7 @@ export function FuelLogRegisterSheet({
   // isDesktop の判定はマウント後（useEffect）に確定するため、モバイル/PCで
   // JSXツリーが丸ごと入れ替わる（＝inputのDOMノードが作り直される）と
   // フォーカスが失われる。isDesktop の確定・変化のたびに再フォーカスする。
+  // biome-ignore lint/correctness/useExhaustiveDependencies: isDesktop の確定・変化のたびに再フォーカスする
   useEffect(() => {
     mileageRef.current?.focus()
   }, [isDesktop])

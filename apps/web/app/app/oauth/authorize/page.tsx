@@ -6,11 +6,11 @@ import { ApiV1Error } from '@repo/shared-domain'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
 import { ErrorMessage } from '@repo/ui/errorMessage'
-import authLayoutStyles from '../../(auth)/layout.module.css'
 import { apiPost } from '@/lib/api/client'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { APP_NAME } from '@/lib/statics'
 import { buildLoginPath } from '@/lib/utils/loginPath'
+import authLayoutStyles from '../../(auth)/layout.module.css'
 
 // Firebase認証状態を使用するため、動的レンダリングを強制
 export const dynamic = 'force-dynamic'

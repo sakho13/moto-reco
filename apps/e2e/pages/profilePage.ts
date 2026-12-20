@@ -128,10 +128,12 @@ export class AccountPage {
     this.quitNotificationSettingsLink = this.quitModal.getByRole('link', {
       name: '通知設定を開く',
     })
-    this.quitReasonInput =
-      this.quitModal.getByPlaceholder('退会理由を入力してください')
-    this.quitRecoveryNotice =
-      this.quitModal.getByText('案内メールが届かない場合は復帰できず')
+    this.quitReasonInput = this.quitModal.getByPlaceholder(
+      '退会理由を入力してください'
+    )
+    this.quitRecoveryNotice = this.quitModal.getByText(
+      '案内メールが届かない場合は復帰できず'
+    )
     this.quitAcknowledgeCheckbox = this.quitModal.getByRole('checkbox', {
       name: '上記を理解しました',
     })

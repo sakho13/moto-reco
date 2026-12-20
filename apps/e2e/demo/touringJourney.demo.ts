@@ -3,7 +3,7 @@ import { registerTestBike } from '../helpers/bikeHelper'
 import { registerTestSpot, updateTestSpot } from '../helpers/spotHelper'
 import { registerTestTouring } from '../helpers/touringHelper'
 import { TouringDetailPage } from '../pages/touringDetailPage'
-import { test, expect } from './demoFixtures'
+import { expect, test } from './demoFixtures'
 import { recordScene } from './recording'
 import { pause, prepareStage, smoothScrollToCenter } from './stage'
 

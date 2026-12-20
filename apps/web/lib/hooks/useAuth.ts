@@ -1,8 +1,8 @@
 'use client'
 
 import { useContext } from 'react'
-import { AuthContext } from '../contexts/AuthContext'
 import type { AuthContextType } from '@/types/auth'
+import { AuthContext } from '../contexts/AuthContext'
 
 /**
  * 認証コンテキストを使用するカスタムフック

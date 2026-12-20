@@ -8,10 +8,10 @@ import type {
   SuccessResponse,
 } from '@repo/shared-types'
 import { isUnsetDate } from '@repo/shared-utils'
-import { MyBikeEditForm, type MyBikeEditFormData } from './MyBikeEditForm'
 import { ModalBase } from '@/components/common/ModalBase'
 import { trackEvent } from '@/lib/analytics'
-import { authenticatedFetch, apiPatch } from '@/lib/api/client'
+import { apiPatch, authenticatedFetch } from '@/lib/api/client'
+import { MyBikeEditForm, type MyBikeEditFormData } from './MyBikeEditForm'
 
 interface MyBikeEditModalProps {
   bikeId: string
@@ -53,6 +53,7 @@ export function MyBikeEditModal({
     }
   )
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: toDateInputValue は毎回作り直されるため、data が変わったときだけ初期値を作る
   useEffect(() => {
     if (!data) return
     setInitialData({
