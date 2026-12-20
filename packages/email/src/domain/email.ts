@@ -52,6 +52,8 @@ export type MaintenanceReminderEmailPayload = {
   to: string
   userName: string
   bikes: MaintenanceReminderEmailBike[]
+  /** ログインせずにメールを止めるためのトークン（`UnsubscribeTokenService` で発行する） */
+  unsubscribeToken: string
 }
 
 export type EmailPayloadByType = {
@@ -65,4 +67,6 @@ export type EmailMessage = {
   to: string
   subject: string
   html: string
+  /** メールに付ける追加のヘッダー */
+  headers?: Record<string, string>
 }

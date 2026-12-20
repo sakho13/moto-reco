@@ -15,4 +15,12 @@ export interface INotificationSettingRepository {
   upsert(
     notificationSetting: NotificationSettingEntity
   ): Promise<NotificationSettingEntity>
+
+  /**
+   * メンテナンス通知のメールだけをオフにする
+   *
+   * @remarks
+   * ほかの項目は変えない。保存していなければ、メール以外を既定値にして保存する。
+   */
+  stopMaintenanceReminderEmail(userId: UserId): Promise<void>
 }

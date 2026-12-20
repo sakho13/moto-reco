@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 const requireSystemApiKey = vi.fn()
 const run = vi.fn()
@@ -8,7 +8,8 @@ vi.mock('@/lib/api/systemApiKeyAuth', () => ({
   requireSystemApiKey: (request: NextRequest) => requireSystemApiKey(request),
 }))
 vi.mock('@repo/database', () => ({ prisma: {} }))
-vi.mock('@repo/email', () => ({
+vi.mock('@repo/email', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@repo/email')>()),
   EmailService: class {},
   ResendEmailRepository: class {},
 }))
@@ -59,6 +60,10 @@ describe('POST /api/internal/maintenance-reminders', () => {
     )
   })
 
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   test('システムAPIキーの認証に失敗したら401を返し、バッチを動かさない', async () => {
     requireSystemApiKey.mockResolvedValue({
       error: NextResponse.json({ message: 'Unauthorized' }, { status: 401 }),
@@ -88,6 +93,21 @@ describe('POST /api/internal/maintenance-reminders', () => {
 
       expect(response.status).toBe(200)
       expect(run).toHaveBeenCalledWith({ now: expect.any(Date), mode })
+    }
+  )
+
+  test.each(['notify', 'baseline', 'dryRun'])(
+    'シークレットが未設定なら、mode=%s でも500を返し、バッチを動かさない',
+    async (mode) => {
+      vi.stubEnv('EMAIL_UNSUBSCRIBE_SECRET', '')
+
+      const response = await POST(buildRequest(`?mode=${mode}`))
+
+      expect(response.status).toBe(500)
+      expect(await response.json()).toEqual({
+        message: expect.stringContaining('EMAIL_UNSUBSCRIBE_SECRET'),
+      })
+      expect(run).not.toHaveBeenCalled()
     }
   )
 

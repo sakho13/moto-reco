@@ -73,3 +73,21 @@ export const NotificationSettingUpdateRequestSchema = z.object({
 export type NotificationSettingUpdateRequest = z.infer<
   typeof NotificationSettingUpdateRequestSchema
 >
+
+/**
+ * メンテナンス通知メールを止めるリクエストのクエリのバリデーションスキーマ
+ *
+ * @remarks
+ * - token: お知らせメールのURLに埋め込まれたトークン
+ * - 認証は不要（トークンのみで完結する公開エンドポイント）
+ */
+export const NotificationUnsubscribeQuerySchema = z.object({
+  token: z
+    .string({ required_error: 'トークンは必須です' })
+    .min(1, 'トークンは必須です')
+    .max(512, 'トークンが正しくありません'),
+})
+
+export type NotificationUnsubscribeQuery = z.infer<
+  typeof NotificationUnsubscribeQuerySchema
+>

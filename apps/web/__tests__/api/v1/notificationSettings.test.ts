@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { prisma } from '@repo/database'
+import { UnsubscribeTokenService } from '@repo/email'
 import { DEFAULT_NOTIFICATION_SETTING } from '@repo/shared-types'
 import {
   createGuestUser,
@@ -187,6 +189,170 @@ describe('Notification Settings API Endpoints', () => {
       expect(afterJson.data.notificationSetting).toEqual(
         DEFAULT_NOTIFICATION_SETTING
       )
+    })
+  })
+
+  describe('POST /api/v1/user/notification-settings/unsubscribe', () => {
+    const issueToken = (userId: string) =>
+      new UnsubscribeTokenService(process.env.EMAIL_UNSUBSCRIBE_SECRET).issue(
+        userId
+      )
+
+    const unsubscribe = (token: string, init: RequestInit = {}) =>
+      app.request(`${URL}/unsubscribe?token=${encodeURIComponent(token)}`, {
+        method: 'POST',
+        ...init,
+      })
+
+    const findSettingRow = (userId: string) =>
+      prisma.tUserNotificationSetting.findUnique({ where: { userId } })
+
+    afterEach(() => {
+      vi.unstubAllEnvs()
+    })
+
+    test('ログインせずに、保存済みの設定のうちメールだけをオフにする', async () => {
+      const user = await createTestUser()
+      await putSetting(user.token, validBody)
+
+      const res = await unsubscribe(issueToken(user.userId))
+
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({
+        status: 'success',
+        data: {},
+        message: 'メンテナンスのお知らせメールを停止しました',
+      })
+      const json = await (await getSetting(user.token)).json()
+      expect(json.data.notificationSetting).toEqual({
+        maintenanceReminder: { ...validBody.maintenanceReminder, email: false },
+      })
+    })
+
+    test('設定を保存していないユーザーは、メール以外が既定値になる', async () => {
+      const user = await createTestUser()
+
+      const res = await unsubscribe(issueToken(user.userId))
+
+      expect(res.status).toBe(200)
+      const json = await (await getSetting(user.token)).json()
+      expect(json.data.notificationSetting).toEqual({
+        maintenanceReminder: {
+          ...DEFAULT_NOTIFICATION_SETTING.maintenanceReminder,
+          email: false,
+        },
+      })
+    })
+
+    test('停止済みでも成功する', async () => {
+      const user = await createTestUser()
+      const token = issueToken(user.userId)
+
+      expect((await unsubscribe(token)).status).toBe(200)
+      expect((await unsubscribe(token)).status).toBe(200)
+      expect(
+        (await findSettingRow(user.userId))?.maintenanceReminderEmail
+      ).toBe(false)
+    })
+
+    test('ほかのユーザーの設定は変わらない', async () => {
+      const user = await createTestUser()
+      const otherUser = await createTestUser()
+
+      await unsubscribe(issueToken(user.userId))
+
+      expect(await findSettingRow(otherUser.userId)).toBeNull()
+    })
+
+    test('メールソフトのワンクリック解除（フォーム形式の本文）で停止できる', async () => {
+      const form = new FormData()
+      form.set('List-Unsubscribe', 'One-Click')
+      const bodies = [
+        new URLSearchParams({ 'List-Unsubscribe': 'One-Click' }),
+        form,
+      ]
+
+      for (const body of bodies) {
+        const user = await createTestUser()
+
+        const res = await unsubscribe(issueToken(user.userId), { body })
+
+        expect(res.status).toBe(200)
+        expect(
+          (await findSettingRow(user.userId))?.maintenanceReminderEmail
+        ).toBe(false)
+      }
+    })
+
+    test('退会済みのユーザーも停止でき、復帰後に届かない', async () => {
+      const user = await createTestUser()
+      await app.request('/api/v1/user/auth/quit', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${user.token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ quitReason: 'テスト退会理由' }),
+      })
+
+      const res = await unsubscribe(issueToken(user.userId))
+
+      expect(res.status).toBe(200)
+      expect(
+        (await findSettingRow(user.userId))?.maintenanceReminderEmail
+      ).toBe(false)
+    })
+
+    test('完全に削除されたユーザーは、何も保存せずに成功する', async () => {
+      const res = await unsubscribe(issueToken('deleted-user'))
+
+      expect(res.status).toBe(200)
+      expect(await findSettingRow('deleted-user')).toBeNull()
+    })
+
+    test('署名が正しくないトークンは400となり、設定は変わらない', async () => {
+      const user = await createTestUser()
+      const otherUser = await createTestUser()
+      const [encodedUserId] = issueToken(user.userId).split('.')
+      const [, otherSignature] = issueToken(otherUser.userId).split('.')
+
+      const res = await unsubscribe(`${encodedUserId}.${otherSignature}`)
+
+      expect(res.status).toBe(400)
+      expect((await res.json()).errorCode).toBe('INVALID_REQUEST')
+      expect(await findSettingRow(user.userId)).toBeNull()
+    })
+
+    test('トークンがない場合は400となる', async () => {
+      const res = await app.request(`${URL}/unsubscribe`, { method: 'POST' })
+
+      expect(res.status).toBe(400)
+      expectValidationError(await res.json())
+    })
+
+    test('GETは設定を変えず、メールを止める画面へ移す', async () => {
+      const user = await createTestUser()
+      const token = issueToken(user.userId)
+
+      const res = await app.request(`${URL}/unsubscribe?token=${token}`)
+
+      expect(res.status).toBe(302)
+      expect(res.headers.get('Location')).toBe(
+        `/app/unsubscribe?token=${token}`
+      )
+      expect(await findSettingRow(user.userId)).toBeNull()
+    })
+
+    test('シークレットが未設定なら500となり、設定は変わらない', async () => {
+      const user = await createTestUser()
+      const token = issueToken(user.userId)
+      vi.stubEnv('EMAIL_UNSUBSCRIBE_SECRET', '')
+
+      const res = await unsubscribe(token)
+
+      expect(res.status).toBe(500)
+      expect(JSON.stringify(await res.json())).not.toContain('SECRET')
+      expect(await findSettingRow(user.userId)).toBeNull()
     })
   })
 })
