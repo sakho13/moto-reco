@@ -36,7 +36,11 @@ export function AwardUnlockModal({ celebration, hasNext, onClose }: Props) {
 
   return (
     <ModalBase title={title} onClose={onClose} size="sm" layout="sheet">
-      <div className={styles.body} data-testid="award-unlock-modal">
+      <div
+        className={styles.body}
+        data-testid="award-unlock-modal"
+        data-award-unlock-modal=""
+      >
         {celebration.kind === 'single' ? (
           <SingleAward award={celebration.award} />
         ) : (

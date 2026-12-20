@@ -157,13 +157,16 @@ function Page() {
           <HomeActions />
         </div>
 
-        {/* 次の判子（いちばん近いアワードの目標） */}
-        <NextAwardCard />
-
         {/* 書き足す（整備）。PC専用（モバイルは非表示） */}
         <div className={styles.railWrite}>
           <WriteMoreActions />
         </div>
+
+        {/*
+          次の判子（いちばん近いアワードの目標）。PC幅では「書き足す」の
+          ボタン群（主アクション・整備）を割らないよう、その下に置く
+        */}
+        <NextAwardCard />
 
         {/* 点検の予定。PC専用（モバイルは非表示） */}
         <div className={styles.railMaint}>

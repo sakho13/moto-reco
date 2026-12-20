@@ -24,3 +24,12 @@
     bottom: calc(4rem + 0.75rem) !important;
   }
 }
+
+/*
+ * 判子の獲得演出（AwardUnlockModal）の表示中はトーストを隠す。
+ * 演出は記録を保存した直後に画面下から出るため、「給油を記録しました」などの
+ * トーストが「閉じる」ボタンに重なって押せなくなる。押印そのものが保存できた合図になる。
+ */
+body:has([data-award-unlock-modal]) [data-sonner-toaster] {
+  visibility: hidden;
+}
