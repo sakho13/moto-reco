@@ -1,0 +1,123 @@
+/*
+ * 判子。丸い印面に二重の枠（外枠＋内側の細線）を入れ、少し傾けて押印らしく見せる。
+ * 影はぼかさず、印刷の見当ずれのような硬いオフセットにする。
+ */
+.stamp {
+  --stamp-size: 5.5rem;
+  --stamp-color: var(--color-product);
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  width: var(--stamp-size);
+  height: var(--stamp-size);
+  padding: var(--spacing-2);
+  border: 2.5px solid var(--stamp-color);
+  border-radius: var(--radius-full);
+  box-shadow:
+    inset 0 0 0 3px var(--color-background),
+    inset 0 0 0 4px var(--stamp-color),
+    2px 2px 0 var(--color-cloud);
+  color: var(--stamp-color);
+  transform: rotate(-6deg);
+  text-align: center;
+  font-family: var(--font-family-display);
+  line-height: var(--line-height-tight);
+}
+
+.tier {
+  font-size: 0.625rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+}
+
+.title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.sm {
+  --stamp-size: 3.5rem;
+  padding: var(--spacing-1);
+}
+
+/* 小さい判子は段だけを大きく彫る */
+.tierOnly {
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+}
+
+.lg {
+  --stamp-size: 9rem;
+  border-width: 3px;
+}
+
+.lg .tier {
+  font-size: var(--font-size-xs);
+}
+
+.lg .title {
+  font-size: var(--font-size-lg);
+}
+
+.vermilion {
+  --stamp-color: var(--color-awardVermilion);
+}
+
+.indigo {
+  --stamp-color: var(--color-awardIndigo);
+}
+
+.gold {
+  --stamp-color: var(--color-awardGold);
+}
+
+/* 未獲得。押す前の枠だけを薄く見せ、何を目指せばいいかは分かるようにする */
+.locked {
+  --stamp-color: var(--color-cloudActive);
+
+  border-style: dashed;
+  box-shadow: none;
+  color: var(--color-inkLight);
+  transform: none;
+  opacity: 0.75;
+}
+
+/* 押印の動き。上から勢いよく押し、少し沈んで戻る */
+.press {
+  animation: stampPress 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+@keyframes stampPress {
+  0% {
+    opacity: 0;
+    transform: scale(1.9) rotate(-20deg);
+  }
+
+  55% {
+    opacity: 1;
+    transform: scale(0.9) rotate(-6deg);
+  }
+
+  75% {
+    transform: scale(1.05) rotate(-6deg);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press {
+    animation: none;
+  }
+}

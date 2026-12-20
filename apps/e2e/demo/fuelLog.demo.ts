@@ -1,3 +1,4 @@
+import { markAllAwardsAsSeen } from '../helpers/awardHelper'
 import { registerTestBike } from '../helpers/bikeHelper'
 import { registerTestFuelLog } from '../helpers/fuelLogHelper'
 import { FuelLogRegisterSheetPage } from '../pages/fuelLogRegisterSheetPage'
@@ -59,6 +60,8 @@ async function registerFuelHistory(authToken: string): Promise<void> {
 
 test('給油の記録', async ({ demoPage: page, authToken }, testInfo) => {
   await registerFuelHistory(authToken)
+  // これまでの記録で付いた判子の演出は映さない
+  await markAllAwardsAsSeen(authToken)
   const sheet = new FuelLogRegisterSheetPage(page)
   const recordButton = page
     .getByRole('navigation', { name: 'モバイルナビゲーション' })

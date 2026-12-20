@@ -1,0 +1,111 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  width: 100%;
+  /* BaseCard（max-width: 28rem）と幅を揃える */
+  max-width: 28rem;
+}
+
+/* 手帳の表紙。生成りの地に二重罫を引き、判子の数を大きく見せる */
+.cover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: var(--spacing-5) var(--spacing-4);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-sm);
+  box-shadow:
+    inset 0 0 0 3px var(--color-background),
+    inset 0 0 0 4px var(--color-ink),
+    3px 3px 0 var(--color-cloud);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.2em;
+  color: var(--color-ink);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+}
+
+.total {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-1);
+  margin: var(--spacing-2) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+}
+
+.totalValue {
+  margin-left: var(--spacing-2);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-product);
+  font-variant-numeric: tabular-nums;
+}
+
+.totalOf {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-lg);
+  color: var(--color-inkLight);
+  font-variant-numeric: tabular-nums;
+}
+
+.nextGoal {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+}
+
+.sectionLead {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+}
+
+.message {
+  margin: 0;
+  padding-block: var(--spacing-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+}
+
+.bikeGroup {
+  padding-top: var(--spacing-4);
+}
+
+.bikeGroup + .bikeGroup {
+  margin-top: var(--spacing-2);
+  border-top: 2px solid var(--color-cloud);
+}
+
+.bikeName {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-2);
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+
+.bikeStatus {
+  padding: 0 var(--spacing-2);
+  border: 1px solid var(--color-cloudActive);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-inkLight);
+}

@@ -1,4 +1,4 @@
-import { createHmac } from 'crypto'
+import { createHmac } from 'node:crypto'
 import { describe, expect, test } from 'vitest'
 import { UnsubscribeTokenService } from '@repo/email'
 

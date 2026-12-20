@@ -34,6 +34,10 @@ import { PrismaTouringPlanSpotRepository } from '../../repositories/PrismaTourin
 import { PrismaTouringRepository } from '../../repositories/PrismaTouringRepository'
 import { SpotService } from '../../services/SpotService'
 import { TouringService } from '../../services/TouringService'
+import { evaluateAwardsAfterRecord } from '../../utils/evaluateAwardsAfterRecord'
+
+/** ツーリングの記録で値が変わりうるアワードの指標 */
+const TOURING_AWARD_CATEGORIES = ['TOURING_COUNT', 'TOURING_DISTANCE'] as const
 
 const userBikeTourings = new Hono().basePath('/bike/:myUserBikeId/tourings')
 
@@ -149,6 +153,10 @@ userBikeTourings.post(
 
       return touring
     })
+
+    if (result.status === 'COMPLETED') {
+      await evaluateAwardsAfterRecord(userEntity.id, TOURING_AWARD_CATEGORIES)
+    }
 
     return c.json<SuccessResponse<ApiResponseTouringDetail>>(
       {
@@ -273,6 +281,10 @@ userBikeTourings.post(
 
       return touring
     })
+
+    if (body.action === 'end') {
+      await evaluateAwardsAfterRecord(userEntity.id, TOURING_AWARD_CATEGORIES)
+    }
 
     const status = body.action === 'start' ? 201 : 200
     const message =
@@ -417,6 +429,10 @@ userBikeTourings.patch(
 
       return updated
     })
+
+    if (result.status === 'COMPLETED') {
+      await evaluateAwardsAfterRecord(userEntity.id, TOURING_AWARD_CATEGORIES)
+    }
 
     // 更新後の紐づいている給油履歴IDを取得
     const fuelLogRecords = await prisma.tUserMyBikeFuelLog.findMany({
