@@ -27,8 +27,9 @@ erDiagram
     TMyBike ||--o{ TUserMyBikeMaintenanceSetting : "メンテナンス項目の設定"
     TMyBike ||--o{ TUserMyBikeMaintenanceReminder : "メンテナンス通知を送った記録"
     TUserMyBikeMaintenance ||--o{ TUserMyBikeMaintenanceReminder : "周期の起点"
-    TMyBike ||--o{ TUserBikeLiability : "自賠責保険"
-    TMyBike ||--o{ TUserBikeInsurance : "任意保険"
+    TMyBike ||--o{ TUserMyBikeInsurance : "保険（自賠責・任意保険）"
+    TMyBike ||--o{ TUserMyBikeInsuranceReminder : "保険の満了通知を送った記録"
+    TUserMyBikeInsurance ||--o{ TUserMyBikeInsuranceReminder : "対象の契約"
     TMyBike ||--o{ TUserBikeInspection : "車検履歴"
     TMyBike ||--o{ TUserGoods : "取り付けアクセサリ"
 
@@ -159,20 +160,29 @@ erDiagram
         datetime createdAt
     }
 
-    TUserBikeLiability {
+    TUserMyBikeInsurance {
         string id PK
         string myBikeId FK
-        string insuranceNumber
-        datetime startDate
-        datetime endDate
+        InsuranceType type "COMPULSORY（自賠責）/ VOLUNTARY（任意保険）"
+        date startDate "保険期間の開始日（JSTの暦日）"
+        date endDate "保険期間の満了日（JSTの暦日。この日までを有効とする）"
+        string insurerName "保険会社"
+        string policyNumber "証明書番号（自賠責）/ 証券番号（任意保険）"
+        int premium "保険料（円）"
+        string coverageNote "補償内容（任意保険のみ）"
+        string memo
+        datetime createdAt
+        datetime updatedAt
     }
 
-    TUserBikeInsurance {
+    TUserMyBikeInsuranceReminder {
         string id PK
         string myBikeId FK
-        string policyNumber
-        datetime startDate
-        datetime endDate
+        string insuranceId FK
+        InsuranceReminderStage stage "UPCOMING / EXPIRED。insuranceIdと合わせて一意"
+        string notificationId "作成したアプリ内通知。nullはアプリ内通知なし"
+        datetime emailSentAt "nullはメール未送信"
+        datetime createdAt
     }
 
     TUserBikeInspection {
@@ -215,12 +225,15 @@ erDiagram
         boolean maintenanceReminderEmail "メンテナンス通知をメールで知らせる"
         int maintenanceReminderMileageBefore "点検の何km前に知らせるか"
         int maintenanceReminderDaysBefore "点検の何日前に知らせるか"
+        boolean insuranceReminderInApp "保険の満了通知をアプリ内で知らせる"
+        boolean insuranceReminderEmail "保険の満了通知をメールで知らせる"
+        int insuranceReminderDaysBefore "保険の満了日の何日前に知らせるか"
     }
 
     TNotification {
         string id PK
         string userId FK
-        NotificationType type "FOLLOWED / BIKE_MAINTENANCE_REMINDER"
+        NotificationType type "FOLLOWED / BIKE_MAINTENANCE_REMINDER / BIKE_INSURANCE_REMINDER"
         string title
         string body
         json metadata "種類ごとの付加情報"
@@ -279,8 +292,13 @@ erDiagram
 | `maintenanceReminderEmail` | メールで知らせる。確認済みの`MUser.notificationEmail`がある場合だけ届く | オン | – |
 | `maintenanceReminderMileageBefore` | 点検の何km前に知らせるか | 500 | 100〜5,000（100刻み） |
 | `maintenanceReminderDaysBefore` | 点検の何日前に知らせるか | 14 | 1〜60 |
+| `insuranceReminderInApp` | 保険の満了をアプリ内で知らせる | オン | – |
+| `insuranceReminderEmail` | 保険の満了をメールで知らせる。確認済みの`MUser.notificationEmail`がある場合だけ届く | オン | – |
+| `insuranceReminderDaysBefore` | 保険の満了日の何日前に知らせるか | 30 | 7〜90 |
 
-- 取得は`GET /api/v1/user/notification-settings`（行がなければ既定値を返す）、更新は`PUT /api/v1/user/notification-settings`。更新はFREE・PREMIUM・ADMINのみで、ゲストは403になる（`PLAN_FEATURES.maintenanceReminder`）。
+- 取得は`GET /api/v1/user/notification-settings`（行がなければ既定値を返す）、更新は`PUT /api/v1/user/notification-settings`。更新はFREE・PREMIUM・ADMINのみで、ゲストは403になる（`PLAN_FEATURES.maintenanceReminder`。保険の満了通知も同じ機能フラグで判定する）。
+  - 更新のリクエストは`maintenanceReminder`と`insuranceReminder`をそれぞれ省略でき（1つ以上は必須）、省略した種類は保存済みの値（なければ既定値）のまま変えない。通知設定の画面は種類ごとにフォームを分けて送る。
+- お知らせメールの停止（`POST /api/v1/user/notification-settings/unsubscribe?token=&kind=`、認証不要）は、`kind`（`maintenance`（省略時）/ `insurance`）の種類のメール列だけを`false`にする。トークンの署名には種類ごとの用途を含めるため、ほかの種類のトークンでは止められない。メンテナンス通知の用途は種類を分ける前と同じ値のまま。
 - `TUserMyBikeMaintenanceReminder`はメンテナンスの通知を送った記録。マイバイク・項目・周期の起点（`maintenanceId`）・段階（`stage`）の組で1行を持ち、同じ組では二度送らない。
   - `stage`は enum `MaintenanceReminderStage`。`UPCOMING`（何km前・何日前に達した）/ `OVERDUE`（点検時期を過ぎた）。
   - `maintenanceId`は周期の起点にした前回の整備記録。その整備記録を消すと、送った記録もCascadeで消える。
@@ -289,8 +307,24 @@ erDiagram
   - `emailSentAt`はメールを送った日時。送っていない行は`null`。
 - `TNotification`はユーザー個別のアプリ内通知。ベルと通知一覧（`/app/notifications`）に出す。
   - `type`は enum `NotificationType`。メンテナンスの通知は`BIKE_MAINTENANCE_REMINDER`で、バイク1台につき1件作る。`metadata`は`{ myUserBikeId, items: [{ type, stage }] }`。
-  - 画面は、`type`が`BIKE_MAINTENANCE_REMINDER`で`metadata.myUserBikeId`があれば「点検予定を見る」（`/app/my-bike/{id}`）を出す。
+  - 保険の満了通知は`BIKE_INSURANCE_REMINDER`で、バイク1台につき1件作る。`metadata`は`{ myUserBikeId, items: [{ insuranceId, type, stage, endDate }] }`。
+  - 画面は、`metadata.myUserBikeId`があれば、`BIKE_MAINTENANCE_REMINDER`は「点検予定を見る」（`/app/my-bike/{id}`）、`BIKE_INSURANCE_REMINDER`は「保険を見る」（`/app/my-bike/{id}/insurances`）を出す。
   - `FOLLOWED`はフォロー機能（#673で廃止）の値で、今は作るコードがない。
+
+### 保険（TUserMyBikeInsurance / TUserMyBikeInsuranceReminder）
+
+- 保険の考え方と満了通知の判定は`01_domain/insurance.md`を参照。
+- `TUserMyBikeInsurance`はマイバイクの保険の契約。自賠責保険と任意保険を`type`（enum `InsuranceType`）で分けて1つのテーブルに持つ。
+  - 契約ごとに1行。更新は前の行を上書きせず、新しい行を足す（履歴として残す）。
+  - `startDate`・`endDate`は`@db.Date`（JSTの暦日。APIでは`YYYY-MM-DD`）。`startDate <= endDate`。
+  - 必須は`type`・`startDate`・`endDate`だけ。`coverageNote`は任意保険のときだけ入れられる。`premium`は0〜1,000,000円の整数。
+  - 一覧は`(myBikeId, type, endDate)`のインデックスで満了日の新しい順に引く。マイバイクを消すとCascadeで消える。
+  - ゲストは1ユーザーあたり2件まで（`GUEST_ACCOUNT_LIMITS.INSURANCE`）。
+- `TUserMyBikeInsuranceReminder`は保険の満了通知を送った記録。契約（`insuranceId`）・段階（`stage`）の組で1行を持ち、同じ組では二度送らない。
+  - `stage`は enum `InsuranceReminderStage`。`UPCOMING`（満了日の何日前に達した）/ `EXPIRED`（満了日を過ぎた）。
+  - 契約の満了日を変えると、その契約の送った記録を消す（新しい満了日で改めて知らせる）。契約を消すとCascadeで消える。
+  - `notificationId`・`emailSentAt`はメンテナンスの通知を送った記録と同じ。
+- 送った記録と通知は、admin の内部バッチ（`POST /api/internal/insurance-reminders`、毎日GitHub Actionsからメンテナンスの通知に続けて呼び出し）が作る。
 
 ### 使い方の案内を閉じた記録（TUserGuideTourDismissal）
 
@@ -322,6 +356,8 @@ erDiagram
 | TUserMyBikeMaintenanceItem | メンテナンス項目ごとの入力値を格納するテーブル | ✅       |
 | TUserMyBikeMaintenanceSetting | マイバイクごとのメンテナンス項目の点検間隔・通知のオン・オフ | ✅       |
 | TUserMyBikeMaintenanceReminder | メンテナンスの通知を送った記録（周期の起点の整備記録・段階ごとに1行） | ✅       |
+| TUserMyBikeInsurance | マイバイクの保険の契約（自賠責保険・任意保険を`type`で区別。更新は行を足す） | ✅       |
+| TUserMyBikeInsuranceReminder | 保険の満了通知を送った記録（契約・段階ごとに1行） | ✅       |
 | TUserGoods       | ユーザーが購入したグッズ（マイバイクへの取り付けは任意）を格納するテーブル | ✅       |
 | TUserQuit        | ユーザーの退会・復帰・完全削除予定日時を管理するテーブル | ✅       |
 | TUserGuideTourDismissal | ユーザーが使い方の案内を閉じた日時を記録するテーブル（閉じたユーザーだけ1行） | ✅       |
@@ -334,7 +370,5 @@ erDiagram
 
 | テーブル名           | 説明                                               | 優先度 |
 | -------------------- | -------------------------------------------------- | ------ |
-| TUserBikeLiability   | マイバイクの自賠責履歴情報を格納するテーブル       | 🟡 中  |
-| TUserBikeInsurance   | マイバイクの任意保険履歴情報を格納するテーブル     | 🟡 中  |
 | TUserBikeInspection  | マイバイクの車検履歴情報を格納するテーブル         | 🟡 中  |
 | LUserSyncLog         | 同期実施情報を格納するログテーブル                 | 🟢 低  |
