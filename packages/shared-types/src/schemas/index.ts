@@ -1,4 +1,5 @@
 export * from './announcementSchema'
+export * from './awardSchema'
 export * from './bikeSchema'
 export * from './fuelInsightSchema'
 export * from './fuelLogSchema'
