@@ -15,6 +15,7 @@ import type {
   ApiResponseMaintenanceItems,
   ApiResponseMaintenanceSetting,
   ApiResponseNotificationSetting,
+  ApiResponseNotificationUnsubscribe,
   ApiResponseUserAuthProviderSwitch,
   ApiResponseUserQuit,
   ApiResponseUserRecover,
@@ -107,6 +108,10 @@ export type ApiEndpoints = {
   }
   '/api/v1/goods/manufacturers': {
     GET: SuccessResponse<ApiResponseGoodsManufacturer>
+  }
+} & {
+  [key: `/api/v1/user/notification-settings/unsubscribe?token=${string}`]: {
+    POST: SuccessResponse<ApiResponseNotificationUnsubscribe>
   }
 } & {
   [key: `/api/v1/user-goods/${string}`]: {

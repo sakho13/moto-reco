@@ -171,6 +171,7 @@ describe('MaintenanceReminderBatchService.run()', () => {
     new MaintenanceReminderBatchService(
       repository,
       emailSender,
+      { issue: (userId) => `token-${userId}` },
       evaluationService,
       formatter
     )
@@ -279,6 +280,7 @@ describe('MaintenanceReminderBatchService.run()', () => {
         {
           to: 'user-1@example.com',
           userName: 'ユーザーuser-1',
+          unsubscribeToken: 'token-user-1',
           bikes: [
             {
               myUserBikeId: 'bike-1',

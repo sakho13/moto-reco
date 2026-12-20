@@ -20,6 +20,7 @@ export class ResendEmailRepository implements EmailRepository {
       to: [email.to],
       subject: email.subject,
       html: email.html,
+      headers: email.headers,
     })
 
     if (error) throw new Error(error.message)

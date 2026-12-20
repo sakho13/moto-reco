@@ -97,6 +97,7 @@ NEXT_PUBLIC_APP_VERSION=dev  # アプリのバージョン表示用
 # メール (Resend)
 RESEND_API_KEY=your-resend-api-key
 RESEND_FROM_EMAIL="MotoReco <no-reply@example.com>"
+EMAIL_UNSUBSCRIBE_SECRET=your-random-secret-at-least-32-characters  # お知らせメールを止めるリンクの署名に使う
 
 # モバイルアプリ（Expo は EXPO_PUBLIC_ で始まる変数だけをアプリに埋め込む）
 # 実機から接続する場合は localhost ではなく開発PCのLAN IPを指定する
