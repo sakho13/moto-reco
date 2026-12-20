@@ -6,7 +6,6 @@ import { prisma } from '@repo/database'
 import { GoodsModelSearchParams } from '@repo/shared-domain'
 import type { GoodsCategory, GoodsModelId } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
-import styles from './page.module.css'
 import {
   GOODS_CATEGORY_LABELS,
   GOODS_CATEGORY_ORDER,
@@ -14,6 +13,7 @@ import {
 import { PrismaCompanyRepository } from '@/lib/api/server/repositories/PrismaCompanyRepository'
 import { PrismaGoodsModelRepository } from '@/lib/api/server/repositories/PrismaGoodsModelRepository'
 import { APP_NAME, SITE_URL } from '@/lib/statics'
+import styles from './page.module.css'
 
 export const revalidate = 300
 

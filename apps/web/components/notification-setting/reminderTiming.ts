@@ -1,6 +1,6 @@
 import {
-  NOTIFICATION_SETTING_RANGE,
   type MaintenanceReminderSetting,
+  NOTIFICATION_SETTING_RANGE,
 } from '@repo/shared-types'
 
 /** 例に使う項目と点検間隔 */

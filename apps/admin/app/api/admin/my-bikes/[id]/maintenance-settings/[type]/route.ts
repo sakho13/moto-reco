@@ -1,17 +1,16 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@repo/database'
 import {
-  type MaintenanceType,
   MaintenanceSettingTypeParamSchema,
   MaintenanceSettingUpdateRequestSchema,
+  type MaintenanceType,
 } from '@repo/shared-types'
 import { requireAdmin } from '@/lib/api/auth'
 
 type Params = { params: Promise<{ id: string; type: string }> }
 
 type Target =
-  | { myBikeId: string; type: MaintenanceType }
-  | { error: NextResponse }
+  { myBikeId: string; type: MaintenanceType } | { error: NextResponse }
 
 const SETTING_SELECT = {
   type: true,

@@ -1,5 +1,5 @@
 import {
-  INotificationEmailVerificationRepository,
+  type INotificationEmailVerificationRepository,
   NotificationEmailVerificationEntity,
 } from '@repo/shared-domain'
 import {

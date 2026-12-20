@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import useSWR, { mutate } from 'swr'
 import { ApiV1Error } from '@repo/shared-domain'
 import type {
@@ -15,7 +15,7 @@ import {
   type TouringFormData,
 } from '@/components/touring/TouringForm'
 import { trackEvent } from '@/lib/analytics'
-import { authenticatedFetch, apiPatch, apiDelete } from '@/lib/api/client'
+import { apiDelete, apiPatch, authenticatedFetch } from '@/lib/api/client'
 import { mutateAwards } from '@/lib/api/mutateAwards'
 
 interface TouringEditFormProps {

@@ -1,4 +1,4 @@
-import { type NextRequest } from 'next/server'
+import type { NextRequest } from 'next/server'
 import { toJstDateRange } from '@/lib/jstPeriod'
 
 /** 履歴一覧で行に含めるマイバイクとユーザーの項目 */

@@ -1,6 +1,6 @@
 'use client'
 
-import { type HTMLAttributes, forwardRef } from 'react'
+import { forwardRef, type HTMLAttributes } from 'react'
 import styles from './errorMessage.module.css'
 
 /**

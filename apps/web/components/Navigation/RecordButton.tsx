@@ -2,13 +2,13 @@
 
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import styles from './RecordButton.module.css'
 import { FuelLogRegisterModal } from '@/components/fuel-log/FuelLogRegisterModal'
 import { UnusedFeatureBadge } from '@/components/guideTour/UnusedFeatureBadge'
 import { FuelIcon } from '@/components/icons/FuelIcon'
 import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
 import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
+import styles from './RecordButton.module.css'
 
 type RecordButtonProps = {
   /** ラベルを表示するか（モバイルの下部ナビでtrue、デスクトップのサイドバーでfalse） */

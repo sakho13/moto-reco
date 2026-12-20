@@ -11,11 +11,11 @@ import type {
 import { formatDateTime } from '@repo/shared-utils'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
-import styles from './page.module.css'
 import { getMaintenanceReminderBikeId } from '@/components/notification/maintenanceReminderBikeId'
 import { authenticatedFetch } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useNotificationUnreadCount } from '@/lib/hooks/useNotifications'
+import styles from './page.module.css'
 
 type UnifiedItem = {
   id: string

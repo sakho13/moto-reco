@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { HonoVariables } from '../types/hono'
+import type { HonoVariables } from '../types/hono'
 import announcements from './announcements'
 import awards from './awards'
 import bikes from './bikes'

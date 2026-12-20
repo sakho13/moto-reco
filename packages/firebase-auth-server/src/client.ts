@@ -1,6 +1,6 @@
+import { cert, getApp, getApps, initializeApp } from 'firebase-admin/app'
 import type { Auth } from 'firebase-admin/auth'
 import { getAuth } from 'firebase-admin/auth'
-import { cert, getApp, getApps, initializeApp } from 'firebase-admin/app'
 
 // グローバルシングルトンキャッシュ
 const globalForFirebase = global as unknown as {

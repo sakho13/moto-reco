@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { app } from '@/lib/api/server/app'
 import { createTestUser, testAuthRequired } from '../../helpers/authHelper'
 import { createTestNotification } from '../../helpers/notificationHelper'
-import { app } from '@/lib/api/server/app'
 
 afterEach(() => {
   vi.restoreAllMocks()

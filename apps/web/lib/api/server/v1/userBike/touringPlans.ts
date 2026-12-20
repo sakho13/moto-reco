@@ -1,15 +1,15 @@
 import { Hono } from 'hono'
 import { prisma } from '@repo/database'
 import {
-  ApiResponseTouringPlanDetail,
-  ApiResponseTouringPlanList,
-  ApiResponseTouringPlanLocation,
-  ApiResponseTouringPlanSpotDetail,
-  ApiResponseTouringPlanSpotList,
+  type ApiResponseTouringPlanDetail,
+  type ApiResponseTouringPlanList,
+  type ApiResponseTouringPlanLocation,
+  type ApiResponseTouringPlanSpotDetail,
+  type ApiResponseTouringPlanSpotList,
   createMyUserBikeId,
   createTouringPlanId,
   createTouringPlanSpotId,
-  SuccessResponse,
+  type SuccessResponse,
   TouringPlanDestinationLocationUpdateRequestSchema,
   TouringPlanRegisterRequestSchema,
   TouringPlanSpotRegisterRequestSchema,
@@ -26,7 +26,7 @@ import { PrismaTouringPlanSpotRepository } from '../../repositories/PrismaTourin
 import { PrismaTouringRepository } from '../../repositories/PrismaTouringRepository'
 import {
   computeTouringPlanSpotTimes,
-  TouringPlanSpotWithTimes,
+  type TouringPlanSpotWithTimes,
 } from '../../services/computeTouringPlanSpotTimes'
 import { TouringPlanService } from '../../services/TouringPlanService'
 import { TouringPlanSpotService } from '../../services/TouringPlanSpotService'

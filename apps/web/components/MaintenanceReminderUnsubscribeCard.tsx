@@ -7,8 +7,8 @@ import { ApiV1Error } from '@repo/shared-domain'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
 import { ErrorMessage } from '@repo/ui/errorMessage'
-import styles from './MaintenanceReminderUnsubscribeCard.module.css'
 import { apiPostPublic } from '@/lib/api/client'
+import styles from './MaintenanceReminderUnsubscribeCard.module.css'
 
 const CARD_TITLE = 'お知らせメールの停止'
 

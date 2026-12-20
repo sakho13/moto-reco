@@ -1,17 +1,17 @@
 import {
+  type IMyUserBikeRepository,
+  type MyUserBikeDetail,
   MyUserBikeEntity,
-  IMyUserBikeRepository,
-  MyUserBikeDetail,
-  UserBikeSearchParams,
+  type UserBikeSearchParams,
 } from '@repo/shared-domain'
 import {
   createBikeId,
   createMyUserBikeId,
   createUserBikeId,
   createUserId,
-  MyUserBikeId,
-  UserId,
-  UserBikeId,
+  type MyUserBikeId,
+  type UserBikeId,
+  type UserId,
 } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

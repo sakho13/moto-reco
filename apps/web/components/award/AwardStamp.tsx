@@ -1,5 +1,5 @@
-import { formatAwardTier, getAwardGrade } from './awardGrade'
 import styles from './AwardStamp.module.css'
+import { formatAwardTier, getAwardGrade } from './awardGrade'
 
 type Props = {
   title: string

@@ -3,10 +3,10 @@
 import Link from 'next/link'
 import type { ApiResponseUnlockedAward } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
-import { formatAwardTier } from './awardGrade'
+import { ModalBase } from '@/components/common/ModalBase'
 import { AwardStamp } from './AwardStamp'
 import styles from './AwardUnlockModal.module.css'
-import { ModalBase } from '@/components/common/ModalBase'
+import { formatAwardTier } from './awardGrade'
 
 /**
  * 獲得演出1回分

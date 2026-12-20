@@ -12,7 +12,6 @@
   "devDependencies": {
     "@playwright/test": "catalog:",
     "@repo/email": "workspace:*",
-    "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "dotenv": "catalog:",
     "firebase": "catalog:",

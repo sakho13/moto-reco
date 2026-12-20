@@ -1,8 +1,8 @@
 'use client'
 
 import { useContext } from 'react'
-import { ActiveBikeContext } from '../contexts/ActiveBikeContext'
 import type { ActiveBikeContextType } from '@/types/activeBike'
+import { ActiveBikeContext } from '../contexts/ActiveBikeContext'
 
 /**
  * アクティブ車両コンテキストを使用するカスタムフック

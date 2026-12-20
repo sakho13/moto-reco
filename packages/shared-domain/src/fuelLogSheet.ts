@@ -8,8 +8,8 @@
  * 前回給油が継ぎ足しの場合は燃費を算出しない（サーバーの確定値と一致しないため）。
  */
 
-import { FuelEfficiencyCalculationService } from './services/FuelEfficiencyCalculationService'
 import { formatDate } from '@repo/shared-utils'
+import { FuelEfficiencyCalculationService } from './services/FuelEfficiencyCalculationService'
 
 const fuelEfficiencyCalculationService = new FuelEfficiencyCalculationService()
 
@@ -177,8 +177,7 @@ export const FUEL_EFFICIENCY_STATUS_MESSAGES: Record<
 
 /** 保存済みの満タン給油ログで燃費が算出できない理由 */
 export type SavedFuelLogEfficiencyReason =
-  | 'no-previous-log'
-  | 'previous-was-continuation'
+  'no-previous-log' | 'previous-was-continuation'
 
 /** 保存済みログ一覧で理由を判定する際に必要な最小情報 */
 export type SavedFuelLogReferenceEntry = {

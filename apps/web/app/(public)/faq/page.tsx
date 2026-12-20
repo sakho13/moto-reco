@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
-import { FAQ_DATA, FAQ_CATEGORIES } from './faqData'
-import styles from './page.module.css'
 import { FaqAccordion } from '@/components/docs/faq/FaqAccordion'
 import { APP_NAME, SITE_URL } from '@/lib/statics'
+import { FAQ_CATEGORIES, FAQ_DATA } from './faqData'
+import styles from './page.module.css'
 
 export const metadata: Metadata = {
   title: `よくある質問`,

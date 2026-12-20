@@ -1,11 +1,11 @@
-import { PrismaClient } from '@repo/database'
-import { SpotEntity, ISpotRepository } from '@repo/shared-domain'
+import type { PrismaClient } from '@repo/database'
+import { type ISpotRepository, SpotEntity } from '@repo/shared-domain'
 import {
   createSpotId,
   createTouringId,
-  SpotId,
-  SpotType,
-  TouringId,
+  type SpotId,
+  type SpotType,
+  type TouringId,
 } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

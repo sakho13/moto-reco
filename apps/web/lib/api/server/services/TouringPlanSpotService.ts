@@ -1,24 +1,24 @@
 import {
-  TouringPlanEntity,
-  TouringPlanSpotEntity,
   ApiV1Error,
-  IMyUserBikeRepository,
-  ITouringPlanRepository,
-  ITouringPlanSpotRepository,
+  type IMyUserBikeRepository,
+  type ITouringPlanRepository,
+  type ITouringPlanSpotRepository,
+  type TouringPlanEntity,
+  TouringPlanSpotEntity,
 } from '@repo/shared-domain'
 import type { TouringPlanSpotReorderRequest } from '@repo/shared-types'
 import {
   createTouringPlanSpotId,
-  MyUserBikeId,
-  TouringPlanId,
-  TouringPlanRouteType,
-  TouringPlanSpotId,
-  UserId,
+  type MyUserBikeId,
+  type TouringPlanId,
+  type TouringPlanRouteType,
+  type TouringPlanSpotId,
+  type UserId,
 } from '@repo/shared-types'
 import { isSameIdSet } from '../utils/isSameIdSet'
 import {
   computeTouringPlanSpotTimes,
-  TouringPlanSpotWithTimes,
+  type TouringPlanSpotWithTimes,
 } from './computeTouringPlanSpotTimes'
 
 type RegisterPlanSpotParams = {

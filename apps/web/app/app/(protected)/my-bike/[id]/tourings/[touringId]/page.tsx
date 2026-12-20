@@ -9,7 +9,6 @@ import type { ApiResponseSpotDetail } from '@repo/shared-types'
 import { getCurrentDate } from '@repo/shared-utils'
 import { Button } from '@repo/ui/button'
 import { toast } from '@repo/ui/sonner'
-import styles from './page.module.css'
 import { FuelIcon } from '@/components/icons/FuelIcon'
 import { PhotoViewerModal } from '@/components/photo/PhotoViewerModal'
 import { TouringPhotosCard } from '@/components/photo/TouringPhotosCard'
@@ -22,8 +21,8 @@ import { TouringFuelLogLinkModal } from '@/components/touring/TouringFuelLogLink
 import { TouringJourney } from '@/components/touring/TouringJourney'
 import { TouringLocationEditModal } from '@/components/touring/TouringLocationEditModal'
 import { TouringMapPanel } from '@/components/touring/TouringMapPanel'
-import TouringRouteMap from '@/components/touring/TouringRouteMap'
 import type { MapPoint } from '@/components/touring/TouringRouteMap'
+import TouringRouteMap from '@/components/touring/TouringRouteMap'
 import { trackEvent } from '@/lib/analytics'
 import { apiGet, apiPatch, apiPost } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
@@ -36,6 +35,7 @@ import {
   formatClock,
   formatTouringDate,
 } from '@/lib/utils/touringJourney'
+import styles from './page.module.css'
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)'
 

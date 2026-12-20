@@ -9,10 +9,10 @@ import { DateInput } from '@repo/ui/dateInput'
 import { ErrorMessage } from '@repo/ui/errorMessage'
 import { FormField } from '@repo/ui/formField'
 import { Input } from '@repo/ui/input'
-import styles from './BikeRegisterForm.module.css'
-import { InfoBox } from './InfoBox'
 import { apiGet } from '@/lib/api/client'
 import { useAuth } from '@/lib/hooks/useAuth'
+import styles from './BikeRegisterForm.module.css'
+import { InfoBox } from './InfoBox'
 
 export interface BikeFormData {
   nickname: string

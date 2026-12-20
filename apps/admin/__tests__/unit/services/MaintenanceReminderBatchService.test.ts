@@ -20,8 +20,8 @@ import type {
   MaintenanceReminderTargetUser,
 } from '@/lib/api/server/interfaces/IMaintenanceReminderRepository'
 import {
-  type MaintenanceReminderEmailSender,
   MaintenanceReminderBatchService,
+  type MaintenanceReminderEmailSender,
 } from '@/lib/api/server/services/MaintenanceReminderBatchService'
 
 const NOW = new Date('2026-12-13T23:00:00.000Z')
@@ -137,7 +137,9 @@ const createFakeRepository = (
         return await fn(writer)
       } catch (error) {
         storedKeys.clear()
-        snapshot.forEach((key) => storedKeys.add(key))
+        snapshot.forEach((key) => {
+          storedKeys.add(key)
+        })
         notifications.length = notificationCount
         throw error
       }

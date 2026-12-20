@@ -1,4 +1,4 @@
-import { expect, test as base, type Page } from '@playwright/test'
+import { test as base, expect, type Page } from '@playwright/test'
 import { createTestUserAndGetToken } from '../helpers/authHelper'
 import { createRandomEmail } from '../helpers/createRandomEmail'
 import { BASE_URL } from '../helpers/env'

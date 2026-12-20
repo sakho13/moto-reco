@@ -7,19 +7,19 @@ import { ErrorBanner } from '@/components/ui/ErrorBanner'
 import { FormScreen } from '@/components/ui/FormScreen'
 import { LoadingView } from '@/components/ui/LoadingView'
 import { MessageView } from '@/components/ui/MessageView'
+import { BikeEditFormFields } from '@/features/bike/BikeFormFields'
 import {
   fetchUserBikeDetail,
   getUserBikeDetailPath,
   updateUserBike,
 } from '@/features/bike/bikeApi'
 import {
+  type BikeEditFormErrors,
   buildBikeUpdateRequest,
   isDisplacementEditable,
   toBikeEditFormValues,
   validateBikeEditForm,
-  type BikeEditFormErrors,
 } from '@/features/bike/bikeForm'
-import { BikeEditFormFields } from '@/features/bike/BikeFormFields'
 import { useActiveBike } from '@/features/bike/useActiveBike'
 import { getErrorMessage } from '@/lib/errorMessage'
 

@@ -1,10 +1,10 @@
 import type { JSONRPCMessage } from '@modelcontextprotocol/sdk/types.js'
 import { Hono } from 'hono'
+import { WEB_URL } from '@/lib/statics'
 import { authenticateMcpRequest } from './mcp/authenticateMcpRequest'
 import { buildMcpServer } from './mcp/buildMcpServer'
 import { recordMcpToolCall } from './mcp/recordMcpToolCall'
 import { SingleRequestTransport } from './mcp/singleRequestTransport'
-import { WEB_URL } from '@/lib/statics'
 
 /**
  * MotoReco MCPサーバー専用のHonoアプリ

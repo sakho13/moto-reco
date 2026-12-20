@@ -3,12 +3,12 @@
 import { useEffect } from 'react'
 import type { ApiResponseAwardBikeGroup } from '@repo/shared-types'
 import { BaseCard } from '@repo/ui/baseCard'
-import styles from './page.module.css'
 import { AwardCategoryRow } from '@/components/award/AwardCategoryRow'
 import { AwardProgressBar } from '@/components/award/AwardProgressBar'
 import { trackEvent } from '@/lib/analytics'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useAwardBook } from '@/lib/hooks/useAwards'
+import styles from './page.module.css'
 
 const BIKE_STATUS_LABEL: Record<ApiResponseAwardBikeGroup['status'], string> = {
   OWN: '',

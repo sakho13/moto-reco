@@ -1,16 +1,16 @@
-import { PrismaClient } from '@repo/database'
+import type { PrismaClient } from '@repo/database'
 import {
+  type ITouringPlanSpotRepository,
+  type SingletonTouringPlanSpotData,
   TouringPlanSpotEntity,
-  ITouringPlanSpotRepository,
-  SingletonTouringPlanSpotData,
 } from '@repo/shared-domain'
 import {
   createTouringPlanId,
   createTouringPlanSpotId,
-  TouringPlanId,
-  TouringPlanRouteType,
-  TouringPlanSpotId,
-  TouringPlanSpotType,
+  type TouringPlanId,
+  type TouringPlanRouteType,
+  type TouringPlanSpotId,
+  type TouringPlanSpotType,
 } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

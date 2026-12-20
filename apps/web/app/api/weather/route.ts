@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { type NextRequest, NextResponse } from 'next/server'
 import { getCurrentDate } from '@repo/shared-utils'
 
 type WeatherResponse = {
@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
   const latitude = parseFloat(lat)
   const longitude = parseFloat(lng)
 
-  if (isNaN(latitude) || isNaN(longitude)) {
+  if (Number.isNaN(latitude) || Number.isNaN(longitude)) {
     return NextResponse.json(
       { error: 'lat と lng は数値で指定してください' },
       { status: 400 }

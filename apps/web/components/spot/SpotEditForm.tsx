@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { mutate } from 'swr'
 import { ApiV1Error } from '@repo/shared-domain'
 import type { ApiResponseSpotDetail } from '@repo/shared-types'
@@ -11,12 +11,12 @@ import { FormField } from '@repo/ui/formField'
 import { Input } from '@repo/ui/input'
 import { toast } from '@repo/ui/sonner'
 import { Textarea } from '@repo/ui/textarea'
-import styles from './SpotEditForm.module.css'
 import { LocationPickerModal } from '@/components/map/LocationPickerModal'
 import { SpotDeleteConfirmModal } from '@/components/spot/SpotDeleteConfirmModal'
 import { SpotPhotosField } from '@/components/spot/SpotPhotosField'
 import { trackEvent } from '@/lib/analytics'
 import { apiDelete, apiPatch } from '@/lib/api/client'
+import styles from './SpotEditForm.module.css'
 
 interface SpotEditFormProps {
   bikeId: string

@@ -1,11 +1,11 @@
 import {
-  IMaintenanceSettingRepository,
+  type IMaintenanceSettingRepository,
   MaintenanceSettingEntity,
 } from '@repo/shared-domain'
 import {
   createMyUserBikeId,
-  MaintenanceType,
-  MyUserBikeId,
+  type MaintenanceType,
+  type MyUserBikeId,
 } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

@@ -1,8 +1,8 @@
 'use client'
 
 import { Suspense } from 'react'
-import authLayoutStyles from '../(auth)/layout.module.css'
 import { MaintenanceReminderUnsubscribeCard } from '@/components/MaintenanceReminderUnsubscribeCard'
+import authLayoutStyles from '../(auth)/layout.module.css'
 
 /**
  * メンテナンスのお知らせメールを止めるページ

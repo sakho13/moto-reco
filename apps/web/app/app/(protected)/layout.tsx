@@ -1,4 +1,3 @@
-import styles from './layout.module.css'
 import { AwardCelebrationProvider } from '@/components/award/AwardCelebrationProvider'
 import { GuestBanner } from '@/components/GuestBanner'
 import { GuideTourProvider } from '@/components/guideTour/GuideTourProvider'
@@ -7,6 +6,7 @@ import { DesktopSidebar } from '@/components/Navigation/DesktopSidebar'
 import { MobileHeader } from '@/components/Navigation/MobileHeader'
 import { MobileNavigation } from '@/components/Navigation/MobileNavigation'
 import { ActiveBikeProvider } from '@/lib/contexts/ActiveBikeContext'
+import styles from './layout.module.css'
 
 type Props = {
   children: React.ReactNode

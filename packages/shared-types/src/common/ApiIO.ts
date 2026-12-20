@@ -1,5 +1,5 @@
-import type { AwardCategory, AwardScope, AwardUnit } from '../domain/award'
 import type { ProviderType } from '../domain/authprovider'
+import type { AwardCategory, AwardScope, AwardUnit } from '../domain/award'
 import type { EtcDeviceType } from '../domain/bike'
 import type { GoodsCategory } from '../domain/goods'
 import type {

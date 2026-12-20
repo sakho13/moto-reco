@@ -1,6 +1,7 @@
 import DateTimePicker, {
   DateTimePickerAndroid,
 } from '@react-native-community/datetimepicker'
+import type { ReactNode } from 'react'
 import { Platform, Pressable, Text, View } from 'react-native'
 import { formatDate } from '@repo/shared-utils'
 import { FONTS, useAppTheme } from '@/theme'
@@ -72,7 +73,7 @@ export function DateField({
     </Text>
   )
 
-  let picker
+  let picker: ReactNode
   if (Platform.OS === 'ios') {
     picker = value ? (
       <DateTimePicker

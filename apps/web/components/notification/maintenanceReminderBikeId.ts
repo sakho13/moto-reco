@@ -7,6 +7,6 @@ export function getMaintenanceReminderBikeId(
   notification: Pick<ApiResponseNotificationItem, 'type' | 'metadata'>
 ): string | null {
   if (notification.type !== 'BIKE_MAINTENANCE_REMINDER') return null
-  const bikeId = notification.metadata?.['myUserBikeId']
+  const bikeId = notification.metadata?.myUserBikeId
   return typeof bikeId === 'string' && bikeId !== '' ? bikeId : null
 }

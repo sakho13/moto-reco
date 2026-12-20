@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import styles from './BreadcrumbNav.module.css'
 import { useAuth } from '@/lib/hooks/useAuth'
+import styles from './BreadcrumbNav.module.css'
 
 type BreadcrumbItem = {
   label: string

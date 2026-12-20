@@ -4,11 +4,11 @@ import type {
   ApiResponseAwardBook,
   ApiResponseUnlockedAward,
 } from '@repo/shared-types'
+import { app } from '@/lib/api/server/app'
 import { createTestUser, testAuthRequired } from '../../helpers/authHelper'
 import { createTestUserBike, getTestBikeId } from '../../helpers/bikeHelper'
 import { createTestFuelLog } from '../../helpers/fuelLogHelper'
 import { createTestTouring } from '../../helpers/touringHelper'
-import { app } from '@/lib/api/server/app'
 
 afterEach(() => {
   vi.restoreAllMocks()

@@ -1,20 +1,20 @@
 import { Hono } from 'hono'
 import { prisma } from '@repo/database'
 import {
-  ApiResponseAwardBook,
-  ApiResponseAwardSeen,
-  ApiResponseUnseenAwards,
+  type ApiResponseAwardBook,
+  type ApiResponseAwardSeen,
+  type ApiResponseUnseenAwards,
   AwardBookQuerySchema,
   AwardSeenRequestSchema,
   createMyUserBikeId,
   createUserAwardId,
-  SuccessResponse,
+  type SuccessResponse,
 } from '@repo/shared-types'
 import { honoAuthMiddleware } from '../middlewares/honoAuth'
 import { zodValidateJson, zodValidateQuery } from '../middlewares/zodValidation'
 import { PrismaAwardRepository } from '../repositories/PrismaAwardRepository'
 import { AwardService } from '../services/AwardService'
-import { HonoVariables } from '../types/hono'
+import type { HonoVariables } from '../types/hono'
 
 const awards = new Hono<{ Variables: HonoVariables }>()
 

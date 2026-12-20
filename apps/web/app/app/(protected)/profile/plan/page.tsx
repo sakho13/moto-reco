@@ -2,9 +2,9 @@
 
 import useSWR from 'swr'
 import { BaseCard } from '@repo/ui/baseCard'
-import styles from './page.module.css'
 import { apiGet } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
+import styles from './page.module.css'
 
 const PLAN_LABEL: Record<string, string> = {
   FREE: 'フリープラン',

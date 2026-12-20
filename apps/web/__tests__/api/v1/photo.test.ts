@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { prisma } from '@repo/database'
+import { app } from '@/lib/api/server/app'
 import { createTestUser, testAuthRequired } from '../../helpers/authHelper'
-import { getTestBikeId, createTestUserBike } from '../../helpers/bikeHelper'
+import { createTestUserBike, getTestBikeId } from '../../helpers/bikeHelper'
 import { createAdminUser } from '../../helpers/notificationHelper'
 import {
-  createTestTouringPhoto,
   createTestSpotPhoto,
+  createTestTouringPhoto,
 } from '../../helpers/photoHelper'
-import { createTestTouring, createTestSpot } from '../../helpers/touringHelper'
-import { app } from '@/lib/api/server/app'
+import { createTestSpot, createTestTouring } from '../../helpers/touringHelper'
 
 // bucket().file() はエンドポイントごとに新しいオブジェクトを返すが、
 // download/save/resize の呼び出し検証のためモック関数自体はテストファイル内で

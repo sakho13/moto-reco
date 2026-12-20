@@ -1,10 +1,10 @@
 import {
   ApiV1Error,
-  IMaintenanceSettingRepository,
-  IMyUserBikeRepository,
+  type IMaintenanceSettingRepository,
+  type IMyUserBikeRepository,
   MaintenanceItemResolutionService,
   MaintenanceSettingEntity,
-  UserEntity,
+  type UserEntity,
 } from '@repo/shared-domain'
 import type {
   MaintenanceItem,

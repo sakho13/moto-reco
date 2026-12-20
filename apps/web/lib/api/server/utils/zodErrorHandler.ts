@@ -1,4 +1,4 @@
-import { ZodError } from 'zod'
+import type { ZodError } from 'zod'
 import { ApiV1Error } from '@repo/shared-domain'
 
 /**

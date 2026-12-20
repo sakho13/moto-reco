@@ -9,9 +9,9 @@ import type {
 } from '@repo/shared-types'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
-import styles from './BikePhotosCard.module.css'
 import { authenticatedFetch } from '@/lib/api/client'
 import { PHOTO_ACCEPT, usePhotoActions } from '@/lib/hooks/usePhotoActions'
+import styles from './BikePhotosCard.module.css'
 
 type Props = {
   myUserBikeId: string
@@ -71,7 +71,7 @@ export function BikePhotosCard({ myUserBikeId }: Props) {
         <div className={styles.photoGrid}>
           {photos.map((photo) => (
             <div key={photo.photoId} className={styles.photoWrapper}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {/* biome-ignore lint/performance/noImgElement: Storage の画像 URL を next/image を通さずに表示する */}
               <img
                 src={photo.photoUrl}
                 alt={photo.memo ?? ''}

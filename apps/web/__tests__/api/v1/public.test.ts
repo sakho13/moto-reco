@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { prisma } from '@repo/database'
+import { app } from '@/lib/api/server/app'
 import { createTestUser } from '../../helpers/authHelper'
 import {
   createAdminUser,
   createTestAnnouncement,
   publishTestAnnouncement,
 } from '../../helpers/notificationHelper'
-import { app } from '@/lib/api/server/app'
 
 afterEach(async () => {
   vi.restoreAllMocks()

@@ -2,9 +2,9 @@
 
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
+import { useAwardBook } from '@/lib/hooks/useAwards'
 import { AwardCategoryRow } from './AwardCategoryRow'
 import styles from './BikeAwardsSection.module.css'
-import { useAwardBook } from '@/lib/hooks/useAwards'
 
 type Props = {
   bikeId: string

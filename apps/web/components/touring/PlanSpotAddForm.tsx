@@ -10,11 +10,11 @@ import { Input } from '@repo/ui/input'
 import { Select } from '@repo/ui/select'
 import { toast } from '@repo/ui/sonner'
 import { Textarea } from '@repo/ui/textarea'
-import styles from './PlanSpotAddForm.module.css'
 import { LocationPickerModal } from '@/components/map/LocationPickerModal'
 import { trackEvent } from '@/lib/analytics'
 import { apiPost } from '@/lib/api/client'
 import { buildGoogleMapsTwoPointUrl } from '@/lib/utils/googleMaps'
+import styles from './PlanSpotAddForm.module.css'
 
 type PlanSpotAddFormProps = {
   bikeId: string

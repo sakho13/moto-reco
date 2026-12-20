@@ -34,7 +34,12 @@
       ]
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["^lint"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/biome.jsonc",
+        "$TURBO_ROOT$/turbo.json"
+      ]
     },
     "check-types": {
       "dependsOn": ["^check-types"]

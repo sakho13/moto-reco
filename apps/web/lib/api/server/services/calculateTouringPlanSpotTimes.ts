@@ -1,4 +1,4 @@
-import { TouringPlanSpotType } from '@repo/shared-types'
+import type { TouringPlanSpotType } from '@repo/shared-types'
 
 type SpotTimeInput = {
   type: TouringPlanSpotType

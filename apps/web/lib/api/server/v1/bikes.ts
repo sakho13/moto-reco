@@ -2,10 +2,10 @@ import { Hono } from 'hono'
 import { prisma } from '@repo/database'
 import { BikeSearchParams } from '@repo/shared-domain'
 import {
-  ApiResponseManufacturer,
-  ApiResponseBikeSearch,
+  type ApiResponseBikeSearch,
+  type ApiResponseManufacturer,
   BikeSearchQuerySchema,
-  SuccessResponse,
+  type SuccessResponse,
 } from '@repo/shared-types'
 import { honoAuthMiddleware } from '../middlewares/honoAuth'
 import { zodValidateQuery } from '../middlewares/zodValidation'

@@ -12,7 +12,6 @@ import type {
   SuccessResponse,
 } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
-import styles from './page.module.css'
 import { MaintenanceLedgerSection } from '@/components/bike/MaintenanceLedgerSection'
 import { MaintenanceLogByItemSection } from '@/components/maintenance-log/MaintenanceLogByItemSection'
 import { MaintenanceLogEditModal } from '@/components/maintenance-log/MaintenanceLogEditModal'
@@ -22,6 +21,7 @@ import { authenticatedFetch } from '@/lib/api/client'
 import { GUIDE_TOUR_TARGET } from '@/lib/guideTour/guideTourTargets'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useCanEditMaintenanceSetting } from '@/lib/hooks/useCanEditMaintenanceSetting'
+import styles from './page.module.css'
 
 const PER_SIZE = 20
 

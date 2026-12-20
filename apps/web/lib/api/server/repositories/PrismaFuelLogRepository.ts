@@ -1,16 +1,16 @@
 import { subMonths, subYears } from 'date-fns'
 import {
   FuelLogEntity,
-  IFuelLogRepository,
-  FuelLogSearchParams,
+  type FuelLogSearchParams,
+  type IFuelLogRepository,
 } from '@repo/shared-domain'
 import {
   createFuelLogId,
   createMyUserBikeId,
   createTouringId,
-  FuelLogId,
-  MyUserBikeId,
-  TouringId,
+  type FuelLogId,
+  type MyUserBikeId,
+  type TouringId,
 } from '@repo/shared-types'
 import { getCurrentDate } from '@repo/shared-utils'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'

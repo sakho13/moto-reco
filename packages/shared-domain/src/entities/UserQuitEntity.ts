@@ -1,8 +1,8 @@
 import {
+  UserId,
   UserQuit,
   UserQuitId,
   UserQuitStatus,
-  UserId,
 } from '@repo/shared-types'
 
 export class UserQuitEntity {

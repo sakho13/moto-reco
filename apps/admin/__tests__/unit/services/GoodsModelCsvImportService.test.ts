@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { IGoodsModelCsvImportRepository } from '@/lib/api/server/interfaces/IGoodsModelCsvImportRepository'
 import { GoodsModelCsvImportService } from '@/lib/api/server/services/GoodsModelCsvImportService'
 import {
+  buildGoodsModelCsvTemplate,
   GOODS_MODEL_CSV_MAX_ROWS,
   UTF8_BOM,
-  buildGoodsModelCsvTemplate,
 } from '@/lib/goodsModelCsv'
 
 const HEADER = 'manufacturerName,modelNumber,name,category'

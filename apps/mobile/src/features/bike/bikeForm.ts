@@ -8,10 +8,7 @@ import { isUnsetDate } from '@repo/shared-utils'
 
 /** 数値を入力する項目 */
 export type BikeNumericField =
-  | 'displacement'
-  | 'purchasePrice'
-  | 'purchaseMileage'
-  | 'totalMileage'
+  'displacement' | 'purchasePrice' | 'purchaseMileage' | 'totalMileage'
 
 /** ニックネームの最大文字数（API の制約と同じ） */
 export const BIKE_NICKNAME_MAX_LENGTH = 50

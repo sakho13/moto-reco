@@ -1,8 +1,3 @@
-import type {
-  DailyCount,
-  DateTimeRange,
-  IDashboardStatsRepository,
-} from '../interfaces/IDashboardStatsRepository'
 import {
   DASHBOARD_METRIC_KEYS,
   type DashboardDailyCounts,
@@ -12,10 +7,15 @@ import {
   type DashboardStats,
 } from '@/lib/dashboardStats'
 import {
-  type StatsPeriodDays,
   getJstPeriod,
   listJstDates,
+  type StatsPeriodDays,
 } from '@/lib/jstPeriod'
+import type {
+  DailyCount,
+  DateTimeRange,
+  IDashboardStatsRepository,
+} from '../interfaces/IDashboardStatsRepository'
 
 /** 登録・呼び出しの件数を日ごとに足し上げる指標（重複を除いて数える activeUsers 以外） */
 type CountMetricKey = Exclude<DashboardMetricKey, 'activeUsers'>

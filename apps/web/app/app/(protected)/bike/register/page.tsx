@@ -7,10 +7,9 @@ import { ApiV1Error } from '@repo/shared-domain'
 import { Button } from '@repo/ui/button'
 import { Input } from '@repo/ui/input'
 import { toast } from '@repo/ui/sonner'
-import styles from './page.module.css'
 import {
-  BikeRegisterForm,
   type BikeFormData,
+  BikeRegisterForm,
 } from '@/components/bike/BikeRegisterForm'
 import { InfoBox } from '@/components/bike/InfoBox'
 import { StepIndicator } from '@/components/bike/StepIndicator'
@@ -18,6 +17,7 @@ import { trackEvent } from '@/lib/analytics'
 import { apiPost } from '@/lib/api/client'
 import { mutateAwards } from '@/lib/api/mutateAwards'
 import { withAuth } from '@/lib/hoc/withAuth'
+import styles from './page.module.css'
 
 type Step = 1 | 2 | 3
 

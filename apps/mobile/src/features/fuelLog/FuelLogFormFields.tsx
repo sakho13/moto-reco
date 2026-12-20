@@ -3,22 +3,22 @@ import {
   FUEL_EFFICIENCY_STATUS_MESSAGES,
   type LiveGaugeResult,
 } from '@repo/shared-domain/fuelLogSheet'
+import { AppTextField } from '@/components/ui/AppTextField'
+import { DateTimeField } from '@/components/ui/DateTimeField'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
+import { FONTS, useAppTheme } from '@/theme'
 import {
   FUEL_LOG_MEMO_MAX_LENGTH,
-  sanitizeFuelLogNumericInput,
   type FuelLogFormErrors,
   type FuelLogFormValues,
   type FuelLogNumericField,
+  sanitizeFuelLogNumericInput,
 } from './fuelLogForm'
 import {
   formatEfficiency,
   formatKm,
   formatPricePerLiter,
 } from './fuelLogFormat'
-import { AppTextField } from '@/components/ui/AppTextField'
-import { DateTimeField } from '@/components/ui/DateTimeField'
-import { SegmentedControl } from '@/components/ui/SegmentedControl'
-import { FONTS, useAppTheme } from '@/theme'
 
 type FuelLogFormFieldsProps = {
   values: FuelLogFormValues

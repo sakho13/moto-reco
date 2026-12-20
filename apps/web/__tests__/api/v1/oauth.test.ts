@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { createGuestUser, createTestUser } from '../../helpers/authHelper'
 import { app } from '@/lib/api/server/app'
+import { createGuestUser, createTestUser } from '../../helpers/authHelper'
 
 describe('POST /api/v1/mcp/oauth/authorize', () => {
   test('ゲストアカウント → 403 FORBIDDEN（クライアント検証より前に拒否される）', async () => {

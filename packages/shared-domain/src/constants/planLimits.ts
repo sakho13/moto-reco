@@ -49,9 +49,7 @@ export const PREMIUM_USER_LIMITS = {
  * - `maintenanceReminder`: メンテナンス通知の受け取りと通知設定の編集
  */
 export type FeatureKey =
-  | 'hostEvent'
-  | 'editMaintenanceSetting'
-  | 'maintenanceReminder'
+  'hostEvent' | 'editMaintenanceSetting' | 'maintenanceReminder'
 
 /**
  * ロール・プラン別に利用できる機能（true = 利用可）

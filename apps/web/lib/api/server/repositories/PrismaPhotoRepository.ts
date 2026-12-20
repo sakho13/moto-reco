@@ -1,16 +1,20 @@
-import { PhotoEntity, IPhotoRepository, SpotPhotos } from '@repo/shared-domain'
+import {
+  type IPhotoRepository,
+  PhotoEntity,
+  type SpotPhotos,
+} from '@repo/shared-domain'
 import {
   createMyUserBikeId,
   createPhotoId,
   createSpotId,
   createTouringId,
   createUserId,
-  MyUserBikeId,
-  PhotoAttachment,
-  PhotoId,
-  SpotId,
-  TouringId,
-  UserId,
+  type MyUserBikeId,
+  type PhotoAttachment,
+  type PhotoId,
+  type SpotId,
+  type TouringId,
+  type UserId,
 } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

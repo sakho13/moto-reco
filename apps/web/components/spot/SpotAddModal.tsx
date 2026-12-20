@@ -1,7 +1,7 @@
 'use client'
 
-import { SpotAddForm } from './SpotAddForm'
 import { ModalBase } from '@/components/common/ModalBase'
+import { SpotAddForm } from './SpotAddForm'
 
 type SpotAddModalProps = {
   bikeId: string

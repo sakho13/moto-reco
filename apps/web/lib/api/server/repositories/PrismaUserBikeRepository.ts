@@ -1,4 +1,4 @@
-import { UserBikeEntity, IUserBikeRepository } from '@repo/shared-domain'
+import { type IUserBikeRepository, UserBikeEntity } from '@repo/shared-domain'
 import { createBikeId, createUserBikeId } from '@repo/shared-types'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

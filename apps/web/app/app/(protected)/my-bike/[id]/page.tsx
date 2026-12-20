@@ -11,7 +11,6 @@ import type {
   SuccessResponse,
 } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
-import styles from './page.module.css'
 import { BikeAwardsSection } from '@/components/award/BikeAwardsSection'
 import { BikeCarteControls } from '@/components/bike/BikeCarteControls'
 import { BikeFuelGraphSection } from '@/components/bike/BikeFuelGraphSection'
@@ -29,6 +28,7 @@ import { useActiveBike } from '@/lib/hooks/useActiveBike'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { BIKE_CARTE_PERIOD_FETCH_SIZE } from '@/lib/statics'
 import { canUsePhotos } from '@/lib/utils/photoAccess'
+import styles from './page.module.css'
 
 async function fetchFuelLogList(url: string): Promise<ApiResponseFuelLogList> {
   const response = await authenticatedFetch(url, { method: 'GET' })

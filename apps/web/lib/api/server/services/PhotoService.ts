@@ -1,14 +1,14 @@
 import {
-  PhotoEntity,
-  TouringEntity,
   ApiV1Error,
-  IMyUserBikeRepository,
-  IPhotoRepository,
-  ISpotRepository,
-  ITouringRepository,
-  SpotPhotos,
+  type IMyUserBikeRepository,
+  type IPhotoRepository,
+  type ISpotRepository,
+  type ITouringRepository,
+  type PhotoEntity,
+  type SpotPhotos,
+  type TouringEntity,
 } from '@repo/shared-domain'
-import {
+import type {
   MyUserBikeId,
   PhotoId,
   SpotId,

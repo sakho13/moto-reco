@@ -1,8 +1,8 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
 import { prisma } from '@repo/database'
-import { ApiV1Error } from '@repo/shared-domain'
-import { SuccessResponse } from '@repo/shared-types'
+import { ApiV1Error, type OAuthClientEntity } from '@repo/shared-domain'
+import type { SuccessResponse } from '@repo/shared-types'
 import { OAuthError } from '../errors/OAuthError'
 import { honoAuthMiddleware } from '../middlewares/honoAuth'
 import { zodValidateJson } from '../middlewares/zodValidation'
@@ -10,9 +10,12 @@ import { PrismaOAuthAuthorizationCodeRepository } from '../repositories/PrismaOA
 import { PrismaOAuthClientRepository } from '../repositories/PrismaOAuthClientRepository'
 import { PrismaOAuthTokenRepository } from '../repositories/PrismaOAuthTokenRepository'
 import { PrismaUserRepository } from '../repositories/PrismaUserRepository'
-import { OAuthAuthorizationService } from '../services/OAuthAuthorizationService'
+import {
+  type IssuedTokens,
+  OAuthAuthorizationService,
+} from '../services/OAuthAuthorizationService'
 import { OAuthClientService } from '../services/OAuthClientService'
-import { HonoVariables } from '../types/hono'
+import type { HonoVariables } from '../types/hono'
 
 /**
  * MCP OAuth 2.1 エンドポイント
@@ -114,7 +117,7 @@ oauth.post(
     const clientRepository = new PrismaOAuthClientRepository(prisma)
     const clientService = new OAuthClientService(clientRepository)
 
-    let client
+    let client: OAuthClientEntity
     try {
       client = await clientService.getClientOrThrow(body.clientId)
       clientService.verifyRedirectUri(client, body.redirectUri)
@@ -211,11 +214,11 @@ oauth.post('/token', async (c) => {
     raw = await c.req.parseBody()
   }
 
-  const grantType = String(raw['grant_type'] ?? '')
+  const grantType = String(raw.grant_type ?? '')
   const basicAuth = parseBasicAuth(c.req.header('Authorization'))
-  const clientId = String(raw['client_id'] ?? basicAuth?.clientId ?? '')
+  const clientId = String(raw.client_id ?? basicAuth?.clientId ?? '')
   const clientSecret =
-    (raw['client_secret'] as string | undefined) ?? basicAuth?.clientSecret
+    (raw.client_secret as string | undefined) ?? basicAuth?.clientSecret
 
   if (!clientId) {
     throw new OAuthError('invalid_client', 'client_id は必須です')
@@ -233,11 +236,11 @@ oauth.post('/token', async (c) => {
     new PrismaUserRepository(prisma)
   )
 
-  let tokens
+  let tokens: IssuedTokens
   if (grantType === 'authorization_code') {
-    const code = String(raw['code'] ?? '')
-    const codeVerifier = String(raw['code_verifier'] ?? '')
-    const redirectUri = String(raw['redirect_uri'] ?? '')
+    const code = String(raw.code ?? '')
+    const codeVerifier = String(raw.code_verifier ?? '')
+    const redirectUri = String(raw.redirect_uri ?? '')
     if (!code || !codeVerifier || !redirectUri) {
       throw new OAuthError(
         'invalid_request',
@@ -251,7 +254,7 @@ oauth.post('/token', async (c) => {
       redirectUri,
     })
   } else if (grantType === 'refresh_token') {
-    const refreshToken = String(raw['refresh_token'] ?? '')
+    const refreshToken = String(raw.refresh_token ?? '')
     if (!refreshToken) {
       throw new OAuthError('invalid_request', 'refresh_token は必須です')
     }

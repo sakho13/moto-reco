@@ -10,11 +10,7 @@ import { ApiV1Error } from '@repo/shared-domain'
  * - `unavailable`: 通信できないなど。ログイン状態は保ったままアプリ本体を表示する
  */
 export type ProfileOutcome =
-  | 'registered'
-  | 'needsRegistration'
-  | 'quit'
-  | 'invalidSession'
-  | 'unavailable'
+  'registered' | 'needsRegistration' | 'quit' | 'invalidSession' | 'unavailable'
 
 /**
  * プロフィール取得に失敗したときのエラーから、アプリの状態を決める

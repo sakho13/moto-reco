@@ -1,4 +1,4 @@
-import { Prisma, prisma } from '@repo/database'
+import { type Prisma, prisma } from '@repo/database'
 
 /**
  * テストユーザーの TNotification を直接DBに作成する
@@ -30,7 +30,7 @@ export async function createTestNotification(
  * ADMIN ロールのテストユーザーを作成してトークンを取得する
  */
 export async function createAdminUser(
-  token: string,
+  _token: string,
   userId: string
 ): Promise<void> {
   await prisma.mUser.update({

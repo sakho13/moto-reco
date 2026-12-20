@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import type { ApiResponseUnlockedAward } from '@repo/shared-types'
-import { type AwardCelebration, AwardUnlockModal } from './AwardUnlockModal'
 import { useGuideTour } from '@/components/guideTour/GuideTourProvider'
 import { trackEvent } from '@/lib/analytics'
 import { apiPost } from '@/lib/api/client'
 import { mutateAwards } from '@/lib/api/mutateAwards'
 import { useUnseenAwards } from '@/lib/hooks/useAwards'
+import { type AwardCelebration, AwardUnlockModal } from './AwardUnlockModal'
 
 type Props = {
   children: React.ReactNode
@@ -76,19 +76,18 @@ export function AwardCelebrationProvider({ children }: Props) {
     return () => setTourBlocked(false)
   }, [setTourBlocked])
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 同じ演出を出している間は送り直さない
   useEffect(() => {
     if (!current) return
     const awards = current.kind === 'single' ? [current.award] : current.awards
-    awards.forEach((award) =>
+    awards.forEach((award) => {
       trackEvent('award_unlock', {
         category: award.category,
         scope: award.scope,
         tier: award.tier,
         is_retroactive: award.isRetroactive,
       })
-    )
-    // 同じ演出を出している間は送り直さない
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    })
   }, [currentKey])
 
   const handleClose = async () => {

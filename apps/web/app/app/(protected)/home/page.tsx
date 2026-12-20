@@ -3,9 +3,8 @@
 import { useState } from 'react'
 import useSWR, { mutate } from 'swr'
 import { ApiV1Error } from '@repo/shared-domain'
-import { getCurrentDate, getBikeDisplayName } from '@repo/shared-utils'
+import { getBikeDisplayName, getCurrentDate } from '@repo/shared-utils'
 import { toast } from '@repo/ui/sonner'
-import styles from './page.module.css'
 import { NextAwardCard } from '@/components/award/NextAwardCard'
 import { HomeActions } from '@/components/home/HomeActions'
 import { HomeGauges } from '@/components/home/HomeGauges'
@@ -21,6 +20,7 @@ import { mutateAwards } from '@/lib/api/mutateAwards'
 import { mutateHistoryLists } from '@/lib/api/mutateHistory'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useGeolocation } from '@/lib/hooks/useGeolocation'
+import styles from './page.module.css'
 
 function Page() {
   const [loadingBikeId, setLoadingBikeId] = useState<string | null>(null)

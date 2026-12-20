@@ -4,7 +4,7 @@ import { getCurrentDate } from '@repo/shared-utils'
 import { requireAdmin } from '@/lib/api/auth'
 import { PrismaDashboardStatsRepository } from '@/lib/api/server/repositories/PrismaDashboardStatsRepository'
 import { DashboardStatsService } from '@/lib/api/server/services/DashboardStatsService'
-import { STATS_PERIOD_DAYS, parseStatsPeriodDays } from '@/lib/jstPeriod'
+import { parseStatsPeriodDays, STATS_PERIOD_DAYS } from '@/lib/jstPeriod'
 
 export async function GET(request: NextRequest) {
   const auth = await requireAdmin(request)

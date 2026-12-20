@@ -1,9 +1,9 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import styles from './page.module.css'
 import { getBlogs } from '@/lib/microcms/blog'
 import { APP_NAME, SITE_URL } from '@/lib/statics'
+import styles from './page.module.css'
 
 export const revalidate = 300
 

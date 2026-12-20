@@ -2,15 +2,15 @@ import type { DecodedIdToken } from 'firebase-admin/auth'
 import { getFirebaseAdminAuthClient } from '@repo/firebase-auth-server'
 import {
   AuthProviderEntity,
-  IAuthRepository,
-  IFirebaseAccountRepository,
+  type IAuthRepository,
+  type IFirebaseAccountRepository,
 } from '@repo/shared-domain'
 import {
-  AuthProvider,
-  ProviderTypeMap,
+  type AuthProvider,
+  createUserId,
   type ProviderType,
+  ProviderTypeMap,
 } from '@repo/shared-types'
-import { createUserId } from '@repo/shared-types'
 
 /** 切り替え可能な認証方式と Firebase のプロバイダIDの対応 */
 const FIREBASE_PROVIDER_IDS: Partial<Record<ProviderType, string>> = {

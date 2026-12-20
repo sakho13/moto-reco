@@ -2,13 +2,13 @@ import {
   AWARD_DEFINITIONS,
   AWARD_TOURING_DISTANCE_MAX_PER_TOURING_KM,
   AWARD_USER_SCOPE_KEY,
+  type AwardBikeSummary,
   AwardEvaluationService,
+  type AwardNextTier,
+  type AwardStatistics,
   getAwardDefinition,
   getBikeStatisticValue,
   getUserStatisticValue,
-  type AwardBikeSummary,
-  type AwardNextTier,
-  type AwardStatistics,
   type IAwardRepository,
   type UserAwardRecord,
 } from '@repo/shared-domain'
@@ -369,10 +369,16 @@ export class AwardService {
         progressRate: progress.nextTier.progressRate,
       })
     }
-    userAwards.forEach((p) => push(p, null))
+    userAwards.forEach((p) => {
+      push(p, null)
+    })
     bikeAwards
       .filter((g) => g.status === 'OWN')
-      .forEach((g) => g.categories.forEach((p) => push(p, g)))
+      .forEach((g) => {
+        g.categories.forEach((p) => {
+          push(p, g)
+        })
+      })
 
     return (
       [...candidates].sort(

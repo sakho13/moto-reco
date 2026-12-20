@@ -1,5 +1,5 @@
-import { IAuthProviderRepository } from '@repo/shared-domain'
-import { ProviderType, UserId, UserPlan } from '@repo/shared-types'
+import type { IAuthProviderRepository } from '@repo/shared-domain'
+import type { ProviderType, UserId, UserPlan } from '@repo/shared-types'
 import { toProviderTypeCondition } from './authProviderTypeCondition'
 import { PrismaRepositoryBase } from './PrismaRepositoryBase'
 

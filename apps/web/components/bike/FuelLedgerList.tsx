@@ -1,6 +1,6 @@
 'use client'
 
-import { Map } from 'lucide-react'
+import { Map as MapIcon } from 'lucide-react'
 import {
   resolveSavedFuelLogEfficiencyReason,
   SAVED_FUEL_LOG_EFFICIENCY_REASON_LABELS,
@@ -77,7 +77,7 @@ function FuelLedgerRow({
           )}
           {fuelLog.touringTitle && (
             <span className={styles.touringLine}>
-              <Map size={12} strokeWidth={2} aria-hidden="true" />
+              <MapIcon size={12} strokeWidth={2} aria-hidden="true" />
               {fuelLog.touringTitle}
             </span>
           )}

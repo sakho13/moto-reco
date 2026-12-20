@@ -2,7 +2,7 @@ import { markAllAwardsAsSeen } from '../helpers/awardHelper'
 import { registerTestBike } from '../helpers/bikeHelper'
 import { registerTestFuelLog } from '../helpers/fuelLogHelper'
 import { FuelLogRegisterSheetPage } from '../pages/fuelLogRegisterSheetPage'
-import { test, expect } from './demoFixtures'
+import { expect, test } from './demoFixtures'
 import { recordScene } from './recording'
 import { pause, prepareStage, tapKeypad } from './stage'
 

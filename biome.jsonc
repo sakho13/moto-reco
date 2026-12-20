@@ -1,0 +1,192 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "apps/**",
+      "packages/**",
+      "*.md",
+      "!**/generated",
+      "!**/next-env.d.ts",
+      "!**/expo-env.d.ts",
+      "!apps/mobile/android",
+      "!apps/mobile/ios",
+      // Prettier 時代と同じく、YAML（openapi.yaml など）は整形しない
+      "!**/*.yaml",
+      "!**/*.yml"
+    ]
+  },
+  // Prettier（semi: false, singleQuote, trailingComma: es5, printWidth: 80）に合わせる
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 80
+  },
+  "javascript": {
+    "formatter": {
+      "semicolons": "asNeeded",
+      "quoteStyle": "single",
+      "jsxQuoteStyle": "double",
+      "trailingCommas": "es5"
+    }
+  },
+  // Prettier 時代と同じく、CSS・JSON・HTML は整形もリントもしない
+  // （CSS は apps/web/scripts/check-css-tokens.mjs で検査している）
+  "css": {
+    "formatter": { "enabled": false },
+    "linter": { "enabled": false }
+  },
+  "json": {
+    "formatter": { "enabled": false },
+    "linter": { "enabled": false }
+  },
+  "html": {
+    "formatter": { "enabled": false },
+    "linter": { "enabled": false }
+  },
+  "markdown": {
+    // コードブロックの中身は書いたまま残す（JSX の行頭に ; が付くのを避ける）
+    "formatter": { "formatEmbeds": false }
+  },
+  "linter": {
+    // ドメインは package.json から自動で決まるが、パッケージごとの差を
+    // はっきりさせるため、ここでは切っておき overrides で有効にする
+    "domains": {
+      "next": "none",
+      "react": "none",
+      "reactNative": "none",
+      // turbo.json に宣言していない環境変数を検出する（旧 turbo/no-undeclared-env-vars）
+      "turborepo": "recommended"
+    },
+    "rules": {
+      "preset": "recommended",
+      // ESLint（js / typescript-eslint の recommended）で有効だったが、
+      // Biome の recommended に入っていないルール
+      "style": {
+        "noCommonJs": "error",
+        "noNamespace": "error",
+        "useAsConstAssertion": "error",
+        // ESLint では検査していなかった。使用箇所が多いため別途判断する
+        "noNonNullAssertion": "off"
+      },
+      "suspicious": {
+        "noConstantBinaryExpressions": "error",
+        // 旧 import-x/no-cycle
+        "noImportCycles": "warn",
+        "noUnassignedVariables": "error"
+      },
+      // ESLint では a11y を検査していなかった。指摘のあるルールだけ止め、
+      // 直すかどうかは別 Issue で判断する
+      "a11y": {
+        "noLabelWithoutControl": "off",
+        "noNoninteractiveElementToInteractiveRole": "off",
+        "noStaticElementInteractions": "off",
+        "noSvgWithoutTitle": "off",
+        "useAriaPropsForRole": "off",
+        "useAriaPropsSupportedByRole": "off",
+        "useButtonType": "off",
+        "useKeyWithClickEvents": "off",
+        "useSemanticElements": "off"
+      }
+    }
+  },
+  // 旧 import-x/order。並びは Biome の規則に従う
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "groups": [
+              [":BUN:", ":NODE:"],
+              [
+                ":PACKAGE:",
+                ":PACKAGE_WITH_PROTOCOL:",
+                "!@repo/**",
+                "!@packages/**",
+                "!@shared-types/**"
+              ],
+              ["@repo/**", "@packages/**", "@shared-types/**"],
+              [":ALIAS:"],
+              [":PATH:"]
+            ]
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/mobile/**"],
+      "linter": {
+        "domains": {
+          "react": "recommended",
+          "reactNative": "recommended"
+        },
+        "rules": {
+          "correctness": {
+            "noReactNativeRawText": {
+              "level": "error",
+              // 中で <Text> を描くコンポーネント
+              "options": { "skip": ["Link", "SectionTitle"] }
+            }
+          },
+          "suspicious": {
+            // ESLint では検査していなかった。別 Issue で判断する
+            "noArrayIndexKey": "off",
+            "noUnknownAttribute": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "packages/markdown/**",
+        "packages/theme/**",
+        "packages/ui/**"
+      ],
+      "linter": {
+        "domains": { "react": "recommended" },
+        "rules": {
+          "suspicious": {
+            "noArrayIndexKey": "off",
+            "noUnknownAttribute": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/web/**", "apps/admin/**"],
+      "linter": {
+        "domains": {
+          "react": "recommended",
+          "next": "recommended"
+        },
+        "rules": {
+          "correctness": {
+            "noBeforeInteractiveScriptOutsideDocument": "error",
+            "noNextAsyncClientComponent": "error"
+          },
+          "performance": { "noSyncScripts": "error" },
+          "suspicious": {
+            "noArrayIndexKey": "off",
+            "noUnknownAttribute": "error"
+          }
+        }
+      }
+    },
+    {
+      // Expo（Metro）の設定ファイルは CommonJS で書く
+      "includes": ["apps/mobile/*.config.js"],
+      "linter": {
+        "rules": {
+          "style": { "noCommonJs": "off" }
+        }
+      }
+    }
+  ]
+}

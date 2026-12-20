@@ -9,9 +9,9 @@ import type {
 } from '@repo/shared-types'
 import { BaseCard } from '@repo/ui/baseCard'
 import { toast } from '@repo/ui/sonner'
-import styles from './page.module.css'
 import { authenticatedFetch } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
+import styles from './page.module.css'
 
 const PAGE_SIZE = 30
 
@@ -113,7 +113,7 @@ function PhotosPage() {
           <div className={styles.photoGrid}>
             {photos.map((photo) => (
               <div key={photo.photoId} className={styles.photoWrapper}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {/* biome-ignore lint/performance/noImgElement: Storage の画像 URL を next/image を通さずに表示する */}
                 <img
                   src={photo.photoUrl}
                   alt={photo.memo ?? ''}

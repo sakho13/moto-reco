@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  type BikeEditFormValues,
+  type BikeRegisterFormValues,
   buildBikeRegisterRequest,
   buildBikeUpdateRequest,
   createEmptyBikeRegisterForm,
@@ -11,8 +13,6 @@ import {
   toPurchaseDateRequestValue,
   validateBikeEditForm,
   validateBikeRegisterForm,
-  type BikeEditFormValues,
-  type BikeRegisterFormValues,
 } from './bikeForm'
 
 const today = new Date(2026, 3, 10, 12, 0)

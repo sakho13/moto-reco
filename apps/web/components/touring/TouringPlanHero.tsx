@@ -5,10 +5,10 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import type { ApiResponseTouringPlanDetail } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
+import type { PlanJourney } from '@/lib/utils/touringPlanJourney'
 import { DurationValue, Stat } from './TouringDetailHero'
 import styles from './TouringDetailHero.module.css'
 import { TouringRouteShape } from './TouringRouteShape'
-import type { PlanJourney } from '@/lib/utils/touringPlanJourney'
 
 type Props = {
   plan: ApiResponseTouringPlanDetail

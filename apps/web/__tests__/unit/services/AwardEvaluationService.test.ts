@@ -2,8 +2,8 @@ import { describe, expect, test } from 'vitest'
 import {
   AWARD_DEFINITIONS,
   AwardEvaluationService,
-  getAwardDefinition,
   type AwardStatistics,
+  getAwardDefinition,
 } from '@repo/shared-domain'
 import { createMyUserBikeId } from '@repo/shared-types'
 

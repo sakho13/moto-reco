@@ -3,11 +3,11 @@ import { prisma } from '@repo/database'
 import { UnsubscribeTokenService } from '@repo/email'
 import { ApiV1Error } from '@repo/shared-domain'
 import {
-  ApiResponseNotificationSetting,
-  ApiResponseNotificationUnsubscribe,
+  type ApiResponseNotificationSetting,
+  type ApiResponseNotificationUnsubscribe,
   NotificationSettingUpdateRequestSchema,
   NotificationUnsubscribeQuerySchema,
-  SuccessResponse,
+  type SuccessResponse,
 } from '@repo/shared-types'
 import { honoAuthMiddleware } from '../../middlewares/honoAuth'
 import {

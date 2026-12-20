@@ -8,9 +8,9 @@ import type {
   SuccessResponse,
 } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
+import { authenticatedFetch } from '@/lib/api/client'
 import { getMaintenanceReminderBikeId } from './maintenanceReminderBikeId'
 import styles from './NotificationDropdown.module.css'
-import { authenticatedFetch } from '@/lib/api/client'
 
 type NotificationItem = {
   id: string

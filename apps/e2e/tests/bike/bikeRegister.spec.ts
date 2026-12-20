@@ -1,5 +1,4 @@
-import { expect } from '../../fixtures/authenticatedPage'
-import { test } from '../../fixtures/authenticatedPage'
+import { expect, test } from '../../fixtures/authenticatedPage'
 import { BikeRegisterPage } from '../../pages/bikeRegisterPage'
 
 /**

@@ -2,13 +2,13 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { prisma } from '@repo/database'
 import { UnsubscribeTokenService } from '@repo/email'
 import { DEFAULT_NOTIFICATION_SETTING } from '@repo/shared-types'
+import { app } from '@/lib/api/server/app'
 import {
   createGuestUser,
   createTestUser,
   testAuthRequired,
 } from '../../helpers/authHelper'
 import { expectValidationError } from '../../helpers/validationHelper'
-import { app } from '@/lib/api/server/app'
 
 const URL = '/api/v1/user/notification-settings'
 

@@ -1,8 +1,8 @@
 import type { ApiResponseAwardProgress } from '@repo/shared-types'
 import styles from './AwardCategoryRow.module.css'
-import { formatAwardValue } from './awardGrade'
 import { AwardProgressBar } from './AwardProgressBar'
 import { AwardStamp } from './AwardStamp'
+import { formatAwardValue } from './awardGrade'
 
 type Props = {
   progress: ApiResponseAwardProgress

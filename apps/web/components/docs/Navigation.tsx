@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import styles from './Navigation.module.css'
 import { ThemeToggleButton } from '@/components/ThemeToggleButton'
+import styles from './Navigation.module.css'
 
 interface NavLink {
   href: string

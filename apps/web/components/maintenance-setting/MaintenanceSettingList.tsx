@@ -6,13 +6,13 @@ import {
   type MaintenanceType,
 } from '@repo/shared-types'
 import { formatMaintenanceInterval } from './formatMaintenanceInterval'
+import styles from './MaintenanceSettingList.module.css'
 import {
   formatDueMonth,
   formatRemainingDays,
   formatRemainingMileage,
   type MaintenanceSettingRowForecast,
 } from './maintenanceSettingForecast'
-import styles from './MaintenanceSettingList.module.css'
 
 type MaintenanceSettingListProps = {
   items: MaintenanceItem[]

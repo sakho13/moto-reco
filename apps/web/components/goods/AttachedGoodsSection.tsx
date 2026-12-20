@@ -10,8 +10,8 @@ import type {
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
 import { ErrorMessage } from '@repo/ui/errorMessage'
-import { GoodsListSection } from './GoodsListSection'
 import { authenticatedFetch } from '@/lib/api/client'
+import { GoodsListSection } from './GoodsListSection'
 
 type Props = {
   myUserBikeId: string

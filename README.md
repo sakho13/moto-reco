@@ -31,7 +31,6 @@
 - **`@repo/shared-utils`**: 共有ユーティリティ
 - **`@repo/email`**: メール送信パッケージ（Resend連携、ウェルカムメール・通知メール等のテンプレート）
 - **`@repo/firebase-auth-server`**: Firebase 認証サーバー
-- **`@repo/eslint-config`**: ESLint 設定
 - **`@repo/typescript-config`**: TypeScript 設定
 
 すべてのパッケージとアプリは [TypeScript](https://www.typescriptlang.org/) で書かれています。
@@ -56,7 +55,7 @@
 - **メール送信**: Resend
 - **モノレポ**: Turborepo
 - **パッケージマネージャー**: pnpm
-- **開発ツール**: TypeScript, ESLint, Prettier, Vitest, Playwright
+- **開発ツール**: TypeScript, Biome（リント・フォーマット）, Vitest, Playwright
 
 ## 開発環境のセットアップ
 

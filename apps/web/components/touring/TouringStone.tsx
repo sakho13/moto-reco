@@ -1,12 +1,12 @@
 import type { CSSProperties } from 'react'
 import type { ApiResponsePhotoDetail } from '@repo/shared-types'
-import styles from './TouringStone.module.css'
 import type { JourneyNode } from '@/lib/utils/touringJourney'
 import {
   formatDuration,
   getStoneShape,
   getStoneWidth,
 } from '@/lib/utils/touringJourney'
+import styles from './TouringStone.module.css'
 
 type Props = {
   node: JourneyNode
@@ -80,7 +80,7 @@ export function TouringPhotoStone({ node, photo, onOpen }: PhotoStoneProps) {
         aria-label={`${node.name}の写真を開く`}
         onClick={onOpen}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {/* biome-ignore lint/performance/noImgElement: Storage の画像 URL を next/image を通さずに表示する */}
         <img
           src={photo.photoUrl}
           alt=""

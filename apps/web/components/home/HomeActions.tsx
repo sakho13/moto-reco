@@ -4,10 +4,9 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { mutate } from 'swr'
 import { AccountLimitsValue, ApiV1Error } from '@repo/shared-domain'
-import { getCurrentDate, getBikeDisplayName } from '@repo/shared-utils'
+import { getBikeDisplayName, getCurrentDate } from '@repo/shared-utils'
 import { Button } from '@repo/ui/button'
 import { toast } from '@repo/ui/sonner'
-import styles from './HomeActions.module.css'
 import { FuelLogRegisterModal } from '@/components/fuel-log/FuelLogRegisterModal'
 import { UnusedFeatureBadge } from '@/components/guideTour/UnusedFeatureBadge'
 import { FuelIcon } from '@/components/icons/FuelIcon'
@@ -21,6 +20,7 @@ import { useActiveBike } from '@/lib/hooks/useActiveBike'
 import { useAuth } from '@/lib/hooks/useAuth'
 import { useGeolocation } from '@/lib/hooks/useGeolocation'
 import { GUEST_ACCOUNT_LIMITS } from '@/lib/statics'
+import styles from './HomeActions.module.css'
 
 /**
  * ホームの主アクション（給油を記録・ツーリングを開始）
@@ -113,7 +113,7 @@ export function HomeActions() {
   const handleConfirmStart = async () => {
     const parsed = parseInt(startMileageInput, 10)
     const mileage =
-      startMileageInput !== '' && !isNaN(parsed) ? parsed : undefined
+      startMileageInput !== '' && !Number.isNaN(parsed) ? parsed : undefined
     setIsMileageModalOpen(false)
     await handleStartTouring(mileage)
   }

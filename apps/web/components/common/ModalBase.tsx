@@ -2,8 +2,8 @@
 
 import { useEffect, useId } from 'react'
 import { Button } from '@repo/ui/button'
-import styles from './ModalBase.module.css'
 import { XIcon } from '@/components/icons/XIcon'
+import styles from './ModalBase.module.css'
 
 // ネストしたモーダルで scroll lock が解除されないようカウンタで管理する
 let scrollLockCount = 0

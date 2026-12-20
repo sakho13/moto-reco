@@ -8,8 +8,8 @@ import type {
   ApiResponseUserBikeDetail,
   SuccessResponse,
 } from '@repo/shared-types'
-import { authenticatedFetch } from '../api/client'
 import { toScheduleLogs } from '@/components/maintenance-setting/maintenanceSettingForecast'
+import { authenticatedFetch } from '../api/client'
 
 type MaintenanceForecastSource = {
   /** 項目ごとの前回の整備記録。取得前・取得失敗時は null */

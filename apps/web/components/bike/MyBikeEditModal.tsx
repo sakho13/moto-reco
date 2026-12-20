@@ -8,11 +8,11 @@ import type {
   SuccessResponse,
 } from '@repo/shared-types'
 import { isUnsetDate } from '@repo/shared-utils'
-import { MyBikeEditForm, type MyBikeEditFormData } from './MyBikeEditForm'
 import { ModalBase } from '@/components/common/ModalBase'
 import { trackEvent } from '@/lib/analytics'
-import { authenticatedFetch, apiPatch } from '@/lib/api/client'
+import { apiPatch, authenticatedFetch } from '@/lib/api/client'
 import { mutateAwards } from '@/lib/api/mutateAwards'
+import { MyBikeEditForm, type MyBikeEditFormData } from './MyBikeEditForm'
 
 /** 数値入力欄の値を数値にする。空欄なら null */
 const toOptionalNumber = (value: string): number | null =>
@@ -58,6 +58,7 @@ export function MyBikeEditModal({
     }
   )
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: toDateInputValue は毎回作り直されるため、data が変わったときだけ初期値を作る
   useEffect(() => {
     if (!data) return
     setInitialData({

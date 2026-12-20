@@ -1,8 +1,8 @@
 import {
   ApiV1Error,
-  IMaintenanceLogRepository,
-  IMaintenanceSettingRepository,
-  IMyUserBikeRepository,
+  type IMaintenanceLogRepository,
+  type IMaintenanceSettingRepository,
+  type IMyUserBikeRepository,
   MaintenanceItemResolutionService,
   MaintenanceScheduleCalculationService,
 } from '@repo/shared-domain'

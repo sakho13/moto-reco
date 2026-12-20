@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { prisma } from '@repo/database'
 import type { ApiKeyScope } from '@repo/shared-types'
 

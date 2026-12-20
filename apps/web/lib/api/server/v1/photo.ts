@@ -4,15 +4,16 @@ import {
   getFirebaseAdminStorage,
   getStorageBucketName,
 } from '@repo/firebase-auth-server'
-import { PhotoEntity, ApiV1Error } from '@repo/shared-domain'
+import { ApiV1Error, type PhotoEntity } from '@repo/shared-domain'
+import type { AllowedPhotoContentType } from '@repo/shared-types'
 import {
-  ApiResponseBikePhotoList,
-  ApiResponsePhotoDetail,
-  ApiResponsePhotoUploadUrl,
-  ApiResponseSpotPhotoList,
-  ApiResponseTouringPhotoList,
-  ApiResponseTouringSpotPhotoList,
-  ApiResponseUserPhotoList,
+  type ApiResponseBikePhotoList,
+  type ApiResponsePhotoDetail,
+  type ApiResponsePhotoUploadUrl,
+  type ApiResponseSpotPhotoList,
+  type ApiResponseTouringPhotoList,
+  type ApiResponseTouringSpotPhotoList,
+  type ApiResponseUserPhotoList,
   createMyUserBikeId,
   createPhotoId,
   createSpotId,
@@ -24,9 +25,8 @@ import {
   PhotoRegisterForSpotRequestSchema,
   PhotoRegisterForTouringRequestSchema,
   PhotoUploadUrlRequestSchema,
-  SuccessResponse,
+  type SuccessResponse,
 } from '@repo/shared-types'
-import type { AllowedPhotoContentType } from '@repo/shared-types'
 import { getCurrentDate } from '@repo/shared-utils'
 import { honoAdminMiddleware } from '../middlewares/honoAdmin'
 import { honoAuthMiddleware } from '../middlewares/honoAuth'
@@ -37,7 +37,7 @@ import { PrismaSpotRepository } from '../repositories/PrismaSpotRepository'
 import { PrismaTouringRepository } from '../repositories/PrismaTouringRepository'
 import { ImageResizeService } from '../services/ImageResizeService'
 import { PhotoService } from '../services/PhotoService'
-import { HonoVariables } from '../types/hono'
+import type { HonoVariables } from '../types/hono'
 
 const createPhotoService = (): PhotoService =>
   new PhotoService(
