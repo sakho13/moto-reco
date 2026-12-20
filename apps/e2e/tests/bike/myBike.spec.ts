@@ -147,4 +147,41 @@ test.describe('愛車ページ', () => {
     await expect(myBikePage.specValue('ETC')).toHaveText('ETC2.0')
     await expect(myBikePage.etcArticleLink).toBeHidden()
   })
+
+  test('編集モーダルで購入価格・購入時走行距離を変更・削除でき、ほかの項目の更新では消えない', async ({
+    authenticatedPage,
+    authToken,
+  }) => {
+    const myUserBikeId = await registerTestBike(authToken, {
+      nickname: '購入情報確認用バイク',
+      purchasePrice: 500000,
+      purchaseMileage: 1200,
+    })
+
+    const myBikePage = new MyBikePage(authenticatedPage)
+    await myBikePage.gotoBike(myUserBikeId)
+
+    await expect(myBikePage.specValue('購入価格')).toHaveText('¥500,000')
+    await expect(myBikePage.specValue('購入時ODO')).toHaveText('1,200 km')
+
+    // 保存済みの値が編集モーダルの初期値に入っている
+    await myBikePage.editButton.click()
+    await expect(myBikePage.editPurchasePriceInput).toHaveValue('500000')
+    await expect(myBikePage.editPurchaseMileageInput).toHaveValue('1200')
+    await myBikePage.editCloseButton.click()
+    await myBikePage.editSubmitButton.waitFor({ state: 'detached' })
+
+    // 購入価格を変更し、購入時走行距離を空にして消す
+    await myBikePage.updatePurchaseInfo({
+      purchasePrice: '800000',
+      purchaseMileage: '',
+    })
+    await expect(myBikePage.specValue('購入価格')).toHaveText('¥800,000')
+    await expect(myBikePage.specValue('購入時ODO')).toHaveText('未設定')
+
+    // ほかの項目だけを変更しても、購入価格は消えない
+    await myBikePage.updateEtcType('ETC')
+    await expect(myBikePage.specValue('ETC')).toHaveText('ETC')
+    await expect(myBikePage.specValue('購入価格')).toHaveText('¥800,000')
+  })
 })
