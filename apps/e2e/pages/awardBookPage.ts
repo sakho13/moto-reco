@@ -1,4 +1,4 @@
-import { type Locator, type Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 /**
  * 走行手帳（判子のスタンプ帳）ページの Page Object Model

@@ -1,4 +1,4 @@
-import { type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { BASE_URL } from './env'
 
 /** 判子の獲得演出（モーダル）の本文 */
