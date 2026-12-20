@@ -18,7 +18,6 @@
 | パッケージ名 | 説明 | ディレクトリ |
 |---|---|---|
 | `@repo/typescript-config` | TypeScript 共有設定 | `packages/typescript-config/` |
-| `@repo/eslint-config` | ESLint 共有設定 | `packages/eslint-config/` |
 | `@repo/database` | Prisma ORM 統合パッケージ | `packages/database/` |
 | `@repo/firebase-auth-server` | Firebase Admin SDK ラッパー | `packages/firebase-auth-server/` |
 | `@repo/shared-types` | ドメインモデルとスキーマの共有型定義 | `packages/shared-types/` |
@@ -44,7 +43,6 @@
   ├── @repo/shared-utils
   ├── @repo/ui
   │   └── @repo/theme
-  ├── @repo/eslint-config (devDependencies)
   └── @repo/typescript-config (devDependencies)
 
 @apps/admin
@@ -55,7 +53,6 @@
   ├── @repo/shared-domain
   ├── @repo/shared-types
   ├── @repo/shared-utils
-  ├── @repo/eslint-config (devDependencies)
   └── @repo/typescript-config (devDependencies)
 
 @apps/mobile
@@ -63,11 +60,9 @@
   ├── @repo/shared-domain
   ├── @repo/shared-types
   ├── @repo/shared-utils
-  ├── @repo/theme
-  └── @repo/eslint-config (devDependencies)
+  └── @repo/theme
 
 @apps/e2e
-  ├── @repo/eslint-config (devDependencies)
   └── @repo/typescript-config (devDependencies)
 ```
 
@@ -87,7 +82,6 @@
     "@repo/ui": "workspace:*"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*"
   }
 }
@@ -164,10 +158,9 @@ cd packages/new-package
     "build": "tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch",
     "check-types": "tsc --noEmit",
-    "lint": "eslint . --max-warnings 0"
+    "lint": "biome check --error-on-warnings ."
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "typescript": "catalog:"
   }
@@ -331,10 +324,10 @@ packages:
 
 ### 4. 設定の共有
 
-TypeScript、ESLint などの設定は、それぞれの専用パッケージに集約します:
+TypeScript の設定は専用パッケージ `@repo/typescript-config` に集約します。
 
-- `@repo/typescript-config`
-- `@repo/eslint-config`
+リントとフォーマットは [Biome](https://biomejs.dev/) で行い、設定はリポジトリ直下の `biome.json` 1つに集約します。
+React / Next.js / React Native 向けのルールは、`biome.json` の `overrides` でパッケージごとに有効にします。新しいパッケージで React などを使う場合は、`overrides` の `includes` に追加してください。
 
 ## 参考資料
 

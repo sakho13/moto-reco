@@ -11,14 +11,14 @@
     "test": "dotenv -e .env.local -- turbo run test",
     "test:e2e": "dotenv -e .env.local -- turbo run test:e2e",
     "lint": "turbo run lint",
-    "format": "prettier --write \"apps/**/*.{ts,tsx,md}\" \"packages/**/*.{ts,tsx,md}\" \"*.md\" --ignore-path .prettierignore",
+    "format": "biome check --write --linter-enabled=false",
     "check-types": "turbo run check-types"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@tailwindcss/postcss": "4.3.5",
     "dotenv": "catalog:",
     "dotenv-cli": "catalog:",
-    "prettier": "catalog:",
     "tailwindcss": "4.3.5",
     "turbo": "2.11.14",
     "typescript": "catalog:"
