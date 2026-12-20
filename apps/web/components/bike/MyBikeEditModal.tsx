@@ -12,6 +12,7 @@ import { MyBikeEditForm, type MyBikeEditFormData } from './MyBikeEditForm'
 import { ModalBase } from '@/components/common/ModalBase'
 import { trackEvent } from '@/lib/analytics'
 import { authenticatedFetch, apiPatch } from '@/lib/api/client'
+import { mutateAwards } from '@/lib/api/mutateAwards'
 
 interface MyBikeEditModalProps {
   bikeId: string
@@ -94,6 +95,7 @@ export function MyBikeEditModal({
       await Promise.all([
         mutate(`/api/v1/user-bike/bike/${bikeId}`),
         mutate('/api/v1/user-bike/bikes'),
+        mutateAwards(),
       ]).catch(() => {})
       onSuccess()
     } catch (err) {

@@ -12,6 +12,7 @@ import type {
 } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
 import styles from './page.module.css'
+import { BikeAwardsSection } from '@/components/award/BikeAwardsSection'
 import { BikeCarteControls } from '@/components/bike/BikeCarteControls'
 import { BikeFuelGraphSection } from '@/components/bike/BikeFuelGraphSection'
 import { BikeFuelLedgerExcerpt } from '@/components/bike/BikeFuelLedgerExcerpt'
@@ -216,6 +217,8 @@ function BikeDetailPage() {
         touringCount={bike.touringCount}
         isAdmin={isAdmin}
       />
+
+      <BikeAwardsSection bikeId={id} />
 
       {canUsePhotos(profile?.role) && <BikePhotosCard myUserBikeId={id} />}
     </div>
