@@ -19,6 +19,7 @@ import {
   MAINTENANCE_SETTING_RANGE,
   type MaintenanceType,
 } from '@repo/shared-types'
+import { buildAdminIdTokenHeader } from '@/lib/adminIdToken'
 import { getFirebaseAuth } from '@/lib/firebase/config'
 import {
   buildMaintenanceSettingRows,
@@ -93,7 +94,7 @@ export function MaintenanceSettingTable({
         ...init,
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          ...buildAdminIdTokenHeader(token),
         },
       }
     )
