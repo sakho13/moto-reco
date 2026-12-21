@@ -45,6 +45,14 @@ import userBikeMaintenanceSettings from './userBike/maintenanceSettings'
 import userBikeTouringPlans from './userBike/touringPlans'
 import userBikeTourings from './userBike/tourings'
 
+/**
+ * 愛車の登録で値が変わりうるアワードの指標
+ *
+ * @remarks
+ * 登録した台数と、登録時に入れた総走行距離（オドメーター）で獲得できる。
+ */
+const BIKE_REGISTER_AWARD_CATEGORIES = ['BIKE_COUNT', 'BIKE_ODOMETER'] as const
+
 const userBike = new Hono()
 
 const toApiResponseUserBikeDetail = (
@@ -104,7 +112,10 @@ userBike.post(
       return service.getMyUserBikeDetail(myUserBike.myUserBikeId, userEntity.id)
     })
 
-    await evaluateAwardsAfterRecord(userEntity.id, ['BIKE_ODOMETER'])
+    await evaluateAwardsAfterRecord(
+      userEntity.id,
+      BIKE_REGISTER_AWARD_CATEGORIES
+    )
 
     return c.json<SuccessResponse<ApiResponseUserBikeDetail>>(
       {

@@ -7,6 +7,7 @@ import type { MyUserBikeId } from './bike'
  * - TOURING_COUNT: ツーリング記録回数
  * - TOURING_SPOT: 1回のツーリングで立ち寄ったスポットの数（いちばん多いツーリング）
  * - TOURING_DISTANCE: ツーリング走行距離（累計）
+ * - BIKE_COUNT: これまでに登録した愛車の台数（売却・譲渡・廃車した愛車も含む）
  * - BIKE_ODOMETER: 愛車総走行距離（オドメーター）
  */
 export const AWARD_CATEGORIES = [
@@ -14,6 +15,7 @@ export const AWARD_CATEGORIES = [
   'TOURING_COUNT',
   'TOURING_SPOT',
   'TOURING_DISTANCE',
+  'BIKE_COUNT',
   'BIKE_ODOMETER',
 ] as const
 
@@ -42,7 +44,7 @@ export const AWARD_GRADES = ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM'] as const
 export type AwardGrade = (typeof AWARD_GRADES)[number]
 
 /** アワードの値の単位 */
-export type AwardUnit = '回' | '箇所' | 'km'
+export type AwardUnit = '回' | '箇所' | '台' | 'km'
 
 export type UserAwardId = string & { readonly __brand: unique symbol }
 export const createUserAwardId = (id: string): UserAwardId => id as UserAwardId

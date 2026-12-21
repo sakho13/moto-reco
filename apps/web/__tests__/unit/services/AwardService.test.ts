@@ -30,6 +30,7 @@ function createRepository(): MockedAwardRepository {
       fuelCount: 0,
       touringCount: 0,
       touringMaxSpotCount: 0,
+      bikeCount: 0,
       touringDistanceKm: 0,
     }),
     findBikes: vi.fn().mockResolvedValue([]),
@@ -82,6 +83,7 @@ describe('AwardService', () => {
         fuelCount: 1,
         touringCount: 0,
         touringMaxSpotCount: 0,
+        bikeCount: 0,
         touringDistanceKm: 0,
       })
       repository.findBikes.mockResolvedValue([ownedBike])
@@ -105,6 +107,7 @@ describe('AwardService', () => {
         fuelCount: 1,
         touringCount: 0,
         touringMaxSpotCount: 0,
+        bikeCount: 0,
         touringDistanceKm: 0,
       })
       repository.findBikes.mockResolvedValue([ownedBike])
@@ -137,6 +140,51 @@ describe('AwardService', () => {
     })
   })
 
+  describe('getUnseenAwards', () => {
+    test('獲得した順に並べ、同時に獲得したものは定義の並び・段階の順にする', async () => {
+      const recordedAt = new Date('2026-12-10T00:00:00Z')
+      const bikeAward = {
+        scope: 'MY_BIKE' as const,
+        scopeKey: bikeId,
+        myUserBikeId: bikeId,
+        achievedAt: recordedAt,
+      }
+      repository.findBikes.mockResolvedValue([ownedBike])
+      repository.findUnseenAwards.mockResolvedValue([
+        buildRecord({
+          id: createUserAwardId('odometer-2'),
+          category: 'BIKE_ODOMETER',
+          tier: 2,
+          ...bikeAward,
+        }),
+        buildRecord({
+          id: createUserAwardId('odometer-1'),
+          category: 'BIKE_ODOMETER',
+          tier: 1,
+          ...bikeAward,
+        }),
+        buildRecord({
+          id: createUserAwardId('bike-count-1'),
+          category: 'BIKE_COUNT',
+          achievedAt: recordedAt,
+        }),
+        buildRecord({
+          id: createUserAwardId('fuel-1'),
+          achievedAt: new Date('2026-12-09T00:00:00Z'),
+        }),
+      ])
+
+      const { awards } = await createService(repository).getUnseenAwards(userId)
+
+      expect(awards.map((a) => a.title)).toEqual([
+        '初給油',
+        'はじめての愛車',
+        '慣らし完了',
+        '五千キロ',
+      ])
+    })
+  })
+
   describe('getAwardBook', () => {
     test('いちばん進んでいる目標を次の目標にする', async () => {
       // 給油: 段階1（1回）済み → 段階2（5回）まで 4/4 中 3 → 0.75
@@ -145,6 +193,7 @@ describe('AwardService', () => {
         fuelCount: 4,
         touringCount: 0,
         touringMaxSpotCount: 0,
+        bikeCount: 1,
         touringDistanceKm: 0,
       })
       repository.findBikes.mockResolvedValue([ownedBike])
@@ -157,6 +206,10 @@ describe('AwardService', () => {
           scopeKey: bikeId,
           myUserBikeId: bikeId,
         }),
+        buildRecord({
+          id: createUserAwardId('award-3'),
+          category: 'BIKE_COUNT',
+        }),
       ])
 
       const book = await createService(repository).getAwardBook(userId)
@@ -167,7 +220,7 @@ describe('AwardService', () => {
         remaining: 1,
         progressRate: 0.75,
       })
-      expect(book.achievedCount).toBe(2)
+      expect(book.achievedCount).toBe(3)
     })
 
     test('手放した愛車は獲得済みのバッジだけを数え、今の値は見せない', async () => {
@@ -199,6 +252,42 @@ describe('AwardService', () => {
         0
       )
       expect(book.totalCount).toBe(userTotal + 1)
+    })
+
+    test('愛車がまだないときは「はじめての愛車」を次の目標にする', async () => {
+      const book = await createService(repository).getAwardBook(userId)
+
+      expect(book.nextGoal).toMatchObject({
+        category: 'BIKE_COUNT',
+        tier: 1,
+        title: 'はじめての愛車',
+        remaining: 1,
+      })
+    })
+
+    test('愛車の登録は二段から次の目標に選ばない', async () => {
+      // 愛車の登録: 三段（3台）済み → 四段（5台）まで 1/2 → 0.5。ほかの指標は 0
+      repository.getUserStatistics.mockResolvedValue({
+        fuelCount: 0,
+        touringCount: 0,
+        touringMaxSpotCount: 0,
+        bikeCount: 4,
+        touringDistanceKm: 0,
+      })
+      repository.findAwardsByUserId.mockResolvedValue(
+        [1, 2, 3].map((tier) =>
+          buildRecord({
+            id: createUserAwardId(`award-${tier}`),
+            category: 'BIKE_COUNT',
+            tier,
+          })
+        )
+      )
+
+      const book = await createService(repository).getAwardBook(userId)
+
+      expect(book.nextGoal?.category).not.toBe('BIKE_COUNT')
+      expect(book.nextGoal).toMatchObject({ category: 'FUEL_COUNT', tier: 1 })
     })
 
     test('バッジのない手放した愛車は表示しない', async () => {

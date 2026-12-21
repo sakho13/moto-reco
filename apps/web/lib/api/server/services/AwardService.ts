@@ -30,6 +30,37 @@ import { getCurrentDate } from '@repo/shared-utils'
 /** 削除した愛車で、獲得時の名前も残っていないときの表示名 */
 const DELETED_BIKE_NAME = '手放した愛車'
 
+/**
+ * 愛車の登録のバッジの指標
+ *
+ * @remarks
+ * 「次のバッジ」では特別に扱う。愛車がまだないうちは、ほかの記録を付けられないため
+ * 「はじめての愛車」を最優先の目標にする。2台目からはバイクを買い足すことになり、
+ * 記録を続ける目標にならないため、二段からは次の目標に選ばない。
+ */
+const BIKE_COUNT_CATEGORY: AwardCategory = 'BIKE_COUNT'
+
+/** バッジの定義の並び（演出の順番に使う） */
+const AWARD_CATEGORY_ORDER: readonly AwardCategory[] = AWARD_DEFINITIONS.map(
+  (d) => d.category
+)
+
+/**
+ * 未確認のアワードを演出の順番に並べる
+ *
+ * @remarks
+ * 獲得した順に見せる。同時に獲得したもの（1回の記録で複数獲得したとき）は、
+ * バッジの定義の並び（ライダーのバッジ → 愛車ごとのバッジ）、段階の順にする。
+ */
+function compareUnseenAwards(a: UserAwardRecord, b: UserAwardRecord): number {
+  return (
+    a.achievedAt.getTime() - b.achievedAt.getTime() ||
+    AWARD_CATEGORY_ORDER.indexOf(a.category) -
+      AWARD_CATEGORY_ORDER.indexOf(b.category) ||
+    a.tier - b.tier
+  )
+}
+
 type AwardContext = {
   statistics: AwardStatistics
   bikes: AwardBikeSummary[]
@@ -152,7 +183,11 @@ export class AwardService {
     if (unseen.length === 0) return { awards: [] }
 
     const bikes = await this._awardRepository.findBikes(userId)
-    return { awards: unseen.map((a) => this._toUnlockedAward(a, bikes)) }
+    return {
+      awards: [...unseen]
+        .sort(compareUnseenAwards)
+        .map((a) => this._toUnlockedAward(a, bikes)),
+    }
   }
 
   /**
@@ -354,6 +389,12 @@ export class AwardService {
       bike: ApiResponseAwardBikeGroup | null
     ) => {
       if (!progress.nextTier || progress.currentValue === null) return
+      if (
+        progress.category === BIKE_COUNT_CATEGORY &&
+        progress.nextTier.tier > 1
+      ) {
+        return
+      }
       candidates.push({
         category: progress.category,
         scope: progress.scope,
@@ -379,6 +420,11 @@ export class AwardService {
           push(p, g)
         })
       })
+
+    const firstBikeGoal = candidates.find(
+      (c) => c.category === BIKE_COUNT_CATEGORY
+    )
+    if (firstBikeGoal) return firstBikeGoal
 
     return (
       [...candidates].sort(

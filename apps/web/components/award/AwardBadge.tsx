@@ -1,4 +1,12 @@
-import { Flag, Fuel, Gauge, type LucideIcon, MapPin, Route } from 'lucide-react'
+import {
+  Flag,
+  Fuel,
+  Gauge,
+  type LucideIcon,
+  MapPin,
+  Motorbike,
+  Route,
+} from 'lucide-react'
 import { useId } from 'react'
 import {
   AWARD_GRADE_LABELS,
@@ -26,6 +34,7 @@ const CATEGORY_ICONS: Readonly<Record<AwardCategory, LucideIcon>> = {
   TOURING_COUNT: Flag,
   TOURING_SPOT: MapPin,
   TOURING_DISTANCE: Route,
+  BIKE_COUNT: Motorbike,
   BIKE_ODOMETER: Gauge,
 }
 

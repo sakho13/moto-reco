@@ -65,6 +65,11 @@ describe('getAwardGradeOf', () => {
   test('寄り道（5段階）の四段はゴールド', () => {
     expect(getAwardGradeOf('TOURING_SPOT', 4)).toBe('GOLD')
   })
+
+  test('愛車の登録（5段階）は一段がブロンズ、最後の十台がプラチナ', () => {
+    expect(getAwardGradeOf('BIKE_COUNT', 1)).toBe('BRONZE')
+    expect(getAwardGradeOf('BIKE_COUNT', 5)).toBe('PLATINUM')
+  })
 })
 
 describe('AWARD_GRADE_LABELS', () => {

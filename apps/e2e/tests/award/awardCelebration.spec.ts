@@ -1,5 +1,8 @@
 import { expect, test } from '../../fixtures/authenticatedPage'
-import { fetchUnseenAwardTitles } from '../../helpers/awardHelper'
+import {
+  fetchUnseenAwardTitles,
+  markAllAwardsAsSeen,
+} from '../../helpers/awardHelper'
 import { registerTestBike } from '../../helpers/bikeHelper'
 import { AwardBookPage } from '../../pages/awardBookPage'
 import { AwardUnlockModalPage } from '../../pages/awardUnlockModalPage'
@@ -22,11 +25,13 @@ test.describe('バッジの獲得演出', () => {
     authenticatedPage: page,
     authToken,
   }) => {
-    // 総走行距離が1,000km未満なら、愛車のバッジは付かない
+    // 総走行距離が1,000km未満なら、愛車ごとのバッジは付かない。
+    // 登録で付いた「はじめての愛車」は見たことにして、給油のバッジだけを確かめる
     const myUserBikeId = await registerTestBike(authToken, {
       nickname: 'バッジテストバイク',
       totalMileage: 500,
     })
+    await markAllAwardsAsSeen(authToken)
 
     const sheet = new FuelLogRegisterSheetPage(page)
     await sheet.goto(myUserBikeId)
@@ -48,7 +53,7 @@ test.describe('バッジの獲得演出', () => {
     authenticatedPage: page,
     authToken,
   }) => {
-    // 5,000km で「慣らし完了」「五千キロ」の2つ
+    // はじめての愛車と、5,000km で「慣らし完了」「五千キロ」の3つ
     await registerTestBike(authToken, {
       nickname: 'バッジテストバイク',
       totalMileage: 5000,
@@ -57,8 +62,15 @@ test.describe('バッジの獲得演出', () => {
     const home = new HomePage(page)
     await home.goto()
 
+    // ライダーのバッジを先に、愛車ごとのバッジは段階の順に見せる
     const modal = new AwardUnlockModalPage(page)
-    await expect(modal.badge('慣らし完了')).toBeVisible({ timeout: 15_000 })
+    await expect(modal.badge('はじめての愛車')).toBeVisible({
+      timeout: 15_000,
+    })
+    await expect(modal.modal).toContainText('愛車の登録')
+    await modal.nextButton.click()
+
+    await expect(modal.badge('慣らし完了')).toBeVisible()
     await expect(modal.modal).toContainText('バッジテストバイク')
     await modal.nextButton.click()
 
@@ -71,16 +83,19 @@ test.describe('バッジの獲得演出', () => {
     authenticatedPage: page,
     authToken,
   }) => {
+    // 続くバッジが出ないよう、獲得するのを「はじめての愛車」だけにする
     await registerTestBike(authToken, {
       nickname: 'バッジテストバイク',
-      totalMileage: 1000,
+      totalMileage: 500,
     })
 
     const home = new HomePage(page)
     await home.goto()
 
     const modal = new AwardUnlockModalPage(page)
-    await expect(modal.badge('慣らし完了')).toBeVisible({ timeout: 15_000 })
+    await expect(modal.badge('はじめての愛車')).toBeVisible({
+      timeout: 15_000,
+    })
     await modal.bookLink.click()
 
     const awardBook = new AwardBookPage(page)
@@ -107,9 +122,16 @@ test.describe('バッジの獲得演出', () => {
       const modal = new AwardUnlockModalPage(page)
       const guideTour = new GuideTourPage(page)
       const firstStep = guideTour.dialogTitled('給油は「記録」から')
-      await expect(modal.badge('慣らし完了')).toBeVisible({ timeout: 15_000 })
+      await expect(modal.badge('はじめての愛車')).toBeVisible({
+        timeout: 15_000,
+      })
       // 案内のデータが揃うのを待っても、演出の表示中は案内を始めない
       await page.waitForLoadState('networkidle')
+      await expect(firstStep).toBeHidden()
+
+      // 続くバッジを見せている間も案内は待たせる
+      await modal.nextButton.click()
+      await expect(modal.badge('慣らし完了')).toBeVisible()
       await expect(firstStep).toBeHidden()
 
       await modal.closeButton.click()

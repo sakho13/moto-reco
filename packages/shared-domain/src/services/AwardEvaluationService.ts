@@ -32,6 +32,8 @@ export type AwardStatistics = {
     touringMaxSpotCount: number
     /** ツーリング走行距離の合計（km） */
     touringDistanceKm: number
+    /** これまでに登録した愛車の台数（売却・譲渡・廃車した愛車も含む） */
+    bikeCount: number
   }
   bikes: readonly AwardBikeStatistics[]
 }
@@ -171,6 +173,8 @@ export function getUserStatisticValue(
       return statistics.user.touringMaxSpotCount
     case 'TOURING_DISTANCE':
       return statistics.user.touringDistanceKm
+    case 'BIKE_COUNT':
+      return statistics.user.bikeCount
     case 'BIKE_ODOMETER':
       throw new Error(`ユーザー単位の指標ではありません: ${category}`)
   }
@@ -190,6 +194,7 @@ export function getBikeStatisticValue(
     case 'TOURING_COUNT':
     case 'TOURING_SPOT':
     case 'TOURING_DISTANCE':
+    case 'BIKE_COUNT':
       throw new Error(`愛車ごとの指標ではありません: ${category}`)
   }
 }

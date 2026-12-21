@@ -97,14 +97,16 @@ export class PrismaAwardRepository
     userId: UserId,
     maxTouringDistanceKm: number
   ): Promise<AwardStatistics['user']> {
-    const [fuelCount, touringCount, distanceRows, spotRows] = await Promise.all(
-      [
+    const [fuelCount, touringCount, bikeCount, distanceRows, spotRows] =
+      await Promise.all([
         this.connection.tUserMyBikeFuelLog.count({
           where: { userMyBike: { userId } },
         }),
         this.connection.tUserMyBikeTouring.count({
           where: { userMyBike: { userId }, status: 'COMPLETED' },
         }),
+        // 手放した愛車も「迎えた愛車」として数える。登録上限は所有中の台数だけで数えるため、上限とは一致しない
+        this.connection.tUserMyBike.count({ where: { userId } }),
         // 列どうしの差は Prisma の集計で扱えないため SQL で合算する
         this.connection.$queryRaw<TouringDistanceRow[]>(
           Prisma.sql`
@@ -136,14 +138,14 @@ export class PrismaAwardRepository
           ) c
         `
         ),
-      ]
-    )
+      ])
 
     return {
       fuelCount,
       touringCount,
       touringMaxSpotCount: Number(spotRows[0]?.max ?? 0),
       touringDistanceKm: Number(distanceRows[0]?.total ?? 0),
+      bikeCount,
     }
   }
 

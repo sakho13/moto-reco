@@ -97,9 +97,13 @@ describe('Awards API Endpoints', () => {
         totalPrice: 900,
       })
 
+      // 愛車の登録で付いた「はじめての愛車」の後に並ぶ
       const unseen = await getUnseenAwards(user)
-      expect(unseen).toHaveLength(1)
-      expect(unseen[0]).toMatchObject({
+      expect(unseen.map((a) => a.category)).toEqual([
+        'BIKE_COUNT',
+        'FUEL_COUNT',
+      ])
+      expect(unseen[1]).toMatchObject({
         category: 'FUEL_COUNT',
         scope: 'USER',
         tier: 1,
@@ -107,6 +111,46 @@ describe('Awards API Endpoints', () => {
         isRetroactive: false,
         myUserBikeId: null,
         bikeName: null,
+      })
+    })
+
+    test('愛車を登録すると台数のバッジを獲得し、手放した愛車も台数に数える', async () => {
+      const user = await createInitializedUser()
+      const first = await registerBike(user)
+
+      const unseenFirst = await getUnseenAwards(user)
+      expect(unseenFirst).toHaveLength(1)
+      expect(unseenFirst[0]).toMatchObject({
+        category: 'BIKE_COUNT',
+        scope: 'USER',
+        tier: 1,
+        title: 'はじめての愛車',
+        isRetroactive: false,
+        bikeName: null,
+      })
+
+      await prisma.tUserMyBike.update({
+        where: { id: first.myUserBikeId },
+        data: { ownStatus: 'SOLD', soldAt: new Date('2026-12-01T00:00:00Z') },
+      })
+      await registerBike(user)
+
+      const unseenBikeCount = (await getUnseenAwards(user)).filter(
+        (a) => a.category === 'BIKE_COUNT'
+      )
+      expect(unseenBikeCount.map((a) => a.title)).toEqual([
+        'はじめての愛車',
+        '二台目の愛車',
+      ])
+
+      const book = await getAwardBook(user)
+      const bikeCount = book.userAwards.find((p) => p.category === 'BIKE_COUNT')
+      expect(bikeCount?.currentValue).toBe(2)
+      expect(bikeCount?.achievedTierCount).toBe(2)
+      expect(bikeCount?.nextTier).toMatchObject({
+        tier: 3,
+        threshold: 3,
+        remaining: 1,
       })
     })
 
@@ -281,7 +325,8 @@ describe('Awards API Endpoints', () => {
         '一号車',
         '二号車',
       ])
-      expect(book.achievedCount).toBe(4)
+      // 愛車ごとのバッジ2つずつと、台数のバッジ（1台目・2台目）
+      expect(book.achievedCount).toBe(6)
 
       const unseen = await getUnseenAwards(user)
       expect(unseen.filter((a) => a.bikeName === '一号車')).toHaveLength(2)
@@ -298,8 +343,8 @@ describe('Awards API Endpoints', () => {
       const book = await getAwardBook(user, `?myBikeId=${first.myUserBikeId}`)
       expect(book.bikeAwards).toHaveLength(1)
       expect(book.bikeAwards[0]?.myUserBikeId).toBe(first.myUserBikeId)
-      // 件数は絞らずに数える
-      expect(book.achievedCount).toBe(2)
+      // 件数は絞らずに数える（愛車ごとのバッジ1つずつと、台数のバッジ2つ）
+      expect(book.achievedCount).toBe(4)
     })
 
     test('愛車を削除してもバッジは獲得時の名前で残る', async () => {
@@ -311,7 +356,8 @@ describe('Awards API Endpoints', () => {
       await prisma.tUserMyBike.delete({ where: { id: myUserBikeId } })
 
       const book = await getAwardBook(user)
-      expect(book.achievedCount).toBe(1)
+      // 愛車ごとのバッジと「はじめての愛車」
+      expect(book.achievedCount).toBe(2)
       expect(book.bikeAwards).toHaveLength(1)
       expect(book.bikeAwards[0]).toMatchObject({
         myUserBikeId: null,
@@ -329,13 +375,14 @@ describe('Awards API Endpoints', () => {
 
       const first = await getAwardBook(user)
       const second = await getAwardBook(user)
-      expect(first.achievedCount).toBe(1)
-      expect(second.achievedCount).toBe(1)
+      // 愛車ごとのバッジと「はじめての愛車」
+      expect(first.achievedCount).toBe(2)
+      expect(second.achievedCount).toBe(2)
 
       const rows = await prisma.tUserAward.count({
         where: { userId: user.userId },
       })
-      expect(rows).toBe(1)
+      expect(rows).toBe(2)
     })
 
     test('初回判定ではこれまでの記録で獲得した分を isRetroactive 付きで返す', async () => {
@@ -359,12 +406,11 @@ describe('Awards API Endpoints', () => {
       await prisma.tUserAward.deleteMany({ where: { userId: user.userId } })
 
       const unseen = await getUnseenAwards(user)
-      expect(unseen).toHaveLength(1)
-      expect(unseen[0]).toMatchObject({
-        category: 'FUEL_COUNT',
-        tier: 1,
-        isRetroactive: true,
-      })
+      expect(unseen.map((a) => a.category).sort()).toEqual([
+        'BIKE_COUNT',
+        'FUEL_COUNT',
+      ])
+      expect(unseen.every((a) => a.tier === 1 && a.isRetroactive)).toBe(true)
     })
   })
 
@@ -373,7 +419,7 @@ describe('Awards API Endpoints', () => {
       const user = await createInitializedUser()
       await registerBike(user, { totalMileage: 1500 })
       const unseen = await getUnseenAwards(user)
-      expect(unseen).toHaveLength(1)
+      expect(unseen).toHaveLength(2)
 
       const res = await markAsSeen(
         user,
@@ -381,7 +427,7 @@ describe('Awards API Endpoints', () => {
       )
       expect(res.status).toBe(200)
       const json = await res.json()
-      expect(json.data.updatedCount).toBe(1)
+      expect(json.data.updatedCount).toBe(2)
       expect(await getUnseenAwards(user)).toEqual([])
     })
 
@@ -397,7 +443,7 @@ describe('Awards API Endpoints', () => {
       )
       const json = await res.json()
       expect(json.data.updatedCount).toBe(0)
-      expect(await getUnseenAwards(owner)).toHaveLength(1)
+      expect(await getUnseenAwards(owner)).toHaveLength(2)
     })
 
     test('IDが空のときはバリデーションエラーになる', async () => {

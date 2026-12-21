@@ -22,6 +22,7 @@ function buildStatistics(
       touringCount: 0,
       touringMaxSpotCount: 0,
       touringDistanceKm: 0,
+      bikeCount: 0,
       ...overrides,
     },
     bikes,
@@ -96,6 +97,7 @@ describe('AwardEvaluationService', () => {
             touringCount: 1,
             touringMaxSpotCount: 1,
             touringDistanceKm: 100,
+            bikeCount: 1,
           },
           [{ myUserBikeId: bikeA, isOwned: true, odometerKm: 1000 }]
         ),
@@ -107,6 +109,7 @@ describe('AwardEvaluationService', () => {
         'TOURING_COUNT',
         'TOURING_SPOT',
         'TOURING_DISTANCE',
+        'BIKE_COUNT',
         'BIKE_ODOMETER',
       ])
     })
@@ -180,6 +183,29 @@ describe('AwardEvaluationService', () => {
       })
 
       expect(result.map((r) => r.tier)).toEqual([1])
+    })
+  })
+
+  describe('愛車の登録（BIKE_COUNT）', () => {
+    test('はじめて愛車を登録すると「はじめての愛車」を獲得する', () => {
+      const result = service.evaluate({
+        statistics: buildStatistics({ bikeCount: 1 }),
+        achievedKeys: [],
+        categories: ['BIKE_COUNT'],
+      })
+
+      expect(result.map((r) => r.tier)).toEqual([1])
+      expect(result.every((r) => r.scope === 'USER')).toBe(true)
+    })
+
+    test('3台目を登録すると、まだの段階をまとめて獲得する', () => {
+      const result = service.evaluate({
+        statistics: buildStatistics({ bikeCount: 3 }),
+        achievedKeys: [{ category: 'BIKE_COUNT', tier: 1, scopeKey: 'user' }],
+        categories: ['BIKE_COUNT'],
+      })
+
+      expect(result.map((r) => r.tier)).toEqual([2, 3])
     })
   })
 

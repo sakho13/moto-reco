@@ -199,7 +199,7 @@ erDiagram
     TUserAward {
         string id PK
         string userId FK
-        AwardCategory category "FUEL_COUNT / TOURING_COUNT / TOURING_SPOT / TOURING_DISTANCE / BIKE_ODOMETER"
+        AwardCategory category "FUEL_COUNT / TOURING_COUNT / TOURING_SPOT / TOURING_DISTANCE / BIKE_COUNT / BIKE_ODOMETER"
         int tier "段階（1始まり）"
         AwardScope scope "USER / MY_BIKE"
         string scopeKey "USER は user、MY_BIKE はマイバイクID"
