@@ -17,13 +17,29 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
+    permissions:
+      id-token: write
     steps:
+      - name: Get access token for IAP
+        id: iap-auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: openid,https://www.googleapis.com/auth/userinfo.email
+          access_token_lifetime: 600s
+          create_credentials_file: false
+
       - name: Call purge-quit-users internal API
+        env:
+          IAP_ACCESS_TOKEN: ${{ steps.iap-auth.outputs.access_token }}
         run: |
           echo "猶予期間(30日)を超過した退会ユーザーの完全削除バッチを実行します"
 
           HTTP_STATUS=$(curl -s -o response.json -w "%{http_code}" \
             -X POST "${{ env.ADMIN_API_BASE_URL }}/api/internal/purge-quit-users" \
+            -H "Proxy-Authorization: Bearer ${IAP_ACCESS_TOKEN}" \
             -H "Authorization: Bearer ${{ secrets.INTERNAL_PURGE_SECRET }}" \
             -H "Content-Type: application/json")
 
@@ -31,7 +47,7 @@ jobs:
           echo "Response:"
           cat response.json
 
-          if [ "$HTTP_STATUS" -ge 400 ]; then
+          if [ "$HTTP_STATUS" != "200" ]; then
             echo "❌ 完全削除バッチの呼び出しに失敗しました"
             exit 1
           fi

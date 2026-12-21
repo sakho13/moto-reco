@@ -90,6 +90,88 @@ motorecoの本番インフラ（GCP）の構成リファレンスです。
 
 ---
 
+### Cloud Run Service（管理画面）
+
+`motoreco-admin` へのアクセスは、次の順に制限する。
+
+| 段階 | 場所 | 内容 |
+|------|------|------|
+| 1. IAP | コンテナの手前 | 許可したGoogleアカウントとサービスアカウントだけを通す。カスタムドメインとCloud RunのデフォルトURLの両方が対象 |
+| 2. IP制限 | `apps/admin/proxy.ts` | Secret Managerの`admin-allowed-ips`にあるIPだけを通す。`/api/internal`は対象外 |
+| 3. アプリの認証 | 各API | `/api/admin`はFirebase IDトークンとADMINロール、`/api/internal`はシステムAPIキー |
+
+ヘッダーの使い分けは次のとおり。IAPは`Authorization`と`Proxy-Authorization`を自身の認証情報として処理する。
+
+| 呼び出し元 | IAPの認証 | アプリの認証 |
+|-----------|----------|-------------|
+| ブラウザ（管理画面） | IAPのCookie | `X-Firebase-Id-Token: <Firebase IDトークン>` |
+| GitHub Actions（内部バッチ） | `Proxy-Authorization: Bearer <アクセストークン>` | `Authorization: Bearer <システムAPIキー>` |
+
+- GitHub Actionsのアクセストークンは、Workload Identity Federationで`github-actions`のサービスアカウントとして発行する。スコープは`openid`と`https://www.googleapis.com/auth/userinfo.email`だけにする。
+- `deploy-gcp-production.yml`では`--allow-unauthenticated`も`--iap`も指定しない。公開設定とIAPの設定は、サービス側の現在の値が維持される。
+
+**IAPの有効化手順**（リポジトリ管理者がこの順に行う）
+
+1. IAP対応の変更をリリースし、`develop`を`main`に反映する。定期実行のワークフローは`main`のものが使われるため、先に有効化すると定期バッチが失敗する。
+2. `maintenance-reminders.yml`を`mode=dryRun`で手動実行し、成功することを確かめる。
+3. IAP APIを有効にする。
+
+   ```bash
+   gcloud services enable iap.googleapis.com --project=${GCP_PROJECT_ID}
+   ```
+
+4. Cloud Consoleで`motoreco-admin`の「セキュリティ」タブを開き、「認証が必要」と「Identity-Aware Proxy（IAP）」を選んで保存する。組織に属さないプロジェクトでは、OAuthクライアントを自動作成するために初回の有効化をConsoleで行う。
+5. 管理者とサービスアカウントにアクセス権を付ける。
+
+   ```bash
+   for MEMBER in \
+     "user:<管理者のGoogleアカウント>" \
+     "serviceAccount:github-actions@${GCP_PROJECT_ID}.iam.gserviceaccount.com"; do
+     gcloud iap web add-iam-policy-binding \
+       --member="${MEMBER}" \
+       --role=roles/iap.httpsResourceAccessor \
+       --region=asia-northeast1 \
+       --resource-type=cloud-run \
+       --service=motoreco-admin
+   done
+   ```
+
+6. `allUsers`の`roles/run.invoker`が残っていれば削除する。残っていると、IAPを無効にしたときに公開状態へ戻る。
+
+   ```bash
+   gcloud run services get-iam-policy motoreco-admin --region=asia-northeast1
+   gcloud run services remove-iam-policy-binding motoreco-admin \
+     --region=asia-northeast1 \
+     --member=allUsers \
+     --role=roles/run.invoker
+   ```
+
+7. 動作を確かめる。
+   - 未ログインのブラウザで、カスタムドメインとデフォルトURLのどちらを開いてもGoogleのログイン画面になる。
+   - 許可したアカウントで、管理画面のログイン・一覧表示・更新ができる。「Forbidden」だけが表示されるときは、2段目のIP制限で拒否されている。IAPを通した後の`X-Forwarded-For`の末尾が接続元のIPかを確かめる。
+   - `maintenance-reminders.yml`の`mode=dryRun`が成功する。
+8. 次のリリース後に、IAPが有効のままであることを確かめる。
+
+   ```bash
+   gcloud run services describe motoreco-admin --region=asia-northeast1 | grep -i iap
+   ```
+
+手順4〜7は、定期バッチの実行時刻（毎日08:00 JST、毎週月曜04:00 JST）をまたがないように続けて行う。
+
+**切り戻し**
+
+IAPを無効にし、公開設定を戻す。IP制限とアプリの認証は有効のまま残る。
+
+```bash
+gcloud run services update motoreco-admin --region=asia-northeast1 --no-iap
+gcloud run services add-iam-policy-binding motoreco-admin \
+  --region=asia-northeast1 \
+  --member=allUsers \
+  --role=roles/run.invoker
+```
+
+---
+
 ### Cloud Run Jobs
 
 | 項目 | 値 |
@@ -255,7 +337,8 @@ GitHubリポジトリの Settings > Secrets and variables > Actions で設定。
 
 ```
 GitHub Actions (schedule: cron)
-  │ HTTP POST (Authorization: Bearer <システムAPIキー>)
+  │ HTTP POST (Proxy-Authorization: Bearer <IAP用アクセストークン>
+  │            Authorization: Bearer <システムAPIキー>)
   ▼
 Cloud Run (motoreco-admin)
   POST /api/internal/purge-quit-users
@@ -280,7 +363,9 @@ PurgeUserService
 
 ```
 GitHub Actions (schedule: 毎日08:00 JST / workflow_dispatch)
-  │ HTTP POST ?mode=notify|baseline|dryRun (Authorization: Bearer <システムAPIキー>)
+  │ HTTP POST ?mode=notify|baseline|dryRun
+  │           (Proxy-Authorization: Bearer <IAP用アクセストークン>
+  │            Authorization: Bearer <システムAPIキー>)
   ▼
 Cloud Run (motoreco-admin)
   POST /api/internal/maintenance-reminders
