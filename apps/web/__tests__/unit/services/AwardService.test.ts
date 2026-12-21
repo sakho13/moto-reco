@@ -183,6 +183,101 @@ describe('AwardService', () => {
         '五千キロ',
       ])
     })
+
+    test('獲得したバッジのすぐ上の段階と、今の値を返す', async () => {
+      repository.getUserStatistics.mockResolvedValue({
+        fuelCount: 3,
+        touringCount: 0,
+        touringMaxSpotCount: 0,
+        bikeCount: 1,
+        touringDistanceKm: 0,
+      })
+      repository.findBikes.mockResolvedValue([ownedBike])
+      repository.findUnseenAwards.mockResolvedValue([
+        buildRecord({ id: createUserAwardId('fuel-1') }),
+        buildRecord({
+          id: createUserAwardId('odometer-1'),
+          category: 'BIKE_ODOMETER',
+          scope: 'MY_BIKE',
+          scopeKey: bikeId,
+          myUserBikeId: bikeId,
+        }),
+      ])
+
+      const { awards } = await createService(repository).getUnseenAwards(userId)
+
+      expect(awards[0]).toMatchObject({
+        title: '初給油',
+        currentValue: 3,
+        nextTier: {
+          tier: 2,
+          title: '給油の手習い',
+          threshold: 5,
+          remaining: 2,
+          progressRate: 0.5,
+        },
+      })
+      expect(awards[1]).toMatchObject({
+        title: '慣らし完了',
+        currentValue: 1200,
+        nextTier: { tier: 2, title: '五千キロ', remaining: 3800 },
+      })
+    })
+
+    test('すぐ上の段階も条件を満たしているとき・愛車の登録・手放した愛車では次の段階を返さない', async () => {
+      repository.getUserStatistics.mockResolvedValue({
+        fuelCount: 6,
+        touringCount: 0,
+        touringMaxSpotCount: 0,
+        bikeCount: 1,
+        touringDistanceKm: 0,
+      })
+      repository.findBikes.mockResolvedValue([{ ...ownedBike, isOwned: false }])
+      repository.findUnseenAwards.mockResolvedValue([
+        buildRecord({ id: createUserAwardId('fuel-1') }),
+        buildRecord({
+          id: createUserAwardId('bike-count-1'),
+          category: 'BIKE_COUNT',
+        }),
+        buildRecord({
+          id: createUserAwardId('odometer-1'),
+          category: 'BIKE_ODOMETER',
+          scope: 'MY_BIKE',
+          scopeKey: bikeId,
+          myUserBikeId: bikeId,
+        }),
+      ])
+
+      const { awards } = await createService(repository).getUnseenAwards(userId)
+
+      expect(awards.map((a) => [a.title, a.currentValue, a.nextTier])).toEqual([
+        ['初給油', 6, null],
+        ['はじめての愛車', 1, null],
+        ['慣らし完了', null, null],
+      ])
+    })
+
+    test('最上段を獲得したときは次の段階を返さない', async () => {
+      repository.getUserStatistics.mockResolvedValue({
+        fuelCount: 250,
+        touringCount: 0,
+        touringMaxSpotCount: 0,
+        bikeCount: 1,
+        touringDistanceKm: 0,
+      })
+      repository.findUnseenAwards.mockResolvedValue([
+        buildRecord({ id: createUserAwardId('fuel-7'), tier: 7 }),
+      ])
+
+      const { awards } = await createService(repository).getUnseenAwards(userId)
+
+      expect(awards[0]).toMatchObject({
+        title: '給油の大御所',
+        tier: 7,
+        totalTierCount: 7,
+        nextTier: null,
+      })
+    })
   })
 
   describe('getAwardBook', () => {

@@ -7,7 +7,7 @@ import {
   Motorbike,
   Route,
 } from 'lucide-react'
-import { useId } from 'react'
+import { type CSSProperties, useId } from 'react'
 import {
   AWARD_GRADE_LABELS,
   getAwardDefinition,
@@ -44,6 +44,9 @@ const GRADE_CLASS_NAMES: Readonly<Record<AwardGrade, string>> = {
   GOLD: 'gold',
   PLATINUM: 'platinum',
 }
+
+/** 獲得の演出で、着地したメダルから飛ぶ火花の数（ゴールドはこの半分） */
+const SPARK_COUNT = 16
 
 /** スプロケットの歯の数 */
 const SPROCKET_TEETH = 16
@@ -125,12 +128,32 @@ export function AwardBadge({
     .filter(Boolean)
     .join(' ')
 
+  const showsCelebration = size === 'lg' && achieved && animate
+
   const label = `${title}（${AWARD_GRADE_LABELS[grade]}・${formatAwardTier(tier)}・${achieved ? '獲得済み' : '未獲得'}）`
 
   return (
     <span className={className} role="img" aria-label={label}>
       {size === 'lg' && achieved && (
         <span className={styles.rays} aria-hidden="true" />
+      )}
+      {showsCelebration && (
+        <span className={styles.burst} aria-hidden="true">
+          <span className={styles.halo} />
+          <span className={styles.ring} />
+          <span className={`${styles.ring} ${styles.ringSecond}`} />
+          {Array.from({ length: SPARK_COUNT }, (_, index) => (
+            <span
+              key={index}
+              className={styles.spark}
+              style={
+                {
+                  '--spark-angle': `${(360 / SPARK_COUNT) * index}deg`,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </span>
       )}
       <svg viewBox="0 0 100 100" className={styles.svg} aria-hidden="true">
         <defs>

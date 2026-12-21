@@ -42,6 +42,15 @@ test.describe('バッジの獲得演出', () => {
     await expect(modal.singleTitle).toBeVisible({ timeout: 15_000 })
     await expect(modal.badge('初給油')).toBeVisible()
     await expect(modal.modal).toContainText('給油回数')
+    // 次の段階までの残りと進み具合を見せる
+    await expect(modal.nextTier).toContainText(
+      '次は「給油の手習い」まで、あと4回'
+    )
+    await expect(
+      modal.nextTier.getByRole('progressbar', {
+        name: '次のバッジ「給油の手習い」までの進み具合',
+      })
+    ).toHaveAttribute('aria-valuenow', '20')
 
     await modal.closeButton.click()
     await expect(modal.modal).not.toBeVisible()
@@ -68,13 +77,20 @@ test.describe('バッジの獲得演出', () => {
       timeout: 15_000,
     })
     await expect(modal.modal).toContainText('愛車の登録')
+    // 愛車の登録は、バイクの買い足しを勧めないよう次の段階を見せない
+    await expect(modal.nextTier).not.toBeVisible()
     await modal.nextButton.click()
 
     await expect(modal.badge('慣らし完了')).toBeVisible()
     await expect(modal.modal).toContainText('バッジテストバイク')
+    // すぐ上の「五千キロ」も続けて獲得するので、次の段階は見せない
+    await expect(modal.nextTier).not.toBeVisible()
     await modal.nextButton.click()
 
     await expect(modal.badge('五千キロ')).toBeVisible()
+    await expect(modal.nextTier).toContainText(
+      '次は「一万キロ到達」まで、あと5,000km'
+    )
     await modal.closeButton.click()
     await expect(modal.modal).not.toBeVisible()
   })

@@ -169,7 +169,7 @@ export class AwardService {
       totalCount,
       userAwards,
       bikeAwards,
-      latestAward: latest ? this._toUnlockedAward(latest, context.bikes) : null,
+      latestAward: latest ? this._toUnlockedAward(latest, context) : null,
       nextGoal: this._selectNextGoal(userAwards, bikeAwards),
     }
   }
@@ -182,11 +182,11 @@ export class AwardService {
     const unseen = await this._awardRepository.findUnseenAwards(userId)
     if (unseen.length === 0) return { awards: [] }
 
-    const bikes = await this._awardRepository.findBikes(userId)
+    const context = await this._loadContext(userId)
     return {
       awards: [...unseen]
         .sort(compareUnseenAwards)
-        .map((a) => this._toUnlockedAward(a, bikes)),
+        .map((a) => this._toUnlockedAward(a, context)),
     }
   }
 
@@ -433,18 +433,69 @@ export class AwardService {
     )
   }
 
+  /**
+   * アワードを獲得したときの指標の今の値を求める
+   *
+   * @returns 手放した・削除した愛車のアワードなど、今の値が分からないときは null
+   */
+  private _getCurrentValue(
+    award: UserAwardRecord,
+    context: AwardContext
+  ): number | null {
+    if (award.scope === 'USER') {
+      return getUserStatisticValue(award.category, context.statistics)
+    }
+    const bike = context.statistics.bikes.find(
+      (b) => b.myUserBikeId === award.myUserBikeId
+    )
+    if (!bike?.isOwned) return null
+    return getBikeStatisticValue(award.category, bike)
+  }
+
+  /**
+   * 獲得演出で見せる、獲得したバッジのすぐ上の段階を求める
+   *
+   * @remarks
+   * 次の目標を見せて、記録を続けたくなるようにする。次の場合は null にする。
+   * - 最上段を獲得したとき（演出では「すべて獲得しました」を見せる）
+   * - すぐ上の段階もすでに条件を満たしているとき（続けて獲得の演出が出る）
+   * - 今の値が分からないとき
+   * - 愛車の登録のバッジ（バイクの買い足しを勧めることになるため）
+   */
+  private _buildUnlockedNextTier(
+    award: UserAwardRecord,
+    currentValue: number | null
+  ): AwardNextTier | null {
+    if (currentValue === null || award.category === BIKE_COUNT_CATEGORY) {
+      return null
+    }
+    const definition = getAwardDefinition(award.category)
+    const achievedTiers = definition.tiers
+      .filter((t) => t.tier <= award.tier)
+      .map((t) => t.tier)
+    const nextTier = this._evaluationService.calculateNextTier(
+      definition,
+      currentValue,
+      achievedTiers
+    )
+    if (!nextTier || nextTier.remaining <= 0) return null
+    return nextTier
+  }
+
   private _toUnlockedAward(
     award: UserAwardRecord,
-    bikes: readonly AwardBikeSummary[]
+    context: AwardContext
   ): ApiResponseUnlockedAward {
     const definition = getAwardDefinition(award.category)
     const tier = definition.tiers.find((t) => t.tier === award.tier)
     const bikeName =
       award.scope === 'MY_BIKE'
-        ? (bikes.find((b) => b.myUserBikeId === award.myUserBikeId)?.bikeName ??
+        ? (context.bikes.find((b) => b.myUserBikeId === award.myUserBikeId)
+            ?.bikeName ??
           award.bikeNameSnapshot ??
           DELETED_BIKE_NAME)
         : null
+    const currentValue = this._getCurrentValue(award, context)
 
     return {
       userAwardId: award.id,
@@ -462,6 +513,8 @@ export class AwardService {
       bikeName,
       achievedAt: award.achievedAt.toISOString(),
       isRetroactive: award.isRetroactive,
+      currentValue,
+      nextTier: this._buildUnlockedNextTier(award, currentValue),
     }
   }
 }

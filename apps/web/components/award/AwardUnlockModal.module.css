@@ -94,3 +94,72 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+/*
+ * 1つ獲得したときの文字。メダルが着地してから1行ずつ下から出す。
+ * 遅れは要素の animation-delay で着地の時刻に合わせる（AwardUnlockModal.tsx）。
+ */
+.stage {
+  animation: unlockTextIn 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes unlockTextIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 次の段階までの進み具合 */
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  width: 100%;
+  max-width: 18rem;
+  padding: var(--spacing-3);
+  border: 1px solid var(--color-cloudActive);
+  border-radius: var(--radius-md);
+  background-color: var(--color-cloud);
+  text-align: left;
+}
+
+.nextText {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+}
+
+.nextValue {
+  margin-inline: 0.15em;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-product);
+}
+
+.nextDetail {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+  text-align: right;
+}
+
+/* 最上段を獲得したとき */
+.complete {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    animation: none;
+  }
+}

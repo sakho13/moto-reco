@@ -682,6 +682,8 @@ export type ApiResponseUnlockedAward = {
   bikeName: string | null // 愛車ごとのアワードの愛車名
   achievedAt: string
   isRetroactive: boolean // 初回判定でこれまでの記録から獲得したか
+  currentValue: number | null // 今の値。手放した・削除した愛車など、分からないときは null
+  nextTier: ApiResponseAwardNextTier | null // このバッジのすぐ上の段階。最上段、もう獲得できる、次の目標に選ばない指標のときは null
 }
 
 // いちばん近い次の目標

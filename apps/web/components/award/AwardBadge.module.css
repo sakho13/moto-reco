@@ -198,13 +198,129 @@
 
 /*
  * 獲得の演出。メダルが裏返って表を向き、止まったところで光が金属の上を走る。
+ * 着地したところで、格が上がるほど派手になる効果を重ねる。
+ * - ブロンズ: 裏返って光が走るだけ
+ * - シルバー: 着地で金属の色の輪が広がる
+ * - ゴールド: 輪に加えて火花が飛び、後ろの光がゆっくり脈打つ
+ * - プラチナ: 回転が長く大きくなり、輪が二重になって火花も倍に増える
+ * --land は着地する時刻。文字や振動もこの時刻に合わせる（AwardUnlockModal）。
  */
 .reveal {
-  animation: badgeFlip 0.9s cubic-bezier(0.2, 0.85, 0.3, 1.15) both;
+  --flip-duration: 0.9s;
+  --land: 0.54s;
+
+  animation: badgeFlip var(--flip-duration) cubic-bezier(0.2, 0.85, 0.3, 1.15)
+    both;
+}
+
+.reveal.platinum {
+  --flip-duration: 1.3s;
+  --land: 0.78s;
+
+  animation-name: badgeFlipPlatinum;
 }
 
 .sweep {
-  animation: badgeSweep 0.9s ease-out 0.75s both;
+  animation: badgeSweep 0.9s ease-out calc(var(--land) + 0.2s) both;
+}
+
+.platinum .sweep {
+  animation-duration: 0.7s;
+  animation-iteration-count: 2;
+}
+
+/* 着地の効果をまとめる層。メダルと同じ大きさで、中心から外へ広げる */
+.burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ring,
+.halo,
+.spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: none;
+}
+
+/* 金属の色の輪。メダルの縁から外へ広がって消える */
+.ring {
+  width: 100%;
+  height: 100%;
+  /* 淡い地でも見えるよう、線は金属の影の色にして外側をハイライトの色でぼかす */
+  border: 4px solid var(--metal);
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--metal-light) 70%, transparent),
+    0 0 1rem var(--metal-light);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.9);
+  animation: badgeRing 0.8s cubic-bezier(0.1, 0.6, 0.3, 1) var(--land) both;
+}
+
+.ringSecond {
+  animation-delay: calc(var(--land) + 0.22s);
+}
+
+/* 後ろでゆっくり脈打つ光 */
+.halo {
+  z-index: -1;
+  width: 150%;
+  height: 150%;
+  border-radius: var(--radius-full);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--metal-light) 65%, transparent),
+    transparent
+  );
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation:
+    badgeHaloIn 0.6s ease-out var(--land) both,
+    badgeHaloPulse 2.4s ease-in-out calc(var(--land) + 0.6s) infinite;
+}
+
+/* 着地で飛ぶ火花。--spark-angle の向きへ飛んで消える */
+.spark {
+  /* 飛ぶ向き。火花ごとに AwardBadge.tsx の style で差し替える */
+  --spark-angle: 0deg;
+
+  width: 0.4rem;
+  height: 1.1rem;
+  margin: -0.55rem 0 0 -0.2rem;
+  border-radius: var(--radius-full);
+  /* 外側（飛ぶ向きの先）が白く光り、根元は金属の影の色 */
+  background: linear-gradient(rgba(255, 255, 255, 0.95), var(--metal-light) 40%, var(--metal));
+  box-shadow: 0 0 0.4rem var(--metal-light);
+  opacity: 0;
+  transform: rotate(var(--spark-angle)) translateY(0);
+  animation: badgeSpark 0.7s cubic-bezier(0.15, 0.7, 0.3, 1) var(--land) both;
+}
+
+.spark:nth-child(even) {
+  animation-duration: 0.9s;
+  animation-delay: calc(var(--land) + 0.06s);
+}
+
+.silver .ring:not(.ringSecond),
+.gold .ring:not(.ringSecond),
+.gold .halo,
+.gold .spark:nth-child(odd),
+.platinum .ring,
+.platinum .halo,
+.platinum .spark {
+  display: block;
+}
+
+.platinum .spark {
+  height: 1.4rem;
+}
+
+.platinum .halo {
+  width: 180%;
+  height: 180%;
 }
 
 @keyframes badgeFlip {
@@ -224,6 +340,29 @@
   }
 }
 
+/* プラチナは高いところから二回転半して、大きく弾んで着地する */
+@keyframes badgeFlipPlatinum {
+  0% {
+    opacity: 0;
+    transform: perspective(40rem) translateY(-1.5rem) rotateY(-900deg)
+      scale(0.3);
+  }
+
+  60% {
+    opacity: 1;
+    transform: perspective(40rem) translateY(0) rotateY(-20deg) scale(1.16);
+  }
+
+  78% {
+    transform: perspective(40rem) rotateY(6deg) scale(0.96);
+  }
+
+  100% {
+    opacity: 1;
+    transform: perspective(40rem) rotateY(0) scale(1);
+  }
+}
+
 @keyframes badgeSweep {
   from {
     transform: translateX(0) skewX(-18deg);
@@ -234,6 +373,55 @@
   }
 }
 
+@keyframes badgeRing {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.7);
+  }
+}
+
+@keyframes badgeHaloIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0.8;
+  }
+}
+
+@keyframes badgeHaloPulse {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes badgeSpark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--spark-angle)) translateY(-2.5rem) scaleY(0.4);
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotate(var(--spark-angle)) translateY(-6.5rem) scaleY(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .sweep,
@@ -241,7 +429,8 @@
     animation: none;
   }
 
-  .sweep {
+  .sweep,
+  .burst {
     display: none;
   }
 }

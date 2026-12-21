@@ -16,6 +16,10 @@ export class AwardUnlockModalPage {
   readonly closeButton: Locator
   readonly nextButton: Locator
   readonly bookLink: Locator
+  /** 獲得したバッジの次の段階（あといくつで獲得できるか） */
+  readonly nextTier: Locator
+  /** 最上段を獲得したときの「すべて獲得しました」 */
+  readonly completeMessage: Locator
 
   constructor(page: Page) {
     this.page = page
@@ -35,6 +39,8 @@ export class AwardUnlockModalPage {
     this.bookLink = this.modal.getByRole('link', {
       name: 'バッジコレクションを見る',
     })
+    this.nextTier = page.getByTestId('award-unlock-next')
+    this.completeMessage = page.getByTestId('award-unlock-complete')
   }
 
   /**

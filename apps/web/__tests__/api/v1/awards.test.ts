@@ -111,7 +111,17 @@ describe('Awards API Endpoints', () => {
         isRetroactive: false,
         myUserBikeId: null,
         bikeName: null,
+        // 獲得演出で見せる次の段階
+        currentValue: 1,
+        nextTier: {
+          tier: 2,
+          title: '給油の手習い',
+          threshold: 5,
+          remaining: 4,
+        },
       })
+      // 愛車の登録は、バイクの買い足しを勧めないよう次の段階を返さない
+      expect(unseen[0]).toMatchObject({ currentValue: 1, nextTier: null })
     })
 
     test('愛車を登録すると台数のバッジを獲得し、手放した愛車も台数に数える', async () => {

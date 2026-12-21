@@ -29,8 +29,23 @@
   transition: width var(--transition-slow);
 }
 
+/* 0 から今の進み具合まで伸ばす（獲得演出用） */
+.fillGrow {
+  animation: progressGrow 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+}
+
+@keyframes progressGrow {
+  from {
+    width: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .fill {
     transition: none;
+  }
+
+  .fillGrow {
+    animation: none;
   }
 }
