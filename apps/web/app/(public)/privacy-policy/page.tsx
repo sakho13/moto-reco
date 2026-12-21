@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { APP_NAME, SITE_URL } from '@/lib/statics'
 import styles from './page.module.css'
@@ -232,7 +233,11 @@ export default function PrivacyPolicyPage() {
           <div className={styles.sectionBody}>
             <p>
               ユーザーは、自己の情報について開示・訂正・削除等を求めることができます。
-              具体的な手続きはサポート窓口までお問い合わせください。
+              具体的な手続きは
+              <Link className={styles.link} href="/contact">
+                お問い合わせ
+              </Link>
+              からご連絡ください。
             </p>
           </div>
         </section>
