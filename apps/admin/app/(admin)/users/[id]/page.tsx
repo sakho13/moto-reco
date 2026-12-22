@@ -16,6 +16,7 @@ import {
 } from 'antd'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { buildAdminIdTokenHeader } from '@/lib/adminIdToken'
 import { getFirebaseAuth } from '@/lib/firebase/config'
 import { USER_ROLE_COLOR, USER_STATUS_COLOR } from '@/lib/userTags'
 
@@ -99,7 +100,7 @@ export default function UserShowPage() {
       const token = await getFirebaseAuth().currentUser?.getIdToken()
       if (!token) return
       const res = await fetch(`/api/admin/users/${id}/plan/histories`, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: buildAdminIdTokenHeader(token),
       })
       if (res.ok) {
         const json = (await res.json()) as PlanHistory[]
@@ -130,7 +131,7 @@ export default function UserShowPage() {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
+          ...buildAdminIdTokenHeader(token),
         },
         body: JSON.stringify({
           plan: values.plan,

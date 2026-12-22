@@ -16,6 +16,7 @@ import {
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
+import { buildAdminIdTokenHeader } from '@/lib/adminIdToken'
 import type {
   GoodsModelCsvError,
   GoodsModelCsvImportResult,
@@ -43,7 +44,7 @@ const postCsv = async (
     {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${token}`,
+        ...buildAdminIdTokenHeader(token),
         'Content-Type': 'text/csv',
       },
       body: file,
