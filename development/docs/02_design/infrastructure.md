@@ -121,7 +121,11 @@ motorecoの本番インフラ（GCP）の構成リファレンスです。
    ```
 
 4. Cloud Consoleで`motoreco-admin`の「セキュリティ」タブを開き、「認証が必要」と「Identity-Aware Proxy（IAP）」を選んで保存する。組織に属さないプロジェクトでは、OAuthクライアントを自動作成するために初回の有効化をConsoleで行う。
-5. 管理者とサービスアカウントにアクセス権を付ける。
+5. 同じタブのIAPで「ポリシーを編集」から「IAPで構成」を開き、OAuthの同意画面とクライアントを用意する。
+   - 同意画面の対象は「外部」にする。Firebase AuthenticationのGoogleログイン用に同意画面がすでにある場合は、その対象を確かめる。
+   - 「認証情報を自動生成」でOAuthクライアントを作る。
+   - 同意画面の公開ステータスが「テスト中」のときは、管理者のGoogleアカウントをテストユーザーに入れる。
+6. 管理者とサービスアカウントにアクセス権を付ける。
 
    ```bash
    for MEMBER in \
@@ -136,7 +140,7 @@ motorecoの本番インフラ（GCP）の構成リファレンスです。
    done
    ```
 
-6. `allUsers`の`roles/run.invoker`が残っていれば削除する。残っていると、IAPを無効にしたときに公開状態へ戻る。
+7. `allUsers`の`roles/run.invoker`が残っていれば削除する。残っていると、IAPを無効にしたときに公開状態へ戻る。
 
    ```bash
    gcloud run services get-iam-policy motoreco-admin --region=asia-northeast1
@@ -146,17 +150,17 @@ motorecoの本番インフラ（GCP）の構成リファレンスです。
      --role=roles/run.invoker
    ```
 
-7. 動作を確かめる。
+8. 動作を確かめる。
    - 未ログインのブラウザで、カスタムドメインとデフォルトURLのどちらを開いてもGoogleのログイン画面になる。
    - 許可したアカウントで、管理画面のログイン・一覧表示・更新ができる。「Forbidden」だけが表示されるときは、2段目のIP制限で拒否されている。IAPを通した後の`X-Forwarded-For`の末尾が接続元のIPかを確かめる。
    - `maintenance-reminders.yml`の`mode=dryRun`が成功する。
-8. 次のリリース後に、IAPが有効のままであることを確かめる。
+9. 次のリリース後に、IAPが有効のままであることを確かめる。
 
    ```bash
    gcloud run services describe motoreco-admin --region=asia-northeast1 | grep -i iap
    ```
 
-手順4〜7は、定期バッチの実行時刻（毎日08:00 JST、毎週月曜04:00 JST）をまたがないように続けて行う。
+手順4〜8は、定期バッチの実行時刻（毎日08:00 JST、毎週月曜04:00 JST）をまたがないように続けて行う。
 
 **切り戻し**
 
