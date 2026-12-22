@@ -384,7 +384,6 @@ jobs:
             --region=${{ env.GCP_REGION }} \
             --image=${ADMIN_IMAGE} \
             --platform=managed \
-            --allow-unauthenticated \
             --port=3001 \
             --tag=v${APP_VERSION_LABEL} \
             --update-labels=app-version=${APP_VERSION_LABEL} \
