@@ -287,24 +287,27 @@ export class AwardService {
       // 手放した愛車は獲得済みのバッジがあるときだけ見せる
       if (!bike.isOwned && bikeAchieved.length === 0) continue
 
+      const categories = bikeDefinitions.map((definition) =>
+        this._buildProgress(
+          definition,
+          bike.isOwned
+            ? getBikeStatisticValue(definition.category, {
+                myUserBikeId: bike.myUserBikeId,
+                isOwned: bike.isOwned,
+                odometerKm: bike.odometerKm,
+              })
+            : null,
+          bikeAchieved.filter((a) => a.category === definition.category)
+        )
+      )
       groups.push({
         scopeKey: bike.myUserBikeId,
         myUserBikeId: bike.myUserBikeId,
         bikeName: bike.bikeName,
         status: bike.isOwned ? 'OWN' : 'RELEASED',
-        categories: bikeDefinitions.map((definition) =>
-          this._buildProgress(
-            definition,
-            bike.isOwned
-              ? getBikeStatisticValue(definition.category, {
-                  myUserBikeId: bike.myUserBikeId,
-                  isOwned: bike.isOwned,
-                  odometerKm: bike.odometerKm,
-                })
-              : null,
-            bikeAchieved.filter((a) => a.category === definition.category)
-          )
-        ),
+        categories: bike.isOwned
+          ? categories
+          : this._keepAchievedTiers(categories),
       })
     }
 
@@ -323,17 +326,37 @@ export class AwardService {
           awards.find((a) => a.bikeNameSnapshot)?.bikeNameSnapshot ??
           DELETED_BIKE_NAME,
         status: 'DELETED',
-        categories: bikeDefinitions.map((definition) =>
-          this._buildProgress(
-            definition,
-            null,
-            awards.filter((a) => a.category === definition.category)
+        categories: this._keepAchievedTiers(
+          bikeDefinitions.map((definition) =>
+            this._buildProgress(
+              definition,
+              null,
+              awards.filter((a) => a.category === definition.category)
+            )
           )
         ),
       })
     }
 
     return groups
+  }
+
+  /**
+   * 獲得済みの段階だけを残す（手放した・削除した愛車のバッジ）
+   *
+   * @remarks
+   * もう獲得できない段階は見せない。獲得した段階がない指標は指標ごと外す。
+   * 格はすべての段階の数で決まるため、`totalTierCount` はそのまま残す。
+   */
+  private _keepAchievedTiers(
+    categories: readonly ApiResponseAwardProgress[]
+  ): ApiResponseAwardProgress[] {
+    return categories
+      .map((progress) => ({
+        ...progress,
+        tiers: progress.tiers.filter((t) => t.achievedAt !== null),
+      }))
+      .filter((progress) => progress.tiers.length > 0)
   }
 
   private _buildProgress(

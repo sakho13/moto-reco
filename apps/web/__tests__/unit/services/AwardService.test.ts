@@ -342,6 +342,15 @@ describe('AwardService', () => {
       })
       expect(book.bikeAwards[0]?.categories[0]?.currentValue).toBeNull()
       expect(book.bikeAwards[0]?.categories[0]?.nextTier).toBeNull()
+      // もう獲得できない段階は見せない。格を決めるため段階の数はそのまま
+      expect(book.bikeAwards[0]?.categories).toHaveLength(1)
+      expect(
+        book.bikeAwards[0]?.categories[0]?.tiers.map((t) => t.tier)
+      ).toEqual([1])
+      expect(book.bikeAwards[0]?.categories[0]).toMatchObject({
+        achievedTierCount: 1,
+        totalTierCount: 6,
+      })
       const userTotal = book.userAwards.reduce(
         (sum, p) => sum + p.totalTierCount,
         0

@@ -12,17 +12,24 @@ type Props = {
 
 /**
  * 指標1つ分のバッジの並び（獲得済みは金属の色、未獲得は色を抜いた影）と次のバッジまでの進み具合
+ *
+ * @remarks
+ * 手放した・削除した愛車では、獲得済みのバッジと獲得した数だけを見せる。
  */
 export function AwardCategoryRow({ progress, headingAs = 'h3' }: Props) {
   const Heading = headingAs
   const next = progress.nextTier
+  // 今の値が分からない（手放した・削除した愛車）ときは、獲得済みの段階だけが届く
+  const isClosed = progress.currentValue === null
 
   return (
     <div className={styles.row}>
       <div className={styles.head}>
         <Heading className={styles.name}>{progress.categoryName}</Heading>
         <span className={styles.count}>
-          {progress.achievedTierCount}/{progress.totalTierCount}
+          {isClosed
+            ? `${progress.achievedTierCount}個獲得`
+            : `${progress.achievedTierCount}/${progress.totalTierCount}`}
         </span>
       </div>
 
@@ -52,7 +59,7 @@ export function AwardCategoryRow({ progress, headingAs = 'h3' }: Props) {
 
       {progress.currentValue === null ? (
         <p className={styles.note}>
-          手放した愛車のため、新しいバッジは付きません。
+          手元にない愛車のため、これから先のバッジは獲得できません。
         </p>
       ) : next ? (
         <div className={styles.next}>

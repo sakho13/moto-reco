@@ -8,6 +8,7 @@ import { apiPost } from '@/lib/api/client'
 import { mutateAwards } from '@/lib/api/mutateAwards'
 import { useUnseenAwards } from '@/lib/hooks/useAwards'
 import { type AwardCelebration, AwardUnlockModal } from './AwardUnlockModal'
+import { splitAwardSeenIds } from './splitAwardSeenIds'
 
 type Props = {
   children: React.ReactNode
@@ -95,7 +96,11 @@ export function AwardCelebrationProvider({ children }: Props) {
     const ids = getAwardIds(current)
     const isLast = celebrations.length === 1
     setClosedIds((prev) => new Set([...prev, ...ids]))
-    await apiPost('/api/v1/awards/seen', { userAwardIds: ids }).catch(() => {})
+    for (const chunk of splitAwardSeenIds(ids)) {
+      await apiPost('/api/v1/awards/seen', { userAwardIds: chunk }).catch(
+        () => {}
+      )
+    }
     if (isLast) {
       await mutateAwards()
     }

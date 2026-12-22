@@ -636,8 +636,8 @@ export type ApiResponseAwardProgress = {
   unit: AwardUnit
   currentValue: number | null // 削除した愛車など、今の値が分からないときは null
   achievedTierCount: number
-  totalTierCount: number
-  tiers: ApiResponseAwardTier[]
+  totalTierCount: number // 指標の段階の数（手放した・削除した愛車でも、tiers に残る数ではなくすべての段階の数）
+  tiers: ApiResponseAwardTier[] // 手放した・削除した愛車では、獲得済みの段階だけ
   nextTier: ApiResponseAwardNextTier | null // すべて獲得済み、または今の値が分からないときは null
 }
 

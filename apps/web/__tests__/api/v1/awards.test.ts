@@ -375,6 +375,10 @@ describe('Awards API Endpoints', () => {
         status: 'DELETED',
       })
       expect(book.bikeAwards[0]?.categories[0]?.currentValue).toBeNull()
+      // 獲得した「慣らし完了」だけを見せる
+      expect(
+        book.bikeAwards[0]?.categories[0]?.tiers.map((t) => t.title)
+      ).toEqual(['慣らし完了'])
     })
   })
 
