@@ -42,9 +42,19 @@
   border-bottom: none;
 }
 
+.nameBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
 .name {
   font-size: var(--font-size-sm);
   color: var(--color-ink);
+}
+
+.promptKinds {
+  margin-block: var(--spacing-1);
 }
 
 .remaining {

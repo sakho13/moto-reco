@@ -64,8 +64,14 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--spacing-1);
   min-width: 8rem;
+}
+
+.itemKinds {
+  flex-basis: 100%;
+  font-weight: var(--font-weight-normal);
 }
 
 .overdueTag {

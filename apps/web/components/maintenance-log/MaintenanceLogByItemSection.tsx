@@ -11,6 +11,7 @@ import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
 import { useMaintenanceItems } from '@/lib/hooks/useMaintenanceItems'
 import styles from './MaintenanceLogByItemSection.module.css'
+import { PeriodicInspectionKinds } from './PeriodicInspectionKinds'
 
 type ItemHistory = {
   performedAt: string
@@ -157,6 +158,11 @@ export const MaintenanceLogByItemSection = ({
                         {masterItem.typeName}
                         {overMileage && (
                           <span className={styles.overdueTag}>要確認</span>
+                        )}
+                        {masterItem.type === 'PERIODIC_INSPECTION' && (
+                          <PeriodicInspectionKinds
+                            className={styles.itemKinds}
+                          />
                         )}
                       </div>
                       <div className={styles.itemDetail}>

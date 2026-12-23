@@ -3,6 +3,7 @@
 import { ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import type { ApiResponseMaintenanceScheduleItem } from '@repo/shared-types'
+import { PeriodicInspectionKinds } from '@/components/maintenance-log/PeriodicInspectionKinds'
 import { useCanEditMaintenanceSetting } from '@/lib/hooks/useCanEditMaintenanceSetting'
 import { useMaintenanceSchedule } from '@/lib/hooks/useMaintenanceSchedule'
 import styles from './MaintenanceScheduleSection.module.css'
@@ -50,6 +51,7 @@ function formatRemaining(item: ApiResponseMaintenanceScheduleItem): string {
  * ただし1年点検は、前回の記録が無いと点検予定にも通知にも出ないため、
  * 通知がオンで記録が無いときだけ「記録する」行を出して記録を促す。
  * 記録が無い項目も見分けるため、件数を絞らずに全項目を取得する。
+ * 1年点検には車検の年の24か月点検も含むため、名前の下に点検の種類を並べて示す。
  *
  * データ取得中・取得エラー時はセクションごと出さない
  * （空カード・エラー表示・スケルトンは作らない）。
@@ -85,7 +87,12 @@ export function MaintenanceScheduleSection({ bikeId }: Props) {
         <ul className={styles.list}>
           {items.map((item) => (
             <li key={item.type} className={styles.row}>
-              <span className={styles.name}>{item.typeName}</span>
+              <span className={styles.nameBlock}>
+                <span className={styles.name}>{item.typeName}</span>
+                {item.type === PROMPT_WHEN_NO_RECORD && (
+                  <PeriodicInspectionKinds />
+                )}
+              </span>
               <span
                 className={
                   item.status === 'OVERDUE'
@@ -108,6 +115,7 @@ export function MaintenanceScheduleSection({ bikeId }: Props) {
             {promptItem.typeName}
             の記録がありません。前回の点検を記録すると、次回の時期をお知らせします。
           </p>
+          <PeriodicInspectionKinds className={styles.promptKinds} />
           <Link
             href={`/app/my-bike/${bikeId}/maintenance-logs?register=${promptItem.type}`}
             className={styles.footerLink}

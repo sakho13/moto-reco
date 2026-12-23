@@ -23,6 +23,12 @@ test.describe('1年点検の記録の案内', () => {
     await expect(prompt).toContainText(
       '1年点検の記録がありません。前回の点検を記録すると、次回の時期をお知らせします。'
     )
+    // 車検の年の24か月点検も1年点検に含むことを示す
+    const promptKinds = prompt.getByRole('list', { name: '1年点検に含む点検' })
+    await expect(promptKinds.getByRole('listitem')).toHaveText([
+      '12か月点検毎年',
+      '24か月点検車検の年',
+    ])
 
     await prompt.getByRole('link', { name: '1年点検を記録する' }).click()
     await expect(authenticatedPage).toHaveURL(
@@ -37,6 +43,9 @@ test.describe('1年点検の記録の案内', () => {
     await expect(
       dialog.getByRole('checkbox', { name: '1年点検' })
     ).toBeChecked()
+    await expect(
+      dialog.getByRole('list', { name: '1年点検に含む点検' })
+    ).toContainText('24か月点検')
 
     // 閉じると URL から register が消える
     await dialog.getByRole('button', { name: '閉じる' }).click()
@@ -67,5 +76,11 @@ test.describe('1年点検の記録の案内', () => {
     await expect(
       authenticatedPage.getByTestId('periodic-inspection-prompt')
     ).toHaveCount(0)
+    // 点検の予定の1年点検の行にも、含む点検の種類が出る
+    await expect(
+      myBikePage.maintenanceScheduleSection.getByRole('list', {
+        name: '1年点検に含む点検',
+      })
+    ).toContainText('24か月点検')
   })
 })

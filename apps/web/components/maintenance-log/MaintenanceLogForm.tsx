@@ -16,6 +16,7 @@ import { FormField } from '@repo/ui/formField'
 import { Input } from '@repo/ui/input'
 import { Textarea } from '@repo/ui/textarea'
 import styles from './MaintenanceLogForm.module.css'
+import { PeriodicInspectionKinds } from './PeriodicInspectionKinds'
 
 export type MaintenanceLogFormData = {
   performedAt: string
@@ -155,18 +156,29 @@ export const MaintenanceLogForm = ({
               <p className={styles.categoryLabel}>{label}</p>
               <div className={styles.categoryItems}>
                 {items.map((item) => (
-                  <Checkbox
+                  <div
                     key={item.type}
-                    id={`item-${item.type}`}
-                    label={item.typeName}
-                    checked={formData.selectedItems.includes(
-                      item.type as MaintenanceType
-                    )}
-                    onChange={() =>
-                      handleItemToggle(item.type as MaintenanceType)
+                    className={
+                      item.type === 'PERIODIC_INSPECTION'
+                        ? styles.itemWide
+                        : styles.item
                     }
-                    disabled={isSubmitting}
-                  />
+                  >
+                    <Checkbox
+                      id={`item-${item.type}`}
+                      label={item.typeName}
+                      checked={formData.selectedItems.includes(
+                        item.type as MaintenanceType
+                      )}
+                      onChange={() =>
+                        handleItemToggle(item.type as MaintenanceType)
+                      }
+                      disabled={isSubmitting}
+                    />
+                    {item.type === 'PERIODIC_INSPECTION' && (
+                      <PeriodicInspectionKinds className={styles.itemKinds} />
+                    )}
+                  </div>
                 ))}
               </div>
             </div>
