@@ -23,4 +23,12 @@ export interface INotificationSettingRepository {
    * ほかの項目は変えない。保存していなければ、メール以外を既定値にして保存する。
    */
   stopMaintenanceReminderEmail(userId: UserId): Promise<void>
+
+  /**
+   * 保険の満了通知のメールだけをオフにする
+   *
+   * @remarks
+   * ほかの項目は変えない。保存していなければ、メール以外を既定値にして保存する。
+   */
+  stopInsuranceReminderEmail(userId: UserId): Promise<void>
 }

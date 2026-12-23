@@ -9,11 +9,13 @@ import { useRouter } from 'next/navigation'
 const TYPE_LABEL: Record<string, string> = {
   FOLLOWED: 'フォロー',
   BIKE_MAINTENANCE_REMINDER: 'メンテナンス',
+  BIKE_INSURANCE_REMINDER: '保険',
 }
 
 const TYPE_COLOR: Record<string, string> = {
   FOLLOWED: 'blue',
   BIKE_MAINTENANCE_REMINDER: 'orange',
+  BIKE_INSURANCE_REMINDER: 'cyan',
 }
 
 export default function NotificationShowPage() {

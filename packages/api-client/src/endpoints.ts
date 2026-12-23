@@ -5,6 +5,8 @@ import type {
   ApiResponseFuelLogList,
   ApiResponseGoodsManufacturer,
   ApiResponseGuideTour,
+  ApiResponseInsuranceDetail,
+  ApiResponseInsuranceList,
   ApiResponseMaintenanceItems,
   ApiResponseMaintenanceLogDetail,
   ApiResponseMaintenanceLogList,
@@ -163,6 +165,17 @@ export type ApiEndpoints = {
   [key: `/api/v1/user-bike/bike/${string}`]: {
     GET: SuccessResponse<ApiResponseUserBikeDetail>
     PATCH: SuccessResponse<ApiResponseUserBikeDetail>
+  }
+} & {
+  [key: `/api/v1/user-bike/bike/${string}/insurances`]: {
+    GET: SuccessResponse<ApiResponseInsuranceList>
+    POST: SuccessResponse<ApiResponseInsuranceDetail>
+  }
+} & {
+  [key: `/api/v1/user-bike/bike/${string}/insurances/${string}`]: {
+    GET: SuccessResponse<ApiResponseInsuranceDetail>
+    PUT: SuccessResponse<ApiResponseInsuranceDetail>
+    DELETE: SuccessResponse<undefined>
   }
 } & {
   [key: `/api/v1/user-bike/bike/${string}/touring-plans`]: {

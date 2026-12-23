@@ -197,6 +197,31 @@ export const MAINTENANCE_ITEMS_MASTER: readonly MaintenanceItemDefinition[] = [
     recommendedPeriodMonths: null,
     description: '警音器',
   },
+
+  // 点検
+  {
+    type: 'PERIODIC_INSPECTION',
+    category: 'INSPECTION',
+    typeName: '1年点検',
+    categoryName: '点検',
+    recommendedMileageInterval: null,
+    recommendedPeriodMonths: 12,
+    description:
+      '定期点検（12か月点検）。126cc以上の二輪は法令で定められた点検。24か月点検や車検時の点検もこの項目で記録する',
+  },
+] as const
+
+/**
+ * 1年点検（`PERIODIC_INSPECTION`）の項目で記録する点検の種類（表示用）
+ *
+ * @remarks
+ * 車検のある二輪は、車検の年に12か月点検の代わりに24か月点検を受ける。
+ * 24か月点検を別の項目にはせず1年点検で記録するため、画面で両方を含むことを示すのに使う。
+ * 次の時期は種類によらず直近の記録から12か月後で求める。
+ */
+export const PERIODIC_INSPECTION_KINDS = [
+  { label: '12か月点検', timing: '毎年' },
+  { label: '24か月点検', timing: '車検の年' },
 ] as const
 
 /**

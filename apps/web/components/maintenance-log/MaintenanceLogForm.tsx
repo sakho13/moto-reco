@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import type { MaintenanceType } from '@repo/shared-types'
-import { MAINTENANCE_ITEMS_MASTER } from '@repo/shared-types'
+import {
+  MAINTENANCE_CATEGORIES,
+  MAINTENANCE_CATEGORY_NAMES,
+  MAINTENANCE_ITEMS_MASTER,
+} from '@repo/shared-types'
 import { getTodayDateString } from '@repo/shared-utils'
 import { Button } from '@repo/ui/button'
 import { Checkbox } from '@repo/ui/checkbox'
@@ -12,6 +16,7 @@ import { FormField } from '@repo/ui/formField'
 import { Input } from '@repo/ui/input'
 import { Textarea } from '@repo/ui/textarea'
 import styles from './MaintenanceLogForm.module.css'
+import { PeriodicInspectionKinds } from './PeriodicInspectionKinds'
 
 export type MaintenanceLogFormData = {
   performedAt: string
@@ -28,17 +33,9 @@ export type MaintenanceLogFormProps = {
   error: string
   isEdit?: boolean
   totalMileage?: number
+  /** 新規登録で最初から選んでおく項目（点検予定の「記録する」から開いたとき） */
+  initialSelectedItems?: readonly MaintenanceType[]
 }
-
-const CATEGORY_LABELS: Record<string, string> = {
-  BRAKE: 'ブレーキ装置',
-  ENGINE: 'エンジン',
-  TRANSMISSION: '動力伝達装置',
-  TIRE: 'タイヤ',
-  ELECTRIC: '電気装置',
-}
-
-const CATEGORY_ORDER = ['BRAKE', 'ENGINE', 'TRANSMISSION', 'TIRE', 'ELECTRIC']
 
 export const MaintenanceLogForm = ({
   initialData,
@@ -47,13 +44,14 @@ export const MaintenanceLogForm = ({
   error,
   isEdit = false,
   totalMileage,
+  initialSelectedItems,
 }: MaintenanceLogFormProps) => {
   const today = getTodayDateString()
   const [formData, setFormData] = useState<MaintenanceLogFormData>({
     performedAt: today,
     mileage: totalMileage?.toString() ?? '',
     memo: '',
-    selectedItems: [],
+    selectedItems: initialSelectedItems ? [...initialSelectedItems] : [],
     updateTotalMileage: false,
   })
 
@@ -91,9 +89,9 @@ export const MaintenanceLogForm = ({
     formData.mileage !== '' &&
     Number(formData.mileage) <= totalMileage
 
-  const itemsByCategory = CATEGORY_ORDER.map((category) => ({
+  const itemsByCategory = MAINTENANCE_CATEGORIES.map((category) => ({
     category,
-    label: CATEGORY_LABELS[category] ?? category,
+    label: MAINTENANCE_CATEGORY_NAMES[category],
     items: MAINTENANCE_ITEMS_MASTER.filter(
       (item) => item.category === category
     ),
@@ -158,18 +156,29 @@ export const MaintenanceLogForm = ({
               <p className={styles.categoryLabel}>{label}</p>
               <div className={styles.categoryItems}>
                 {items.map((item) => (
-                  <Checkbox
+                  <div
                     key={item.type}
-                    id={`item-${item.type}`}
-                    label={item.typeName}
-                    checked={formData.selectedItems.includes(
-                      item.type as MaintenanceType
-                    )}
-                    onChange={() =>
-                      handleItemToggle(item.type as MaintenanceType)
+                    className={
+                      item.type === 'PERIODIC_INSPECTION'
+                        ? styles.itemWide
+                        : styles.item
                     }
-                    disabled={isSubmitting}
-                  />
+                  >
+                    <Checkbox
+                      id={`item-${item.type}`}
+                      label={item.typeName}
+                      checked={formData.selectedItems.includes(
+                        item.type as MaintenanceType
+                      )}
+                      onChange={() =>
+                        handleItemToggle(item.type as MaintenanceType)
+                      }
+                      disabled={isSubmitting}
+                    />
+                    {item.type === 'PERIODIC_INSPECTION' && (
+                      <PeriodicInspectionKinds className={styles.itemKinds} />
+                    )}
+                  </div>
                 ))}
               </div>
             </div>

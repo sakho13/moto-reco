@@ -4,6 +4,8 @@ import { describe, expect, test, vi } from 'vitest'
 import {
   EmailService,
   EmailType,
+  type InsuranceReminderEmailBike,
+  type InsuranceReminderEmailPayload,
   type MaintenanceReminderEmailBike,
   type MaintenanceReminderEmailPayload,
 } from '@repo/email'
@@ -424,5 +426,149 @@ describe('メンテナンス通知メール', () => {
     expect(html).toContain('&lt;img src=x onerror=alert(2)&gt;')
     expect(html).not.toContain('<b>')
     expect(html).toContain('&lt;b&gt;&quot;あと&quot;&lt;/b&gt; &amp; 1km')
+  })
+})
+
+const buildInsuranceReminderBike = (
+  overrides: Partial<InsuranceReminderEmailBike> = {}
+): InsuranceReminderEmailBike => ({
+  myUserBikeId: 'bike-1',
+  bikeName: 'CB400SF',
+  items: [
+    {
+      typeName: '自賠責保険',
+      stage: 'UPCOMING',
+      detail: '2027/01/15 満了（あと20日）',
+    },
+  ],
+  ...overrides,
+})
+
+const buildInsuranceReminderPayload = (
+  overrides: Partial<InsuranceReminderEmailPayload> = {}
+): InsuranceReminderEmailPayload => ({
+  to: 'rider@example.com',
+  userName: 'テストライダー',
+  bikes: [buildInsuranceReminderBike()],
+  unsubscribeToken: 'dXNlci0x.c2ln',
+  ...overrides,
+})
+
+const sentHeaders = (
+  send: ReturnType<typeof vi.fn>
+): Record<string, string> | undefined =>
+  (send.mock.calls[0]?.[0] as { headers?: Record<string, string> } | undefined)
+    ?.headers
+
+describe('保険の満了通知メール', () => {
+  test('満了日が近い保険だけなら、件名は「保険の満了日が近づいています」になる', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.INSURANCE_REMINDER,
+      buildInsuranceReminderPayload()
+    )
+
+    expect(send).toHaveBeenCalledTimes(1)
+    const { to, subject, html } = sentMessage(send)
+    expect(to).toBe('rider@example.com')
+    expect(subject).toBe('MotoReco 保険の満了日が近づいています')
+    expect(html).toContain('満了日が近づいている保険が1件あります。')
+    expect(html).toContain('2027/01/15 満了（あと20日）')
+    expect(html).not.toMatch(/>満了しています<\/span>/)
+  })
+
+  test('満了した保険があれば件名はそれを優先し、満了したものを先に並べる', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.INSURANCE_REMINDER,
+      buildInsuranceReminderPayload({
+        bikes: [
+          buildInsuranceReminderBike({
+            items: [
+              {
+                typeName: '任意保険',
+                stage: 'UPCOMING',
+                detail: '2027/02/01 満了（あと30日）',
+              },
+              {
+                typeName: '自賠責保険',
+                stage: 'EXPIRED',
+                detail: '2026/12/10 満了（10日経過）',
+              },
+            ],
+          }),
+        ],
+      })
+    )
+
+    const { subject, html } = sentMessage(send)
+    expect(subject).toBe('MotoReco 満了した保険があります')
+    expect(html).toContain(
+      '満了した保険が1件、満了日が近づいている保険が1件あります。'
+    )
+    expect(html.indexOf('2026/12/10 満了')).toBeLessThan(
+      html.indexOf('2027/02/01 満了')
+    )
+  })
+
+  test('配信停止のURLには種類 insurance を付け、ワンクリック解除のヘッダーを付ける', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.INSURANCE_REMINDER,
+      buildInsuranceReminderPayload()
+    )
+
+    expect(sentHtml(send)).toContain(
+      'https://moto-reco.com/app/unsubscribe?token=dXNlci0x.c2ln&amp;kind=insurance'
+    )
+    expect(sentHeaders(send)).toEqual({
+      'List-Unsubscribe':
+        '<https://moto-reco.com/api/v1/user/notification-settings/unsubscribe?token=dXNlci0x.c2ln&kind=insurance>',
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    })
+  })
+
+  test('バイクが1台なら保険の画面へ、複数台ならホームへ案内する', async () => {
+    const single = buildService()
+    await single.service.sendByType(
+      EmailType.INSURANCE_REMINDER,
+      buildInsuranceReminderPayload()
+    )
+    expect(sentHtml(single.send)).toContain(
+      'https://moto-reco.com/app/my-bike/bike-1/insurances'
+    )
+
+    const multiple = buildService()
+    await multiple.service.sendByType(
+      EmailType.INSURANCE_REMINDER,
+      buildInsuranceReminderPayload({
+        bikes: [
+          buildInsuranceReminderBike(),
+          buildInsuranceReminderBike({ myUserBikeId: 'bike-2' }),
+        ],
+      })
+    )
+    const html = sentHtml(multiple.send)
+    expect(html).toContain('href="https://moto-reco.com/app/home"')
+    expect(html).not.toContain('/insurances')
+  })
+
+  test('ユーザー名とバイク名はエスケープする', async () => {
+    const { service, send } = buildService()
+
+    await service.sendByType(
+      EmailType.INSURANCE_REMINDER,
+      buildInsuranceReminderPayload({
+        userName: MALICIOUS_NAME,
+        bikes: [buildInsuranceReminderBike({ bikeName: MALICIOUS_NAME })],
+      })
+    )
+
+    const html = sentHtml(send)
+    expect(html).not.toContain(MALICIOUS_NAME)
+    expect(html).toContain(ESCAPED_NAME)
   })
 })

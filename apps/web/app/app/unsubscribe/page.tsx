@@ -1,14 +1,14 @@
 'use client'
 
 import { Suspense } from 'react'
-import { MaintenanceReminderUnsubscribeCard } from '@/components/MaintenanceReminderUnsubscribeCard'
+import { ReminderEmailUnsubscribeCard } from '@/components/ReminderEmailUnsubscribeCard'
 import authLayoutStyles from '../(auth)/layout.module.css'
 
 /**
- * メンテナンスのお知らせメールを止めるページ
+ * お知らせメール（メンテナンス通知・保険の満了通知）を止めるページ
  *
  * @remarks
- * お知らせメールのURL（`?token=`）からアクセスする公開ページ。
+ * お知らせメールのURL（`?token=&kind=`）からアクセスする公開ページ。
  * ログイン中・未ログインのどちらでも開ける。
  */
 export default function UnsubscribePage() {
@@ -16,7 +16,7 @@ export default function UnsubscribePage() {
     <div className={authLayoutStyles.authLayout}>
       <div className={authLayoutStyles.authContainer}>
         <Suspense fallback={<div className="p-4">読み込み中...</div>}>
-          <MaintenanceReminderUnsubscribeCard />
+          <ReminderEmailUnsubscribeCard />
         </Suspense>
       </div>
     </div>

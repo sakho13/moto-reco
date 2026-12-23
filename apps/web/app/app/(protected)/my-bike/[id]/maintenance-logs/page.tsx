@@ -1,15 +1,17 @@
 'use client'
 
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import useSWR from 'swr'
 import useSWRInfinite from 'swr/infinite'
 import { ApiV1Error } from '@repo/shared-domain'
-import type {
-  ApiResponseMaintenanceLogDetail,
-  ApiResponseMaintenanceLogList,
-  ApiResponseUserBikeDetail,
-  SuccessResponse,
+import {
+  type ApiResponseMaintenanceLogDetail,
+  type ApiResponseMaintenanceLogList,
+  type ApiResponseUserBikeDetail,
+  isMaintenanceType,
+  type MaintenanceType,
+  type SuccessResponse,
 } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
 import { MaintenanceLedgerSection } from '@/components/bike/MaintenanceLedgerSection'
@@ -31,7 +33,23 @@ function MaintenanceLogsPage() {
   const params = useParams()
   const router = useRouter()
   const bikeId = params.id as string
-  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false)
+  const searchParams = useSearchParams()
+  // 点検予定の「記録する」から `?register={項目}` で開いたときは、その項目を選んだ登録画面を開く
+  const registerParam = searchParams.get('register')
+  const preselectedType: MaintenanceType | null =
+    registerParam !== null && isMaintenanceType(registerParam)
+      ? registerParam
+      : null
+  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(
+    preselectedType !== null
+  )
+  const closeRegisterModal = () => {
+    setIsRegisterModalOpen(false)
+    // 再読み込みで登録画面がまた開かないよう、クエリを外す
+    if (registerParam !== null) {
+      router.replace(`/app/my-bike/${bikeId}/maintenance-logs`)
+    }
+  }
   const [editingLog, setEditingLog] =
     useState<ApiResponseMaintenanceLogDetail | null>(null)
   const [viewMode, setViewMode] = useState<ViewMode>('date')
@@ -146,9 +164,10 @@ function MaintenanceLogsPage() {
       {isRegisterModalOpen && (
         <MaintenanceLogRegisterModal
           bikeId={bikeId}
-          onClose={() => setIsRegisterModalOpen(false)}
+          initialSelectedItems={preselectedType ? [preselectedType] : undefined}
+          onClose={closeRegisterModal}
           onSuccess={() => {
-            setIsRegisterModalOpen(false)
+            closeRegisterModal()
             handleSuccess()
           }}
         />

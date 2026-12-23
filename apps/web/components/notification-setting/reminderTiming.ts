@@ -64,6 +64,30 @@ export function formatDaysBeforeExample(daysBefore: string): string | null {
   return `例: ${periodMonths}ヶ月ごとの${typeName}なら、前回から${periodMonths}ヶ月後の${before}日前に知らせます。`
 }
 
+/** 保険の例に使う満了日（うるう年でない年の4月30日） */
+const INSURANCE_EXAMPLE_END_DATE = Date.UTC(2027, 3, 30)
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000
+
+/**
+ * 入力中の保険の「満了日の何日前」で、いつ知らせるかの例を返す
+ *
+ * @returns 例の文。入力が空欄か範囲外なら null
+ */
+export function formatInsuranceDaysBeforeExample(
+  daysBefore: string
+): string | null {
+  const before = parseInRange(
+    daysBefore,
+    NOTIFICATION_SETTING_RANGE.INSURANCE_DAYS_BEFORE_MIN,
+    NOTIFICATION_SETTING_RANGE.INSURANCE_DAYS_BEFORE_MAX
+  )
+  if (before === null) return null
+
+  const notifyOn = new Date(INSURANCE_EXAMPLE_END_DATE - before * MS_PER_DAY)
+  return `例: 満了日が4月30日なら、${notifyOn.getUTCMonth() + 1}月${notifyOn.getUTCDate()}日に知らせます。`
+}
+
 /**
  * 保存済みの通知設定で、いつ知らせるかを1文で返す
  */

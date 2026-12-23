@@ -2,17 +2,6 @@ import type { MicroCMSQueries } from 'microcms-js-sdk'
 import { microCMSClient } from './config'
 
 /**
- * 開発環境以外では status[contains]published を必ず付与した絞り込み条件を組み立てる
- */
-export function withPublishedFilter(filter?: string): string | undefined {
-  if (process.env.NODE_ENV === 'development') return filter
-
-  return filter
-    ? `${filter}[and]status[contains]published`
-    : 'status[contains]published'
-}
-
-/**
  * MicroCMSのリスト取得をラップし、クライアント未設定時・取得失敗時は空配列を返す
  */
 export async function safeGetList<T>(

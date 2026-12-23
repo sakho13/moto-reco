@@ -5,9 +5,24 @@ export const MAINTENANCE_CATEGORIES = [
   'TRANSMISSION', // 動力伝達装置
   'TIRE', // タイヤ
   'ELECTRIC', // 電気装置
+  'INSPECTION', // 点検
 ] as const
 
 export type MaintenanceCategory = (typeof MAINTENANCE_CATEGORIES)[number]
+
+/**
+ * メンテナンスカテゴリの表示名（並び順は `MAINTENANCE_CATEGORIES` に従う）
+ */
+export const MAINTENANCE_CATEGORY_NAMES: Readonly<
+  Record<MaintenanceCategory, string>
+> = {
+  BRAKE: 'ブレーキ装置',
+  ENGINE: 'エンジン',
+  TRANSMISSION: '動力伝達装置',
+  TIRE: 'タイヤ',
+  ELECTRIC: '電気装置',
+  INSPECTION: '点検',
+}
 
 // メンテナンスタイプ（保険は除外）
 export const MAINTENANCE_TYPES = [
@@ -35,6 +50,8 @@ export const MAINTENANCE_TYPES = [
   'LIGHT',
   'TURN_SIGNAL',
   'HORN',
+  // 点検
+  'PERIODIC_INSPECTION',
 ] as const
 
 export type MaintenanceType = (typeof MAINTENANCE_TYPES)[number]
