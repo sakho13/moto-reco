@@ -25,6 +25,17 @@ describe('AccountLimitsValue', () => {
       expect(limits.maintenanceLog).toBe(GUEST_ACCOUNT_LIMITS.MAINTENANCE_LOG)
     })
 
+    test('insurance は GUEST_ACCOUNT_LIMITS.INSURANCE', () => {
+      const limits = AccountLimitsValue.from('GUEST', null)
+      expect(limits.insurance).toBe(GUEST_ACCOUNT_LIMITS.INSURANCE)
+      expect(limits.isOver('insurance', GUEST_ACCOUNT_LIMITS.INSURANCE)).toBe(
+        true
+      )
+      expect(limits.limitMessage('insurance')).toBe(
+        `ゲストアカウントは保険を${GUEST_ACCOUNT_LIMITS.INSURANCE}件まで登録できます`
+      )
+    })
+
     test('canUse(hostEvent) は false（イベント開催不可）', () => {
       const limits = AccountLimitsValue.from('GUEST', null)
       expect(limits.canUse('hostEvent')).toBe(false)
@@ -69,6 +80,11 @@ describe('AccountLimitsValue', () => {
     test('maintenanceLog は null（無制限）', () => {
       const limits = AccountLimitsValue.from('USER', 'FREE')
       expect(limits.maintenanceLog).toBeNull()
+    })
+
+    test('insurance は null（無制限）', () => {
+      const limits = AccountLimitsValue.from('USER', 'FREE')
+      expect(limits.insurance).toBeNull()
     })
 
     test('isOver(maintenanceLog, 999) は false', () => {
@@ -133,6 +149,11 @@ describe('AccountLimitsValue', () => {
       expect(limits.maintenanceLog).toBeNull()
     })
 
+    test('insurance は null（無制限）', () => {
+      const limits = AccountLimitsValue.from('USER', 'PREMIUM')
+      expect(limits.insurance).toBeNull()
+    })
+
     test('canUse(hostEvent) は true（イベント開催可）', () => {
       const limits = AccountLimitsValue.from('USER', 'PREMIUM')
       expect(limits.canUse('hostEvent')).toBe(true)
@@ -158,6 +179,11 @@ describe('AccountLimitsValue', () => {
     test('bike は null（無制限）', () => {
       const limits = AccountLimitsValue.from('ADMIN', null)
       expect(limits.bike).toBeNull()
+    })
+
+    test('insurance は null（無制限）', () => {
+      const limits = AccountLimitsValue.from('ADMIN', null)
+      expect(limits.insurance).toBeNull()
     })
 
     test('canUse(hostEvent) は true（イベント開催可）', () => {
@@ -245,7 +271,7 @@ describe('AccountLimitsValue', () => {
         AccountLimitsValue.from('GUEST', null).featureDeniedMessage(
           'maintenanceReminder'
         )
-      ).toBe('メンテナンスの通知は本登録すると利用できます')
+      ).toBe('通知は本登録すると利用できます')
     })
   })
 })

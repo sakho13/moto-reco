@@ -40,6 +40,26 @@ describe('UnsubscribeTokenService', () => {
     expect(service.verify(`${encode('user-1')}.${signature}`)).toBeNull()
   })
 
+  test('種類を省略したトークンはメンテナンス通知のトークンとして検証できる', () => {
+    expect(service.verify(service.issue('user-1'), 'maintenance')).toBe(
+      'user-1'
+    )
+    expect(service.verify(service.issue('user-1', 'maintenance'))).toBe(
+      'user-1'
+    )
+  })
+
+  test('保険の満了通知のトークンは保険の満了通知として検証できる', () => {
+    expect(
+      service.verify(service.issue('user-1', 'insurance'), 'insurance')
+    ).toBe('user-1')
+  })
+
+  test('ほかの種類のトークンでは検証を通らない', () => {
+    expect(service.verify(service.issue('user-1', 'insurance'))).toBeNull()
+    expect(service.verify(service.issue('user-1'), 'insurance')).toBeNull()
+  })
+
   test.each([
     ['空文字', ''],
     ['区切りがない', 'abc'],

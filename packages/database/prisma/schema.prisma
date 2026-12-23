@@ -312,6 +312,8 @@ model TUserMyBike {
   maintenanceLogs      TUserMyBikeMaintenance[]
   maintenanceSettings  TUserMyBikeMaintenanceSetting[]
   maintenanceReminders TUserMyBikeMaintenanceReminder[]
+  insurances           TUserMyBikeInsurance[]
+  insuranceReminders   TUserMyBikeInsuranceReminder[]
   tourings             TUserMyBikeTouring[]
   touringPlans         TUserMyBikeTouringPlan[]
   histories            TUserMyBikeHistory[]
@@ -418,6 +420,49 @@ model TUserMyBikeMaintenanceReminder {
 
   @@unique([userMyBikeId, type, maintenanceId, stage])
   @@index([maintenanceId])
+}
+
+// マイバイクの保険（自賠責・任意保険）。更新は上書きせず、新しい契約として1行を足す。
+// 期間の重複を許す（更新の前後で古い契約と新しい契約の期間が重なるため）。
+model TUserMyBikeInsurance {
+  id           String        @id @default(cuid(2))
+  userMyBikeId String        @map("my_bike_id")
+  type         InsuranceType @map("insurance_type")
+
+  startDate    DateTime @map("start_date") @db.Date // 保険期間の開始日
+  endDate      DateTime @map("end_date") @db.Date // 保険期間の満了日
+  insurerName  String?  @map("insurer_name") // 保険会社名
+  policyNumber String?  @map("policy_number") // 証明書番号（自賠責）・証券番号（任意保険）
+  premium      Int?     @map("premium") // 保険料/円
+  coverageNote String?  @map("coverage_note") // 補償内容（任意保険のみ）
+  memo         String?  @map("memo") // メモ
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  userMyBike TUserMyBike                    @relation(fields: [userMyBikeId], references: [id], onDelete: Cascade)
+  reminders  TUserMyBikeInsuranceReminder[]
+
+  @@index([userMyBikeId, type, endDate])
+}
+
+// 保険の満了通知を送った記録。保険の契約と段階ごとに1行
+model TUserMyBikeInsuranceReminder {
+  id           String                 @id @default(cuid(2))
+  userMyBikeId String                 @map("my_bike_id")
+  insuranceId  String                 @map("insurance_id")
+  stage        InsuranceReminderStage @map("stage")
+
+  notificationId String?   @map("notification_id") // 作成したアプリ内通知（null: アプリ内通知なし）
+  emailSentAt    DateTime? @map("email_sent_at") @db.Timestamptz // メールの送信日時（null: 未送信）
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  userMyBike TUserMyBike          @relation(fields: [userMyBikeId], references: [id], onDelete: Cascade)
+  insurance  TUserMyBikeInsurance @relation(fields: [insuranceId], references: [id], onDelete: Cascade)
+
+  @@unique([insuranceId, stage])
+  @@index([userMyBikeId])
 }
 
 model TUserMyBikeTouring {
@@ -635,6 +680,9 @@ model TUserNotificationSetting {
   maintenanceReminderEmail         Boolean @map("maintenance_reminder_email") // メンテナンス通知をメールで知らせる
   maintenanceReminderMileageBefore Int     @map("maintenance_reminder_mileage_before") // 点検の何km前に知らせるか
   maintenanceReminderDaysBefore    Int     @map("maintenance_reminder_days_before") // 点検の何日前に知らせるか
+  insuranceReminderInApp           Boolean @map("insurance_reminder_in_app") // 保険の満了通知をアプリ内で知らせる
+  insuranceReminderEmail           Boolean @map("insurance_reminder_email") // 保険の満了通知をメールで知らせる
+  insuranceReminderDaysBefore      Int     @map("insurance_reminder_days_before") // 満了の何日前に知らせるか
 
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
@@ -821,6 +869,9 @@ enum MaintenanceType {
   LIGHT
   TURN_SIGNAL
   HORN
+
+  // 点検
+  PERIODIC_INSPECTION // 定期点検（1年点検）
 }
 
 enum UserBikeOwnStatus {
@@ -897,6 +948,17 @@ enum BikeHistoryType {
 enum NotificationType {
   FOLLOWED
   BIKE_MAINTENANCE_REMINDER
+  BIKE_INSURANCE_REMINDER
+}
+
+enum InsuranceType {
+  COMPULSORY // 自賠責保険
+  VOLUNTARY // 任意保険
+}
+
+enum InsuranceReminderStage {
+  UPCOMING // 満了の何日前に達した
+  EXPIRED // 満了日を過ぎた
 }
 
 enum MaintenanceReminderStage {

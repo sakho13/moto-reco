@@ -5,9 +5,11 @@ import { BASE_URL } from './env'
  * お知らせメールに載る、メールを止めるためのトークンを作る
  *
  * @param authToken - 対象ユーザーの Firebase ID トークン
+ * @param kind - 止めるメールの種類（省略時はメンテナンス通知）
  */
 export async function createUnsubscribeToken(
-  authToken: string
+  authToken: string,
+  kind: 'maintenance' | 'insurance' = 'maintenance'
 ): Promise<string> {
   const res = await fetch(`${BASE_URL}/api/v1/user/profile`, {
     headers: { Authorization: `Bearer ${authToken}` },
@@ -20,5 +22,5 @@ export async function createUnsubscribeToken(
 
   return new UnsubscribeTokenService(
     process.env['EMAIL_UNSUBSCRIBE_SECRET']
-  ).issue(json.data.userId)
+  ).issue(json.data.userId, kind)
 }

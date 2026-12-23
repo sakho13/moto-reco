@@ -38,6 +38,11 @@ const setting: NotificationSetting = {
     mileageBefore: 1000,
     daysBefore: 30,
   },
+  insuranceReminder: {
+    inApp: true,
+    email: false,
+    daysBefore: 60,
+  },
 }
 
 describe('NotificationSettingService', () => {
@@ -49,6 +54,7 @@ describe('NotificationSettingService', () => {
       findByUserId: vi.fn().mockResolvedValue(null),
       upsert: vi.fn(async (entity: NotificationSettingEntity) => entity),
       stopMaintenanceReminderEmail: vi.fn(),
+      stopInsuranceReminderEmail: vi.fn(),
     }
 
     service = new NotificationSettingService(repository)
@@ -85,7 +91,7 @@ describe('NotificationSettingService', () => {
       expect(error).toBeInstanceOf(ApiV1Error)
       expect(error).toMatchObject({
         errorCode: 'FORBIDDEN',
-        message: 'メンテナンスの通知は本登録すると利用できます',
+        message: '通知は本登録すると利用できます',
       })
       expect(repository.upsert).not.toHaveBeenCalled()
     })
@@ -109,6 +115,38 @@ describe('NotificationSettingService', () => {
         expect(result).toEqual(setting)
       }
     )
+
+    test('指定しなかった種類は、保存済みの値のまま保存する', async () => {
+      vi.mocked(repository.findByUserId).mockResolvedValue(
+        new NotificationSettingEntity({ userId, ...setting })
+      )
+
+      const result = await service.updateNotificationSetting({
+        user: buildUserEntity(),
+        notificationSetting: {
+          insuranceReminder: { inApp: false, email: false, daysBefore: 7 },
+        },
+      })
+
+      expect(result).toEqual({
+        maintenanceReminder: setting.maintenanceReminder,
+        insuranceReminder: { inApp: false, email: false, daysBefore: 7 },
+      })
+    })
+
+    test('保存していなければ、指定しなかった種類は既定値で保存する', async () => {
+      const result = await service.updateNotificationSetting({
+        user: buildUserEntity(),
+        notificationSetting: {
+          maintenanceReminder: setting.maintenanceReminder,
+        },
+      })
+
+      expect(result).toEqual({
+        maintenanceReminder: setting.maintenanceReminder,
+        insuranceReminder: DEFAULT_NOTIFICATION_SETTING.insuranceReminder,
+      })
+    })
 
     test('値が不正な場合はINVALID_REQUESTを投げ、保存しない', async () => {
       await expect(

@@ -1,5 +1,7 @@
 name: Maintenance Reminders
 
+# メンテナンス通知と保険の満了通知を、毎朝続けて送る
+
 on:
   schedule:
     # 毎日 08:00 JST (23:00 UTC 前日) に実行
@@ -7,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'notify: 通知とメールを送る / baseline: 送った記録だけ入れる / dryRun: 何も書き込まず送る内容を返す'
+        description: '（メンテナンス・保険とも）notify: 通知とメールを送る / baseline: 送った記録だけ入れる / dryRun: 何も書き込まず送る内容を返す'
         type: choice
         options:
           - notify
@@ -68,3 +70,34 @@ jobs:
           fi
 
           echo "✅ メンテナンス通知バッチの呼び出しに成功しました"
+
+      - name: Call insurance-reminders internal API
+        # メンテナンス通知の呼び出しに失敗しても、保険の満了通知は送る
+        if: ${{ !cancelled() }}
+        env:
+          INTERNAL_MAINTENANCE_REMINDER_SECRET: ${{ secrets.INTERNAL_MAINTENANCE_REMINDER_SECRET }}
+          MODE: ${{ github.event_name == 'schedule' && 'notify' || inputs.mode }}
+        run: |
+          if [ -z "$INTERNAL_MAINTENANCE_REMINDER_SECRET" ]; then
+            echo "INTERNAL_MAINTENANCE_REMINDER_SECRET が未登録のためスキップします"
+            exit 0
+          fi
+
+          echo "保険の満了通知バッチを実行します（mode: ${MODE}）"
+
+          HTTP_STATUS=$(curl -s -o response.json -w "%{http_code}" \
+            -X POST "${ADMIN_API_BASE_URL}/api/internal/insurance-reminders?mode=${MODE}" \
+            -H "Authorization: Bearer ${INTERNAL_MAINTENANCE_REMINDER_SECRET}" \
+            -H "Content-Type: application/json")
+
+          echo "HTTP Status: ${HTTP_STATUS}"
+          echo "Response:"
+          cat response.json
+          echo
+
+          if [ "$HTTP_STATUS" -ge 400 ]; then
+            echo "❌ 保険の満了通知バッチの呼び出しに失敗しました"
+            exit 1
+          fi
+
+          echo "✅ 保険の満了通知バッチの呼び出しに成功しました"

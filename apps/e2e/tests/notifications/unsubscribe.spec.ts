@@ -38,6 +38,53 @@ test.describe('お知らせメールの停止', () => {
     await guestContext.close()
   })
 
+  test('保険の満了のメールのリンクから止めると、保険の満了の通知のメールだけがオフになる', async ({
+    authenticatedPage,
+    authToken,
+    browser,
+  }) => {
+    const token = await createUnsubscribeToken(authToken, 'insurance')
+    const guestContext = await browser.newContext()
+    const unsubscribePage = new UnsubscribePage(await guestContext.newPage())
+
+    await unsubscribePage.goto(token, 'insurance')
+    await expect(
+      unsubscribePage.page.getByText(
+        '保険の満了が近いことをお知らせするメールを止めます。'
+      )
+    ).toBeVisible()
+    await unsubscribePage.stopButton.click()
+    await expect(unsubscribePage.insuranceStoppedMessage).toBeVisible()
+
+    const settingsPage = new NotificationSettingsPage(authenticatedPage)
+    await settingsPage.goto()
+    await expect(settingsPage.insuranceEmailSwitch).not.toBeChecked()
+    await expect(settingsPage.insuranceInAppSwitch).toBeChecked()
+    await expect(settingsPage.emailSwitch).toBeChecked()
+    await guestContext.close()
+  })
+
+  test('メンテナンス通知のトークンでは、保険の満了のメールは止められない', async ({
+    page,
+    authToken,
+    authenticatedPage,
+  }) => {
+    const token = await createUnsubscribeToken(authToken)
+    const unsubscribePage = new UnsubscribePage(page)
+
+    await unsubscribePage.goto(token, 'insurance')
+    await unsubscribePage.stopButton.click()
+
+    await expect(unsubscribePage.errorMessage).toContainText(
+      'リンクが正しくありません'
+    )
+    await expect(unsubscribePage.insuranceStoppedMessage).toHaveCount(0)
+
+    const settingsPage = new NotificationSettingsPage(authenticatedPage)
+    await settingsPage.goto()
+    await expect(settingsPage.insuranceEmailSwitch).toBeChecked()
+  })
+
   test('メールソフトがヘッダーのURLをブラウザで開くと、停止の画面が表示される', async ({
     page,
     authToken,

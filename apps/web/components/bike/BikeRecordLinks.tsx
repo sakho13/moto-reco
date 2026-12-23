@@ -10,6 +10,7 @@ import type {
 import { UnusedFeatureBadge } from '@/components/guideTour/UnusedFeatureBadge'
 import { FuelIcon } from '@/components/icons/FuelIcon'
 import { GoodsIcon } from '@/components/icons/GoodsIcon'
+import { ShieldIcon } from '@/components/icons/ShieldIcon'
 import { TouringIcon } from '@/components/icons/TouringIcon'
 import { WrenchIcon } from '@/components/icons/WrenchIcon'
 import { authenticatedFetch } from '@/lib/api/client'
@@ -18,6 +19,7 @@ import {
   type GuideTourTarget,
 } from '@/lib/guideTour/guideTourTargets'
 import { useIsUnusedFeature } from '@/lib/guideTour/useGuideTourProgress'
+import { useInsurances } from '@/lib/hooks/useInsurances'
 import { useMaintenanceLogCount } from '@/lib/hooks/useMaintenanceLogCount'
 import { formatRecordCount } from '@/lib/recordCount'
 import styles from './BikeRecordLinks.module.css'
@@ -75,6 +77,7 @@ export function BikeRecordLinks({
   const maintenanceLogCount = useMaintenanceLogCount(bikeId)
   const goodsCount = useGoodsCount(bikeId, isAdmin)
   const isMaintenanceUnused = useIsUnusedFeature('maintenance')
+  const { data: insuranceData } = useInsurances(bikeId)
 
   const items: RecordLinkItem[] = [
     {
@@ -96,6 +99,12 @@ export function BikeRecordLinks({
       count: formatRecordCount(maintenanceLogCount),
       guideTourTarget: GUIDE_TOUR_TARGET.BIKE_MAINTENANCE_LINK,
       showUnusedBadge: isMaintenanceUnused,
+    },
+    {
+      href: `/app/my-bike/${bikeId}/insurances`,
+      icon: <ShieldIcon />,
+      label: '保険',
+      count: formatRecordCount(insuranceData?.insurances.length),
     },
     ...(isAdmin
       ? [

@@ -49,6 +49,7 @@ const formatDays = (value: number): string => `${value}日`
  * メンテナンスの通知の設定フォーム
  *
  * @remarks
+ * メンテナンス通知の設定だけを送る（保険の満了通知の設定は変えない）。
  * 範囲チェックは `NotificationSettingUpdateRequestSchema` で行い、
  * エラーは各入力欄の下に出す。保存できたらトーストで知らせる。
  * アプリ内もメールもオフの間は知らせるタイミングを出さず、保存済みの値のまま送る。
@@ -116,7 +117,12 @@ export function MaintenanceReminderSettingForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className={styles.form}>
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className={styles.form}
+      data-testid="maintenance-reminder-setting-form"
+    >
       <fieldset className={styles.group}>
         <legend className={styles.groupLabel}>知らせ方</legend>
         <NotificationSwitch

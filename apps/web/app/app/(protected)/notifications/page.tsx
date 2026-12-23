@@ -11,7 +11,10 @@ import type {
 import { formatDateTime } from '@repo/shared-utils'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
-import { getMaintenanceReminderBikeId } from '@/components/notification/maintenanceReminderBikeId'
+import {
+  getReminderLink,
+  type ReminderLink,
+} from '@/components/notification/reminderLink'
 import { authenticatedFetch } from '@/lib/api/client'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useNotificationUnreadCount } from '@/lib/hooks/useNotifications'
@@ -24,10 +27,8 @@ type UnifiedItem = {
   body: string
   isRead: boolean
   createdAt: string
-  /** メンテナンス通知か（本文は1項目1行の複数行） */
-  isMaintenanceReminder: boolean
-  /** メンテナンス通知の対象のマイバイクID。それ以外は null */
-  reminderBikeId: string | null
+  /** メンテナンス通知・保険の満了通知から開く画面へのリンク。それ以外は null（本文は1項目1行の複数行） */
+  reminderLink: ReminderLink | null
 }
 
 function NotificationsPage() {
@@ -57,8 +58,7 @@ function NotificationsPage() {
             body: n.body,
             isRead: n.isRead,
             createdAt: n.createdAt,
-            isMaintenanceReminder: n.type === 'BIKE_MAINTENANCE_REMINDER',
-            reminderBikeId: getMaintenanceReminderBikeId(n),
+            reminderLink: getReminderLink(n),
           })),
           ...announceJson.data.announcements.map((a) => ({
             id: a.announcementId,
@@ -67,8 +67,7 @@ function NotificationsPage() {
             body: stripMarkdownToText(a.body),
             isRead: a.isRead,
             createdAt: a.publishedAt,
-            isMaintenanceReminder: false,
-            reminderBikeId: null,
+            reminderLink: null,
           })),
         ].sort(
           (a, b) =>
@@ -149,13 +148,13 @@ function NotificationsPage() {
             >
               <button
                 type="button"
-                className={`${styles.itemButton} ${item.reminderBikeId ? styles.itemButtonWithLink : ''}`}
+                className={`${styles.itemButton} ${item.reminderLink ? styles.itemButtonWithLink : ''}`}
                 onClick={() => handleMarkRead(item)}
               >
                 <div className={styles.itemContent}>
                   <p className={styles.itemTitle}>{item.title}</p>
                   <p
-                    className={`${styles.itemBody} ${item.isMaintenanceReminder ? styles.itemBodyReminder : ''}`}
+                    className={`${styles.itemBody} ${item.reminderLink ? styles.itemBodyReminder : ''}`}
                   >
                     {item.body}
                   </p>
@@ -167,13 +166,13 @@ function NotificationsPage() {
                   <span className={styles.dot} aria-hidden="true" />
                 )}
               </button>
-              {item.reminderBikeId && (
+              {item.reminderLink && (
                 <Link
-                  href={`/app/my-bike/${item.reminderBikeId}`}
+                  href={item.reminderLink.href}
                   className={styles.itemLink}
                   onClick={() => handleMarkRead(item)}
                 >
-                  点検予定を見る
+                  {item.reminderLink.label}
                 </Link>
               )}
             </div>

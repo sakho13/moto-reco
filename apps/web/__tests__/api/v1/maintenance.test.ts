@@ -107,7 +107,9 @@ describe('Maintenance API Endpoints', () => {
       expect(json.data).toBeDefined()
       expect(json.data.maintenanceItems).toBeDefined()
       expect(Array.isArray(json.data.maintenanceItems)).toBe(true)
-      expect(json.data.maintenanceItems.length).toBe(19) // 保険除く20種類
+      expect(json.data.maintenanceItems.length).toBe(
+        MAINTENANCE_ITEMS_MASTER.length
+      )
     })
 
     test('メンテナンス項目の各項目に必要なフィールドが含まれている', async () => {
@@ -178,6 +180,7 @@ describe('Maintenance API Endpoints', () => {
       expect(categories.has('TRANSMISSION')).toBe(true)
       expect(categories.has('TIRE')).toBe(true)
       expect(categories.has('ELECTRIC')).toBe(true)
+      expect(categories.has('INSPECTION')).toBe(true)
       expect(categories.has('INSURANCE')).toBe(false) // 保険は含まれない
     })
 

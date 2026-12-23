@@ -8,7 +8,8 @@ import type { NotificationSetting, UserId } from '@repo/shared-types'
 
 type UpdateNotificationSettingParams = {
   user: UserEntity
-  notificationSetting: NotificationSetting
+  /** 変える通知の種類の設定。省略した種類は保存済みの値（なければ既定値）のまま */
+  notificationSetting: Partial<NotificationSetting>
 }
 
 /**
@@ -54,8 +55,12 @@ export class NotificationSettingService {
       )
     }
 
+    const current =
+      (await this.notificationSettingRepository.findByUserId(user.id)) ??
+      NotificationSettingEntity.createDefault(user.id)
+
     const saved = await this.notificationSettingRepository.upsert(
-      new NotificationSettingEntity({ userId: user.id, ...notificationSetting })
+      current.withChanges(notificationSetting)
     )
 
     return saved.toJson()

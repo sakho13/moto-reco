@@ -58,6 +58,12 @@ function buildBreadcrumbs(
       return items
     }
 
+    if (segments[3] === 'insurances') {
+      items.push({ label: '愛車', href: detailHref })
+      items.push({ label: '保険' })
+      return items
+    }
+
     if (segments[3] === 'maintenance-logs') {
       items.push({ label: '愛車', href: detailHref })
       items.push({ label: 'メンテナンス履歴' })
