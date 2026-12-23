@@ -9,6 +9,7 @@ import {
   signOut,
   type User,
 } from 'firebase/auth'
+import { buildAdminIdTokenHeader } from '@/lib/adminIdToken'
 import { getFirebaseAuth } from '@/lib/firebase/config'
 
 const getIdToken = async (user: User): Promise<string> => {
@@ -27,7 +28,7 @@ export const authProvider: AuthProvider = {
       // 管理者ロールチェック
       const token = await getIdToken(user)
       const res = await fetch('/api/admin/auth/check', {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: buildAdminIdTokenHeader(token),
       })
 
       if (!res.ok) {
@@ -69,7 +70,7 @@ export const authProvider: AuthProvider = {
         }
         const token = await getIdToken(user)
         const res = await fetch('/api/admin/auth/check', {
-          headers: { Authorization: `Bearer ${token}` },
+          headers: buildAdminIdTokenHeader(token),
         })
         if (!res.ok) {
           resolve({ authenticated: false, redirectTo: '/login' })

@@ -1,5 +1,6 @@
 import { type EmailPayloadByType, EmailType } from '../domain/email'
 import type { EmailRepository } from '../interfaces/EmailRepository'
+import { InsuranceReminderEmail } from '../templates/InsuranceReminderEmail'
 import { MaintenanceReminderEmail } from '../templates/MaintenanceReminderEmail'
 import { NotificationEmailVerificationEmail } from '../templates/NotificationEmailVerificationEmail'
 import { UserQuitEmail } from '../templates/UserQuitEmail'
@@ -39,6 +40,14 @@ export class EmailService {
     if (type === EmailType.MAINTENANCE_REMINDER) {
       const message = new MaintenanceReminderEmail(
         payload as EmailPayloadByType['MAINTENANCE_REMINDER']
+      ).build()
+      await this.emailRepository.send(message)
+      return
+    }
+
+    if (type === EmailType.INSURANCE_REMINDER) {
+      const message = new InsuranceReminderEmail(
+        payload as EmailPayloadByType['INSURANCE_REMINDER']
       ).build()
       await this.emailRepository.send(message)
       return

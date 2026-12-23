@@ -2,6 +2,7 @@
 
 import simpleRestProvider from '@refinedev/simple-rest'
 import axios from 'axios'
+import { ADMIN_ID_TOKEN_HEADER } from '@/lib/adminIdToken'
 import { getFirebaseAuth } from '@/lib/firebase/config'
 
 const axiosInstance = axios.create()
@@ -14,7 +15,7 @@ axiosInstance.interceptors.request.use(async (config) => {
   const user = auth.currentUser
   if (user) {
     const token = await user.getIdToken()
-    config.headers.Authorization = `Bearer ${token}`
+    config.headers.set(ADMIN_ID_TOKEN_HEADER, token)
   }
   return config
 })

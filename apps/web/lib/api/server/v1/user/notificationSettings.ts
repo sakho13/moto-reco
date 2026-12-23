@@ -16,8 +16,8 @@ import {
 } from '../../middlewares/zodValidation'
 import { PrismaNotificationSettingRepository } from '../../repositories/PrismaNotificationSettingRepository'
 import { PrismaUserRepository } from '../../repositories/PrismaUserRepository'
-import { MaintenanceReminderUnsubscribeService } from '../../services/MaintenanceReminderUnsubscribeService'
 import { NotificationSettingService } from '../../services/NotificationSettingService'
+import { ReminderEmailUnsubscribeService } from '../../services/ReminderEmailUnsubscribeService'
 
 const userNotificationSettings = new Hono().basePath('/notification-settings')
 
@@ -63,7 +63,7 @@ userNotificationSettings.get('/', honoAuthMiddleware, async (c) => {
 /**
  * PUT /api/v1/user/notification-settings
  *
- * 通知設定を更新する。
+ * 通知設定を更新する。通知の種類（メンテナンス・保険の満了）ごとに省略でき、省略した種類は変えない。
  * 通知を利用できないアカウント（ゲスト）は 403 となる。
  */
 userNotificationSettings.put(
@@ -91,9 +91,9 @@ userNotificationSettings.put(
 )
 
 /**
- * POST /api/v1/user/notification-settings/unsubscribe?token=
+ * POST /api/v1/user/notification-settings/unsubscribe?token=&kind=
  *
- * メンテナンス通知のメールを止める。
+ * お知らせメールを止める。kind は maintenance（省略時）か insurance。
  *
  * @remarks
  * - 認証不要（完全公開エンドポイント）。お知らせメールに記載されたトークンのみで完結する
@@ -103,19 +103,22 @@ userNotificationSettings.post(
   '/unsubscribe',
   zodValidateQuery(NotificationUnsubscribeQuerySchema),
   async (c) => {
-    const { token } = c.req.valid('query')
+    const { token, kind } = c.req.valid('query')
 
-    await new MaintenanceReminderUnsubscribeService(
+    await new ReminderEmailUnsubscribeService(
       buildUnsubscribeTokenService(),
       new PrismaUserRepository(prisma),
       new PrismaNotificationSettingRepository(prisma)
-    ).unsubscribe(token)
+    ).unsubscribe(token, kind)
 
     return c.json<SuccessResponse<ApiResponseNotificationUnsubscribe>>(
       {
         status: 'success',
         data: {},
-        message: 'メンテナンスのお知らせメールを停止しました',
+        message:
+          kind === 'insurance'
+            ? '保険の満了のお知らせメールを停止しました'
+            : 'メンテナンスのお知らせメールを停止しました',
       },
       200
     )
@@ -123,7 +126,7 @@ userNotificationSettings.post(
 )
 
 /**
- * GET /api/v1/user/notification-settings/unsubscribe?token=
+ * GET /api/v1/user/notification-settings/unsubscribe?token=&kind=
  *
  * メールを止める画面へ移す。設定は変えない。
  *
@@ -132,7 +135,11 @@ userNotificationSettings.post(
  */
 userNotificationSettings.get('/unsubscribe', (c) => {
   const token = c.req.query('token') ?? ''
-  return c.redirect(`/app/unsubscribe?token=${encodeURIComponent(token)}`)
+  const kind = c.req.query('kind')
+  const kindQuery = kind ? `&kind=${encodeURIComponent(kind)}` : ''
+  return c.redirect(
+    `/app/unsubscribe?token=${encodeURIComponent(token)}${kindQuery}`
+  )
 })
 
 export default userNotificationSettings

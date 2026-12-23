@@ -1,0 +1,95 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 760px;
+  margin-bottom: 40px;
+}
+
+.title {
+  font-family: var(--font-family-display);
+  font-size: clamp(32px, 4vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.description {
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--color-inkLight);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  max-width: 860px;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sectionTitle {
+  font-family: var(--font-family-display);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  line-height: 1.8;
+  color: var(--color-ink);
+}
+
+.link {
+  color: var(--color-product);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.list {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+
+.infoList {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--color-cloud);
+}
+
+.infoRow {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-cloud);
+}
+
+.infoLabel {
+  font-weight: 600;
+  color: var(--color-inkLight);
+}
+
+.infoValue {
+  line-height: 1.8;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .infoRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

@@ -90,6 +90,92 @@ motorecoの本番インフラ（GCP）の構成リファレンスです。
 
 ---
 
+### Cloud Run Service（管理画面）
+
+`motoreco-admin` へのアクセスは、次の順に制限する。
+
+| 段階 | 場所 | 内容 |
+|------|------|------|
+| 1. IAP | コンテナの手前 | 許可したGoogleアカウントとサービスアカウントだけを通す。カスタムドメインとCloud RunのデフォルトURLの両方が対象 |
+| 2. IP制限 | `apps/admin/proxy.ts` | Secret Managerの`admin-allowed-ips`にあるIPだけを通す。`/api/internal`は対象外 |
+| 3. アプリの認証 | 各API | `/api/admin`はFirebase IDトークンとADMINロール、`/api/internal`はシステムAPIキー |
+
+ヘッダーの使い分けは次のとおり。IAPは`Authorization`と`Proxy-Authorization`を自身の認証情報として処理する。
+
+| 呼び出し元 | IAPの認証 | アプリの認証 |
+|-----------|----------|-------------|
+| ブラウザ（管理画面） | IAPのCookie | `X-Firebase-Id-Token: <Firebase IDトークン>` |
+| GitHub Actions（内部バッチ） | `Proxy-Authorization: Bearer <アクセストークン>` | `Authorization: Bearer <システムAPIキー>` |
+
+- GitHub Actionsのアクセストークンは、Workload Identity Federationで`github-actions`のサービスアカウントとして発行する。スコープは`openid`と`https://www.googleapis.com/auth/userinfo.email`だけにする。
+- `deploy-gcp-production.yml`では`--allow-unauthenticated`も`--iap`も指定しない。公開設定とIAPの設定は、サービス側の現在の値が維持される。
+
+**IAPの有効化手順**（リポジトリ管理者がこの順に行う）
+
+1. IAP対応の変更をリリースし、`develop`を`main`に反映する。定期実行のワークフローは`main`のものが使われるため、先に有効化すると定期バッチが失敗する。
+2. `maintenance-reminders.yml`を`mode=dryRun`で手動実行し、成功することを確かめる。
+3. IAP APIを有効にする。
+
+   ```bash
+   gcloud services enable iap.googleapis.com --project=${GCP_PROJECT_ID}
+   ```
+
+4. Cloud Consoleで`motoreco-admin`の「セキュリティ」タブを開き、「認証が必要」と「Identity-Aware Proxy（IAP）」を選んで保存する。組織に属さないプロジェクトでは、OAuthクライアントを自動作成するために初回の有効化をConsoleで行う。
+5. 同じタブのIAPで「ポリシーを編集」から「IAPで構成」を開き、OAuthの同意画面とクライアントを用意する。
+   - 同意画面の対象は「外部」にする。Firebase AuthenticationのGoogleログイン用に同意画面がすでにある場合は、その対象を確かめる。
+   - 「認証情報を自動生成」でOAuthクライアントを作る。
+   - 同意画面の公開ステータスが「テスト中」のときは、管理者のGoogleアカウントをテストユーザーに入れる。
+6. 管理者とサービスアカウントにアクセス権を付ける。
+
+   ```bash
+   for MEMBER in \
+     "user:<管理者のGoogleアカウント>" \
+     "serviceAccount:github-actions@${GCP_PROJECT_ID}.iam.gserviceaccount.com"; do
+     gcloud iap web add-iam-policy-binding \
+       --member="${MEMBER}" \
+       --role=roles/iap.httpsResourceAccessor \
+       --region=asia-northeast1 \
+       --resource-type=cloud-run \
+       --service=motoreco-admin
+   done
+   ```
+
+7. `allUsers`の`roles/run.invoker`が残っていれば削除する。残っていると、IAPを無効にしたときに公開状態へ戻る。
+
+   ```bash
+   gcloud run services get-iam-policy motoreco-admin --region=asia-northeast1
+   gcloud run services remove-iam-policy-binding motoreco-admin \
+     --region=asia-northeast1 \
+     --member=allUsers \
+     --role=roles/run.invoker
+   ```
+
+8. 動作を確かめる。
+   - 未ログインのブラウザで、カスタムドメインとデフォルトURLのどちらを開いてもGoogleのログイン画面になる。
+   - 許可したアカウントで、管理画面のログイン・一覧表示・更新ができる。「Forbidden」だけが表示されるときは、2段目のIP制限で拒否されている。IAPを通した後の`X-Forwarded-For`の末尾が接続元のIPかを確かめる。
+   - `maintenance-reminders.yml`の`mode=dryRun`が成功する。
+9. 次のリリース後に、IAPが有効のままであることを確かめる。
+
+   ```bash
+   gcloud run services describe motoreco-admin --region=asia-northeast1 | grep -i iap
+   ```
+
+手順4〜8は、定期バッチの実行時刻（毎日08:00 JST、毎週月曜04:00 JST）をまたがないように続けて行う。
+
+**切り戻し**
+
+IAPを無効にし、公開設定を戻す。IP制限とアプリの認証は有効のまま残る。
+
+```bash
+gcloud run services update motoreco-admin --region=asia-northeast1 --no-iap
+gcloud run services add-iam-policy-binding motoreco-admin \
+  --region=asia-northeast1 \
+  --member=allUsers \
+  --role=roles/run.invoker
+```
+
+---
+
 ### Cloud Run Jobs
 
 | 項目 | 値 |
@@ -245,7 +331,7 @@ GitHubリポジトリの Settings > Secrets and variables > Actions で設定。
 | `switch-traffic.yml` | 手動（workflow_dispatch） | 指定リビジョンへトラフィック100%切り替え |
 | `every-pr-check.yml` | PRオープン/更新 | lint・build・test（PostgreSQL / Firebase Emulator使用） |
 | `purge-quit-users.yml` | 週次cron（毎週月曜04:00 JST）＋手動（workflow_dispatch） | 猶予期間(30日)を超過した退会ユーザーの完全削除バッチAPI（`POST /api/internal/purge-quit-users`）をHTTPで呼び出す |
-| `maintenance-reminders.yml` | 日次cron（毎日08:00 JST）＋手動（workflow_dispatch。`mode`を選べる） | メンテナンス通知バッチAPI（`POST /api/internal/maintenance-reminders`）をHTTPで呼び出す。Secrets未登録なら何もせず終わる |
+| `maintenance-reminders.yml` | 日次cron（毎日08:00 JST）＋手動（workflow_dispatch。`mode`を選べる） | メンテナンス通知バッチAPI（`POST /api/internal/maintenance-reminders`）と保険の満了通知バッチAPI（`POST /api/internal/insurance-reminders`）を続けてHTTPで呼び出す。Secrets未登録なら何もせず終わる |
 
 ### 完全削除バッチ（purge-quit-users.yml）
 
@@ -255,7 +341,8 @@ GitHubリポジトリの Settings > Secrets and variables > Actions で設定。
 
 ```
 GitHub Actions (schedule: cron)
-  │ HTTP POST (Authorization: Bearer <システムAPIキー>)
+  │ HTTP POST (Proxy-Authorization: Bearer <IAP用アクセストークン>
+  │            Authorization: Bearer <システムAPIキー>)
   ▼
 Cloud Run (motoreco-admin)
   POST /api/internal/purge-quit-users
@@ -280,7 +367,9 @@ PurgeUserService
 
 ```
 GitHub Actions (schedule: 毎日08:00 JST / workflow_dispatch)
-  │ HTTP POST ?mode=notify|baseline|dryRun (Authorization: Bearer <システムAPIキー>)
+  │ HTTP POST ?mode=notify|baseline|dryRun
+  │           (Proxy-Authorization: Bearer <IAP用アクセストークン>
+  │            Authorization: Bearer <システムAPIキー>)
   ▼
 Cloud Run (motoreco-admin)
   POST /api/internal/maintenance-reminders
@@ -332,6 +421,35 @@ MaintenanceReminderBatchService
 7. 翌日から毎日の実行（`mode=notify`）に任せる。
 
 手順4で登録した時点から毎日の実行が動く。4〜6は、08:00 JSTの実行をまたがないように続けて行う。`baseline`より先に毎日の実行が走ると、当てはまる項目の通知がまとめて届く。
+
+### 保険の満了通知バッチ（maintenance-reminders.yml の2つ目の手順）
+
+満了日が近い保険と過ぎた保険を、毎日1回まとめてアプリ内通知とメールで知らせる。メンテナンス通知バッチと同じワークフローの2つ目の手順で呼ぶ。1つ目の手順が失敗しても、2つ目は実行する（`if: ${{ !cancelled() }}`）。
+
+判定のルールは`01_domain/insurance.md`の「保険の満了通知」、テーブルは`02_design/db_schema.md`の「保険」を参照。
+
+```
+GitHub Actions (schedule: 毎日08:00 JST / workflow_dispatch)
+  │ HTTP POST ?mode=notify|baseline|dryRun
+  │           (Proxy-Authorization: Bearer <IAP用アクセストークン>
+  │            Authorization: Bearer <システムAPIキー>)
+  ▼
+Cloud Run (motoreco-admin)
+  POST /api/internal/insurance-reminders
+  │ MSystemApiKeyのハッシュ照合で認証（IP制限ミドルウェアの対象外）
+  ▼
+InsuranceReminderBatchService
+  1. 対象ユーザーを取り出す（ACTIVE・ゲスト以外・アプリ内かメールがオン・保険を登録したOWNのバイクあり）
+  2. バイクごとにInsuranceReminderEvaluationService（@repo/shared-domain）で判定
+  3. トランザクション内でTUserMyBikeInsuranceReminderを入れ、
+     実際に入った分だけTNotification（BIKE_INSURANCE_REMINDER）をバイク1台につき1件作る
+  4. コミット後、メールをユーザー1人につき1通にまとめて送り、emailSentAtを入れる
+  5. メンテナンス通知バッチと同じ形の件数を返す
+```
+
+- 認証・`mode`・シークレット（`INTERNAL_MAINTENANCE_REMINDER_SECRET`、`EMAIL_UNSUBSCRIBE_SECRET`、`RESEND_*`）はメンテナンス通知バッチと同じものを使う。新しく登録するものはない。
+- メールの停止リンクには`kind=insurance`を付け、保険の満了通知の用途で署名したトークンを載せる。
+- 保険は新しく登録するデータのため、リリース時に`baseline`を流す必要はない（満了から31日以上たった契約は知らせない）。リリース後、マイグレーション（`20261220135425_add_insurance_and_periodic_inspection`）を流してから`mode=dryRun`で件数を確かめる。
 
 ---
 

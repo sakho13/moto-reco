@@ -1,12 +1,17 @@
 'use client'
 
 import type { ApiResponseMaintenanceLogDetail } from '@repo/shared-types'
-import { MAINTENANCE_ITEMS_MASTER } from '@repo/shared-types'
+import {
+  MAINTENANCE_CATEGORIES,
+  MAINTENANCE_CATEGORY_NAMES,
+  MAINTENANCE_ITEMS_MASTER,
+} from '@repo/shared-types'
 import { formatDate } from '@repo/shared-utils'
 import { BaseCard } from '@repo/ui/baseCard'
 import { Button } from '@repo/ui/button'
 import { useMaintenanceItems } from '@/lib/hooks/useMaintenanceItems'
 import styles from './MaintenanceLogByItemSection.module.css'
+import { PeriodicInspectionKinds } from './PeriodicInspectionKinds'
 
 type ItemHistory = {
   performedAt: string
@@ -24,16 +29,6 @@ type MaintenanceLogByItemSectionProps = {
    * `true` を渡す。枠線・影付きのカードをやめ、罫線と余白だけの見開きに揃える。
    */
   noBorder?: boolean
-}
-
-const CATEGORY_ORDER = ['BRAKE', 'ENGINE', 'TRANSMISSION', 'TIRE', 'ELECTRIC']
-
-const CATEGORY_LABELS: Record<string, string> = {
-  BRAKE: 'ブレーキ装置',
-  ENGINE: 'エンジン',
-  TRANSMISSION: '動力伝達装置',
-  TIRE: 'タイヤ',
-  ELECTRIC: '電気装置',
 }
 
 const buildItemHistoryMap = (
@@ -97,9 +92,9 @@ export const MaintenanceLogByItemSection = ({
     (itemsData?.maintenanceItems ?? []).map((item) => [item.type, item])
   )
 
-  const categories = CATEGORY_ORDER.map((cat) => ({
+  const categories = MAINTENANCE_CATEGORIES.map((cat) => ({
     category: cat,
-    label: CATEGORY_LABELS[cat] ?? cat,
+    label: MAINTENANCE_CATEGORY_NAMES[cat],
     items: MAINTENANCE_ITEMS_MASTER.filter((item) => item.category === cat),
   }))
 
@@ -163,6 +158,11 @@ export const MaintenanceLogByItemSection = ({
                         {masterItem.typeName}
                         {overMileage && (
                           <span className={styles.overdueTag}>要確認</span>
+                        )}
+                        {masterItem.type === 'PERIODIC_INSPECTION' && (
+                          <PeriodicInspectionKinds
+                            className={styles.itemKinds}
+                          />
                         )}
                       </div>
                       <div className={styles.itemDetail}>

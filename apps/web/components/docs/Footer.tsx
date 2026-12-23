@@ -29,6 +29,15 @@ export function Footer() {
         </Link>
 
         <Link
+          href="/contact"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="運営者情報・お問い合わせを新しいタブで開く"
+        >
+          運営者情報・お問い合わせ
+        </Link>
+
+        <Link
           href={GOOGLE_QA_FORM_URL}
           target="_blank"
           rel="noreferrer"

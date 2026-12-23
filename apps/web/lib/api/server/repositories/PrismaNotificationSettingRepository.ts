@@ -11,6 +11,9 @@ type NotificationSettingRow = {
   maintenanceReminderEmail: boolean
   maintenanceReminderMileageBefore: number
   maintenanceReminderDaysBefore: number
+  insuranceReminderInApp: boolean
+  insuranceReminderEmail: boolean
+  insuranceReminderDaysBefore: number
 }
 
 const mapToEntity = (
@@ -24,7 +27,28 @@ const mapToEntity = (
       mileageBefore: row.maintenanceReminderMileageBefore,
       daysBefore: row.maintenanceReminderDaysBefore,
     },
+    insuranceReminder: {
+      inApp: row.insuranceReminderInApp,
+      email: row.insuranceReminderEmail,
+      daysBefore: row.insuranceReminderDaysBefore,
+    },
   })
+}
+
+/**
+ * エンティティを保存する列の値に変換する
+ */
+const mapToData = (notificationSetting: NotificationSettingEntity) => {
+  const { maintenanceReminder, insuranceReminder } = notificationSetting
+  return {
+    maintenanceReminderInApp: maintenanceReminder.inApp,
+    maintenanceReminderEmail: maintenanceReminder.email,
+    maintenanceReminderMileageBefore: maintenanceReminder.mileageBefore,
+    maintenanceReminderDaysBefore: maintenanceReminder.daysBefore,
+    insuranceReminderInApp: insuranceReminder.inApp,
+    insuranceReminderEmail: insuranceReminder.email,
+    insuranceReminderDaysBefore: insuranceReminder.daysBefore,
+  }
 }
 
 /**
@@ -47,13 +71,7 @@ export class PrismaNotificationSettingRepository
   async upsert(
     notificationSetting: NotificationSettingEntity
   ): Promise<NotificationSettingEntity> {
-    const { maintenanceReminder } = notificationSetting
-    const data = {
-      maintenanceReminderInApp: maintenanceReminder.inApp,
-      maintenanceReminderEmail: maintenanceReminder.email,
-      maintenanceReminderMileageBefore: maintenanceReminder.mileageBefore,
-      maintenanceReminderDaysBefore: maintenanceReminder.daysBefore,
-    }
+    const data = mapToData(notificationSetting)
 
     const row = await this.connection.tUserNotificationSetting.upsert({
       where: { userId: notificationSetting.userId },
@@ -65,19 +83,26 @@ export class PrismaNotificationSettingRepository
   }
 
   async stopMaintenanceReminderEmail(userId: UserId): Promise<void> {
-    const { maintenanceReminder } =
-      NotificationSettingEntity.createDefault(userId)
-
     await this.connection.tUserNotificationSetting.upsert({
       where: { userId },
       create: {
         userId,
-        maintenanceReminderInApp: maintenanceReminder.inApp,
+        ...mapToData(NotificationSettingEntity.createDefault(userId)),
         maintenanceReminderEmail: false,
-        maintenanceReminderMileageBefore: maintenanceReminder.mileageBefore,
-        maintenanceReminderDaysBefore: maintenanceReminder.daysBefore,
       },
       update: { maintenanceReminderEmail: false },
+    })
+  }
+
+  async stopInsuranceReminderEmail(userId: UserId): Promise<void> {
+    await this.connection.tUserNotificationSetting.upsert({
+      where: { userId },
+      create: {
+        userId,
+        ...mapToData(NotificationSettingEntity.createDefault(userId)),
+        insuranceReminderEmail: false,
+      },
+      update: { insuranceReminderEmail: false },
     })
   }
 }

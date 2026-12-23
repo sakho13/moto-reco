@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@repo/database'
 import { getFirebaseAdminAuthClient } from '@repo/firebase-auth-server'
+import { ADMIN_ID_TOKEN_HEADER } from '@/lib/adminIdToken'
 
 export type AdminContext = {
   uid: string
@@ -10,14 +11,13 @@ export type AdminContext = {
 export async function requireAdmin(
   request: NextRequest
 ): Promise<{ ctx: AdminContext } | { error: NextResponse }> {
-  const authorization = request.headers.get('authorization')
-  if (!authorization?.startsWith('Bearer ')) {
+  const token = request.headers.get(ADMIN_ID_TOKEN_HEADER)
+  if (!token) {
     return {
       error: NextResponse.json({ message: 'Unauthorized' }, { status: 401 }),
     }
   }
 
-  const token = authorization.slice(7)
   try {
     const auth = getFirebaseAdminAuthClient()
     const decoded = await auth.verifyIdToken(token)

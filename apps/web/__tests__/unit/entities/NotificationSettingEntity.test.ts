@@ -4,7 +4,11 @@ import { createUserId, DEFAULT_NOTIFICATION_SETTING } from '@repo/shared-types'
 
 const userId = createUserId('user-1')
 
-const build = (mileageBefore: number, daysBefore: number) =>
+const build = (
+  mileageBefore: number,
+  daysBefore: number,
+  insuranceDaysBefore = 30
+) =>
   new NotificationSettingEntity({
     userId,
     maintenanceReminder: {
@@ -12,6 +16,11 @@ const build = (mileageBefore: number, daysBefore: number) =>
       email: false,
       mileageBefore,
       daysBefore,
+    },
+    insuranceReminder: {
+      inApp: false,
+      email: true,
+      daysBefore: insuranceDaysBefore,
     },
   })
 
@@ -26,6 +35,11 @@ describe('NotificationSettingEntity', () => {
       mileageBefore: 1000,
       daysBefore: 30,
     })
+    expect(entity.insuranceReminder).toEqual({
+      inApp: false,
+      email: true,
+      daysBefore: 30,
+    })
     expect(entity.toJson()).toEqual({
       maintenanceReminder: {
         inApp: true,
@@ -33,7 +47,40 @@ describe('NotificationSettingEntity', () => {
         mileageBefore: 1000,
         daysBefore: 30,
       },
+      insuranceReminder: { inApp: false, email: true, daysBefore: 30 },
     })
+  })
+
+  test.each([0, -1, 1.5, Number.NaN])(
+    '保険の満了の何日前が %s の場合は例外を投げる',
+    (value) => {
+      expect(() => build(500, 14, value)).toThrow(ApiV1Error)
+    }
+  )
+
+  test('withChanges は指定した種類だけを差し替え、もとのエンティティは変えない', () => {
+    const entity = build(1000, 30)
+
+    const changed = entity.withChanges({
+      insuranceReminder: { inApp: true, email: true, daysBefore: 60 },
+    })
+
+    expect(changed.userId).toBe(userId)
+    expect(changed.maintenanceReminder).toEqual(entity.maintenanceReminder)
+    expect(changed.insuranceReminder).toEqual({
+      inApp: true,
+      email: true,
+      daysBefore: 60,
+    })
+    expect(entity.insuranceReminder.daysBefore).toBe(30)
+  })
+
+  test('withChanges でも値を検証する', () => {
+    expect(() =>
+      build(1000, 30).withChanges({
+        insuranceReminder: { inApp: true, email: true, daysBefore: 0 },
+      })
+    ).toThrow(ApiV1Error)
   })
 
   test.each([0, -100, 100.5, Number.NaN])(

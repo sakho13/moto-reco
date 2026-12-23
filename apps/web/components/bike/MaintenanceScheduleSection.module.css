@@ -42,9 +42,19 @@
   border-bottom: none;
 }
 
+.nameBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
 .name {
   font-size: var(--font-size-sm);
   color: var(--color-ink);
+}
+
+.promptKinds {
+  margin-block: var(--spacing-1);
 }
 
 .remaining {
@@ -84,4 +94,19 @@
 
 .footerLink:hover {
   text-decoration: underline;
+}
+
+.prompt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--color-cloud);
+}
+
+.promptText {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
 }

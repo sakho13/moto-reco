@@ -3,6 +3,7 @@ export const EmailType = {
   NOTIFICATION_EMAIL_VERIFICATION: 'NOTIFICATION_EMAIL_VERIFICATION',
   USER_QUIT: 'USER_QUIT',
   MAINTENANCE_REMINDER: 'MAINTENANCE_REMINDER',
+  INSURANCE_REMINDER: 'INSURANCE_REMINDER',
 } as const
 
 export type EmailType = (typeof EmailType)[keyof typeof EmailType]
@@ -56,11 +57,41 @@ export type MaintenanceReminderEmailPayload = {
   unsubscribeToken: string
 }
 
+/**
+ * 保険の満了通知メールの保険1件分
+ */
+export type InsuranceReminderEmailItem = {
+  /** 保険の種類の名前（例: 「自賠責保険」） */
+  typeName: string
+  /** UPCOMING: 満了日が近づいた / EXPIRED: 満了日を過ぎた */
+  stage: 'UPCOMING' | 'EXPIRED'
+  /** 満了日と残りを表す文（例: 「2027年1月15日 満了（あと20日）」）。書式は送る側で整える */
+  detail: string
+}
+
+/**
+ * 保険の満了通知メールのバイク1台分
+ */
+export type InsuranceReminderEmailBike = {
+  myUserBikeId: string
+  bikeName: string
+  items: InsuranceReminderEmailItem[]
+}
+
+export type InsuranceReminderEmailPayload = {
+  to: string
+  userName: string
+  bikes: InsuranceReminderEmailBike[]
+  /** ログインせずにメールを止めるためのトークン（`UnsubscribeTokenService` で種類 insurance として発行する） */
+  unsubscribeToken: string
+}
+
 export type EmailPayloadByType = {
   [EmailType.WELCOME]: WelcomeEmailPayload
   [EmailType.NOTIFICATION_EMAIL_VERIFICATION]: NotificationEmailVerificationEmailPayload
   [EmailType.USER_QUIT]: UserQuitEmailPayload
   [EmailType.MAINTENANCE_REMINDER]: MaintenanceReminderEmailPayload
+  [EmailType.INSURANCE_REMINDER]: InsuranceReminderEmailPayload
 }
 
 export type EmailMessage = {

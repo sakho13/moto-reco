@@ -538,7 +538,8 @@ export type ApiResponseFuelInsight = {
 }
 
 // 通知タイプ
-export type NotificationType = 'FOLLOWED' | 'BIKE_MAINTENANCE_REMINDER'
+export type NotificationType =
+  'FOLLOWED' | 'BIKE_MAINTENANCE_REMINDER' | 'BIKE_INSURANCE_REMINDER'
 
 // アナウンスタイプ
 export type AnnouncementType = 'SYSTEM_MAINTENANCE' | 'RELEASE_ANNOUNCEMENT'

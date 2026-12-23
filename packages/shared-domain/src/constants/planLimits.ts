@@ -16,6 +16,8 @@ export const GUEST_ACCOUNT_LIMITS = {
   MAINTENANCE_LOG: 2,
   /** 購入グッズ登録上限 */
   GOODS: 5,
+  /** 保険（自賠責・任意保険）登録上限 */
+  INSURANCE: 2,
   /** アカウント有効期間（ミリ秒） */
   TTL_MS: 7 * 24 * 60 * 60 * 1000,
 } as const
@@ -46,7 +48,7 @@ export const PREMIUM_USER_LIMITS = {
  *
  * - `hostEvent`: イベントの開催（#345）
  * - `editMaintenanceSetting`: マイバイクのメンテナンス項目の点検間隔・通知の編集
- * - `maintenanceReminder`: メンテナンス通知の受け取りと通知設定の編集
+ * - `maintenanceReminder`: メンテナンス・保険の満了の通知の受け取りと通知設定の編集
  */
 export type FeatureKey =
   'hostEvent' | 'editMaintenanceSetting' | 'maintenanceReminder'

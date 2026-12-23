@@ -36,3 +36,20 @@
   grid-template-columns: repeat(2, 1fr);
   gap: var(--spacing-1);
 }
+
+.item {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 点検の種類のラベルを1行に並べるため、2列のグリッドを横いっぱいに使う */
+.itemWide {
+  composes: item;
+  grid-column: 1 / -1;
+}
+
+/* チェックボックスの文字の位置にそろえる（箱の一辺 1.25rem + 間隔） */
+.itemKinds {
+  margin-left: calc(1.25rem + var(--spacing-2));
+  margin-bottom: var(--spacing-1);
+}

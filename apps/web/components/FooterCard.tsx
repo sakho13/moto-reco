@@ -29,6 +29,27 @@ export function FooterCard() {
         </Link>
 
         <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-4">
+          <Link
+            href="/privacy-policy"
+            target="_blank"
+            rel="noreferrer"
+            className="text-sm underline"
+            aria-label="プライバシーポリシーを新しいタブで開く"
+          >
+            プライバシーポリシー
+          </Link>
+          <Link
+            href="/contact"
+            target="_blank"
+            rel="noreferrer"
+            className="text-sm underline"
+            aria-label="運営者情報・お問い合わせを新しいタブで開く"
+          >
+            運営者情報・お問い合わせ
+          </Link>
+        </div>
+
+        <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-4">
           <p className="m-0 text-sm">Created by SaKho</p>
           <p className="m-0 text-sm">@{year} MotoReco</p>
           <p className="m-0 text-sm opacity-70">ver {APP_VERSION}</p>

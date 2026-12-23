@@ -10,6 +10,7 @@ import { ProfilePage } from '../../pages/profilePage'
  * @remarks
  * メンテナンスの通知の知らせ方（アプリ内・メール）と、何km前・何日前に知らせるかを変える。
  * 既定はアプリ内・メールともオン、500km前、14日前。
+ * 保険の満了の通知は、既定がアプリ内・メールともオン、満了日の30日前。
  */
 test.describe('通知設定', () => {
   test('保存していないユーザーには既定値が表示される', async ({
@@ -219,5 +220,52 @@ test.describe('通知設定', () => {
     await expect(
       authenticatedPage.getByText('点検時期の通知はオフです')
     ).toBeVisible()
+  })
+
+  test('保険の満了の通知は既定値が表示され、変えて保存してもメンテナンスの通知は変わらない', async ({
+    authenticatedPage,
+  }) => {
+    const settingsPage = new NotificationSettingsPage(authenticatedPage)
+    await settingsPage.goto()
+
+    await expect(settingsPage.insuranceCardHeading).toBeVisible()
+    await expect(settingsPage.insuranceInAppSwitch).toBeChecked()
+    await expect(settingsPage.insuranceEmailSwitch).toBeChecked()
+    await expect(settingsPage.insuranceDaysBeforeInput).toHaveValue('30')
+    await expect(settingsPage.insuranceDaysBeforeExample).toHaveText(
+      '例: 満了日が4月30日なら、3月31日に知らせます。'
+    )
+
+    await settingsPage.insuranceEmailSwitch.uncheck()
+    await settingsPage.insuranceDaysBeforePresets
+      .getByRole('button', { name: '60日' })
+      .click()
+    await expect(settingsPage.insuranceDaysBeforeExample).toHaveText(
+      '例: 満了日が4月30日なら、3月1日に知らせます。'
+    )
+    await settingsPage.saveInsurance()
+
+    await authenticatedPage.reload()
+    await expect(settingsPage.insuranceDaysBeforeInput).toHaveValue('60')
+    await expect(settingsPage.insuranceInAppSwitch).toBeChecked()
+    await expect(settingsPage.insuranceEmailSwitch).not.toBeChecked()
+    await expect(settingsPage.emailSwitch).toBeChecked()
+    await expect(settingsPage.daysBeforeInput).toHaveValue('14')
+  })
+
+  test('保険の満了の何日前が範囲外なら、入力欄の下にエラーが表示され、保存されない', async ({
+    authenticatedPage,
+  }) => {
+    const settingsPage = new NotificationSettingsPage(authenticatedPage)
+    await settingsPage.goto()
+    await expect(settingsPage.insuranceDaysBeforeInput).toHaveValue('30')
+
+    await settingsPage.insuranceDaysBeforeInput.fill('91')
+    await settingsPage.insuranceSaveButton.click()
+
+    await expect(
+      settingsPage.insuranceForm.getByText('何日前は90日以下にしてください')
+    ).toBeVisible()
+    await expect(settingsPage.savedToast).toHaveCount(0)
   })
 })

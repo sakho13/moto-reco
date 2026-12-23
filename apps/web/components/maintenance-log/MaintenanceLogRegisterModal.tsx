@@ -5,6 +5,7 @@ import useSWR, { mutate } from 'swr'
 import { ApiV1Error } from '@repo/shared-domain'
 import type {
   ApiResponseUserBikeDetail,
+  MaintenanceType,
   SuccessResponse,
 } from '@repo/shared-types'
 import { toast } from '@repo/ui/sonner'
@@ -22,12 +23,15 @@ type MaintenanceLogRegisterModalProps = {
   bikeId: string
   onClose: () => void
   onSuccess: () => void
+  /** 最初から選んでおく項目 */
+  initialSelectedItems?: readonly MaintenanceType[]
 }
 
 export function MaintenanceLogRegisterModal({
   bikeId,
   onClose,
   onSuccess,
+  initialSelectedItems,
 }: MaintenanceLogRegisterModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
@@ -98,6 +102,7 @@ export function MaintenanceLogRegisterModal({
         isSubmitting={isSubmitting}
         error={error}
         totalMileage={bike?.totalMileage}
+        initialSelectedItems={initialSelectedItems}
       />
     </ModalBase>
   )

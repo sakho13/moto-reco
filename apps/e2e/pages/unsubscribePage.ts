@@ -11,6 +11,7 @@ export class UnsubscribePage {
   readonly heading: Locator
   readonly stopButton: Locator
   readonly stoppedMessage: Locator
+  readonly insuranceStoppedMessage: Locator
   readonly errorMessage: Locator
   readonly notificationSettingsLink: Locator
   readonly quitLink: Locator
@@ -21,6 +22,9 @@ export class UnsubscribePage {
     this.stopButton = page.getByRole('button', { name: 'メールを止める' })
     this.stoppedMessage = page.getByRole('status').filter({
       hasText: 'メンテナンスのお知らせメールを止めました',
+    })
+    this.insuranceStoppedMessage = page.getByRole('status').filter({
+      hasText: '保険の満了のお知らせメールを止めました',
     })
     this.errorMessage = page.locator(
       '[role="alert"]:not(#__next-route-announcer__)'
@@ -35,8 +39,12 @@ export class UnsubscribePage {
    * メールのリンクと同じURLを開く
    *
    * @param token - メールを止めるためのトークン
+   * @param kind - 止めるメールの種類。省略時は kind を付けない（メンテナンス通知）
    */
-  async goto(token: string): Promise<void> {
-    await this.page.goto(`/app/unsubscribe?token=${encodeURIComponent(token)}`)
+  async goto(token: string, kind?: 'maintenance' | 'insurance'): Promise<void> {
+    const kindQuery = kind ? `&kind=${kind}` : ''
+    await this.page.goto(
+      `/app/unsubscribe?token=${encodeURIComponent(token)}${kindQuery}`
+    )
   }
 }

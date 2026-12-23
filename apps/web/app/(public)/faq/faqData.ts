@@ -1,3 +1,10 @@
+import {
+  ACCOUNT_LIMITS,
+  formatLimit,
+  formatMcpAccess,
+  GUEST_ACCOUNT_TTL_DAYS,
+} from '../pricing/pricingData'
+
 export interface FaqItem {
   id: string
   category: string
@@ -18,8 +25,7 @@ export const FAQ_DATA: FaqItem[] = [
     id: 'basic-2',
     category: '基本機能',
     question: '何台までバイクを登録できますか?',
-    answer:
-      '無料プランでは2台までバイクを登録できます。有料プランでは無制限に登録可能です。',
+    answer: `バイクの登録は、無料プランでは${formatLimit(ACCOUNT_LIMITS.free.bike, '台まで')}です。現在準備中のプレミアムプランでは、${formatLimit(ACCOUNT_LIMITS.premium.bike, '台まで')}となる予定です。`,
   },
   {
     id: 'basic-3',
@@ -48,10 +54,10 @@ export const FAQ_DATA: FaqItem[] = [
   // メンテナンス記録カテゴリ
   {
     id: 'maintenance-1',
-    category: 'メンテナンス記録(準備中)',
+    category: 'メンテナンス記録',
     question: 'メンテナンス履歴には何を記録できますか?',
     answer:
-      '作業内容、実施日、費用、作業メモ、部品情報、写真などを記録できます。また、次回のメンテナンス予定日を設定することで、リマインド通知を受け取ることができます。',
+      '実施日、実施時の走行距離、整備した項目（エンジンオイル、ブレーキパッド、タイヤなど）、メモを記録できます。整備を記録すると、項目ごとの点検間隔（走行距離・期間）から次の点検時期を計算し、時期が近づいたときと過ぎたときに、アプリ内とメールでお知らせします。点検間隔は、愛車の画面の「点検間隔を設定」から項目ごとに変更できます。なお、ゲストの方は、お知らせの受け取りと点検間隔の変更をご利用いただけません。',
   },
 
   // アカウント・セキュリティカテゴリ
@@ -59,8 +65,7 @@ export const FAQ_DATA: FaqItem[] = [
     id: 'account-1',
     category: 'アカウント・セキュリティ',
     question: 'アカウントの作成は必要ですか?',
-    answer:
-      'はい、データの同期やバックアップ機能を利用するには、アカウント作成が必要です。無料で簡単に登録できます。',
+    answer: `アカウントを作成しなくても、ゲストとしてお試しいただけます。ゲストの利用期間は${GUEST_ACCOUNT_TTL_DAYS}日間で、登録できる件数にも上限があります。継続してご利用いただくには、アカウントの作成が必要です。無料で簡単に登録できます。`,
   },
   {
     id: 'account-2',
@@ -125,8 +130,7 @@ export const FAQ_DATA: FaqItem[] = [
     id: 'pricing-2',
     category: '料金・プラン',
     question: '有料プランではどのような機能が追加されますか?',
-    answer:
-      '有料プランの詳細は現在準備中です。リリース時期が決まり次第、このページおよびアプリ内でお知らせします。',
+    answer: `現在準備中のプレミアムプランでは、バイクの登録が${formatLimit(ACCOUNT_LIMITS.premium.bike, '台まで')}、ツーリングプランが${formatLimit(ACCOUNT_LIMITS.premium.touringPlan, '件まで / 台')}、MCP連携（AIアシスタント）が${formatMcpAccess(ACCOUNT_LIMITS.premium.allowedScopes)}となる予定です。料金とリリース時期は、決まり次第このページおよびアプリ内でお知らせします。`,
   },
 ]
 

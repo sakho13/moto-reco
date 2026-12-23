@@ -9,8 +9,8 @@ import type {
 } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
 import { authenticatedFetch } from '@/lib/api/client'
-import { getMaintenanceReminderBikeId } from './maintenanceReminderBikeId'
 import styles from './NotificationDropdown.module.css'
+import { getReminderLink, type ReminderLink } from './reminderLink'
 
 type NotificationItem = {
   id: string
@@ -19,8 +19,8 @@ type NotificationItem = {
   isRead: boolean
   createdAt: string
   kind: 'notification' | 'announcement'
-  /** メンテナンス通知の対象のマイバイクID。それ以外は null */
-  reminderBikeId: string | null
+  /** メンテナンス通知・保険の満了通知から開く画面へのリンク。それ以外は null */
+  reminderLink: ReminderLink | null
 }
 
 type Props = {
@@ -56,7 +56,7 @@ export function NotificationDropdown({ onClose }: Props) {
             isRead: n.isRead,
             createdAt: n.createdAt,
             kind: 'notification',
-            reminderBikeId: getMaintenanceReminderBikeId(n),
+            reminderLink: getReminderLink(n),
           })
         )
 
@@ -68,7 +68,7 @@ export function NotificationDropdown({ onClose }: Props) {
             isRead: a.isRead,
             createdAt: a.publishedAt,
             kind: 'announcement',
-            reminderBikeId: null,
+            reminderLink: null,
           }))
 
         const merged = [...notifItems, ...announceItems]
@@ -145,17 +145,17 @@ export function NotificationDropdown({ onClose }: Props) {
             {formatRelativeTime(selectedItem.createdAt)}
           </p>
           <p
-            className={`${styles.detailBody} ${selectedItem.reminderBikeId ? styles.detailBodyReminder : ''}`}
+            className={`${styles.detailBody} ${selectedItem.reminderLink ? styles.detailBodyReminder : ''}`}
           >
             {selectedItem.body}
           </p>
-          {selectedItem.reminderBikeId && (
+          {selectedItem.reminderLink && (
             <Link
-              href={`/app/my-bike/${selectedItem.reminderBikeId}`}
+              href={selectedItem.reminderLink.href}
               className={styles.detailLink}
               onClick={onClose}
             >
-              点検予定を見る
+              {selectedItem.reminderLink.label}
             </Link>
           )}
         </div>

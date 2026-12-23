@@ -39,6 +39,7 @@ import { UserBikeService } from '../services/UserBikeService'
 import { evaluateAwardsAfterRecord } from '../utils/evaluateAwardsAfterRecord'
 import { buildFuelEfficiencyMapsByBike } from '../utils/fuelEfficiencyMap'
 import userBikeFuelLogs from './userBike/fuelLogs'
+import userBikeInsurances from './userBike/insurances'
 import userBikeMaintenanceLogs from './userBike/maintenanceLogs'
 import userBikeMaintenanceSchedule from './userBike/maintenanceSchedule'
 import userBikeMaintenanceSettings from './userBike/maintenanceSettings'
@@ -586,6 +587,8 @@ userBike.route('/', userBikeMaintenanceLogs)
 userBike.route('/', userBikeMaintenanceSchedule)
 
 userBike.route('/', userBikeMaintenanceSettings)
+
+userBike.route('/', userBikeInsurances)
 
 userBike.route('/', userBikeTourings)
 
