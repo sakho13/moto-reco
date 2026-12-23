@@ -49,9 +49,9 @@ vi.mock('@repo/firebase-auth-server', async (importOriginal) => ({
 // 「リサイズ処理が呼ばれること」「レスポンス形式に影響がないこと」の検証が目的で、
 // 実際の画像加工結果の正しさはImageResizeService自体の単体テストで担保する。
 vi.mock('@/lib/api/server/services/ImageResizeService', () => ({
-  ImageResizeService: vi.fn().mockImplementation(() => ({
-    resize: mockResize,
-  })),
+  ImageResizeService: class {
+    resize = mockResize
+  },
 }))
 
 describe('Photo API Endpoints', () => {

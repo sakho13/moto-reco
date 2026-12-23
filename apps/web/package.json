@@ -60,9 +60,10 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@types/recharts": "catalog:",
-    "@vitest/coverage-v8": "5.1.2",
+    "@vitest/coverage-v8": "catalog:",
     "@vitest/ui": "catalog:",
     "typescript": "catalog:",
+    "vite": "catalog:",
     "vitest": "catalog:"
   }
 }

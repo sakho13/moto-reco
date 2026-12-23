@@ -37,6 +37,7 @@
   "devDependencies": {
     "@types/react": "~19.3.0",
     "typescript": "catalog:ts6",
+    "vite": "catalog:",
     "vitest": "catalog:"
   }
 }
