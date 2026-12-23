@@ -7,7 +7,7 @@ import { MAINTENANCE_TYPES } from '../domain/maintenance'
 export const MaintenanceScheduleQuerySchema = z.object({
   limit: z.coerce
     .number({
-      invalid_type_error: 'limitは数値で指定してください',
+      error: 'limitは数値で指定してください',
     })
     .int('limitは整数で指定してください')
     .min(1, 'limitは1以上で指定してください')
@@ -18,9 +18,7 @@ export const MaintenanceScheduleQuerySchema = z.object({
     .optional(),
   'include-disabled': z
     .enum(['true', 'false'], {
-      errorMap: () => ({
-        message: 'include-disabledはtrueまたはfalseで指定してください',
-      }),
+      error: 'include-disabledはtrueまたはfalseで指定してください',
     })
     .optional(),
 })

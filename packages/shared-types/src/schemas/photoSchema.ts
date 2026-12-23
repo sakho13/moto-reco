@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { requiredError } from './requiredError'
 
 export const PHOTO_MAX_COUNT = 10
 
@@ -16,17 +17,23 @@ export type AllowedPhotoContentType =
 
 const UploadFileItemSchema = z.object({
   contentType: z.enum(ALLOWED_PHOTO_CONTENT_TYPES, {
-    required_error: 'コンテントタイプは必須です',
-    invalid_type_error: '対応していないコンテントタイプです',
+    error: requiredError(
+      'コンテントタイプは必須です',
+      '対応していないコンテントタイプです'
+    ),
   }),
   fileName: z.string({
-    required_error: 'ファイル名は必須です',
-    invalid_type_error: 'ファイル名は文字列で指定してください',
+    error: requiredError(
+      'ファイル名は必須です',
+      'ファイル名は文字列で指定してください'
+    ),
   }),
   fileSize: z
     .number({
-      required_error: 'ファイルサイズは必須です',
-      invalid_type_error: 'ファイルサイズは数値で指定してください',
+      error: requiredError(
+        'ファイルサイズは必須です',
+        'ファイルサイズは数値で指定してください'
+      ),
     })
     .int('ファイルサイズは整数で指定してください')
     .positive('ファイルサイズは1以上で指定してください')
@@ -44,8 +51,10 @@ const UploadFileItemSchema = z.object({
 export const PhotoUploadUrlRequestSchema = z.object({
   files: z
     .array(UploadFileItemSchema, {
-      required_error: 'ファイル一覧は必須です',
-      invalid_type_error: 'ファイル一覧は配列で指定してください',
+      error: requiredError(
+        'ファイル一覧は必須です',
+        'ファイル一覧は配列で指定してください'
+      ),
     })
     .min(1, '1件以上のファイルを指定してください')
     .max(PHOTO_MAX_COUNT, `${PHOTO_MAX_COUNT}件以内で指定してください`),
@@ -56,16 +65,17 @@ export type PhotoUploadUrlRequest = z.infer<typeof PhotoUploadUrlRequestSchema>
 const PhotoItemSchema = z.object({
   photoPath: z
     .string({
-      required_error: '写真パスは必須です',
-      invalid_type_error: '写真パスは文字列で指定してください',
+      error: requiredError(
+        '写真パスは必須です',
+        '写真パスは文字列で指定してください'
+      ),
     })
     .min(1, '写真パスは1文字以上で指定してください'),
   takenAt: z.coerce.date({
-    required_error: '撮影日時は必須です',
-    invalid_type_error: '撮影日時は日付形式で指定してください',
+    error: '撮影日時は日付形式で指定してください',
   }),
   memo: z
-    .string({ invalid_type_error: 'メモは文字列で指定してください' })
+    .string({ error: 'メモは文字列で指定してください' })
     .max(500, 'メモは500文字以内で指定してください')
     .nullable()
     .optional(),

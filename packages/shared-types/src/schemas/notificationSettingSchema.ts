@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { requiredError } from './requiredError'
 
 /**
  * 通知設定で入力できる値の範囲
@@ -21,13 +22,17 @@ export const NOTIFICATION_SETTING_RANGE = {
 } as const
 
 const inAppSchema = z.boolean({
-  required_error: 'アプリ内で知らせるかは必須です',
-  invalid_type_error: 'アプリ内で知らせるかは真偽値で指定してください',
+  error: requiredError(
+    'アプリ内で知らせるかは必須です',
+    'アプリ内で知らせるかは真偽値で指定してください'
+  ),
 })
 
 const emailSchema = z.boolean({
-  required_error: 'メールで知らせるかは必須です',
-  invalid_type_error: 'メールで知らせるかは真偽値で指定してください',
+  error: requiredError(
+    'メールで知らせるかは必須です',
+    'メールで知らせるかは真偽値で指定してください'
+  ),
 })
 
 /**
@@ -39,8 +44,10 @@ export const MaintenanceReminderSettingSchema = z.object(
     email: emailSchema,
     mileageBefore: z
       .number({
-        required_error: '何km前に知らせるかは必須です',
-        invalid_type_error: '何km前は数値で入力してください',
+        error: requiredError(
+          '何km前に知らせるかは必須です',
+          '何km前は数値で入力してください'
+        ),
       })
       .int('何km前は整数で入力してください')
       .min(
@@ -57,8 +64,10 @@ export const MaintenanceReminderSettingSchema = z.object(
       ),
     daysBefore: z
       .number({
-        required_error: '何日前に知らせるかは必須です',
-        invalid_type_error: '何日前は数値で入力してください',
+        error: requiredError(
+          '何日前に知らせるかは必須です',
+          '何日前は数値で入力してください'
+        ),
       })
       .int('何日前は整数で入力してください')
       .min(
@@ -71,8 +80,10 @@ export const MaintenanceReminderSettingSchema = z.object(
       ),
   },
   {
-    required_error: 'メンテナンス通知の設定は必須です',
-    invalid_type_error: 'メンテナンス通知の設定の形式が正しくありません',
+    error: requiredError(
+      'メンテナンス通知の設定は必須です',
+      'メンテナンス通知の設定の形式が正しくありません'
+    ),
   }
 )
 
@@ -85,8 +96,10 @@ export const InsuranceReminderSettingSchema = z.object(
     email: emailSchema,
     daysBefore: z
       .number({
-        required_error: '何日前に知らせるかは必須です',
-        invalid_type_error: '何日前は数値で入力してください',
+        error: requiredError(
+          '何日前に知らせるかは必須です',
+          '何日前は数値で入力してください'
+        ),
       })
       .int('何日前は整数で入力してください')
       .min(
@@ -99,8 +112,10 @@ export const InsuranceReminderSettingSchema = z.object(
       ),
   },
   {
-    required_error: '保険の満了通知の設定は必須です',
-    invalid_type_error: '保険の満了通知の設定の形式が正しくありません',
+    error: requiredError(
+      '保険の満了通知の設定は必須です',
+      '保険の満了通知の設定の形式が正しくありません'
+    ),
   }
 )
 
@@ -148,12 +163,12 @@ export type ReminderEmailKind = (typeof REMINDER_EMAIL_KINDS)[number]
  */
 export const NotificationUnsubscribeQuerySchema = z.object({
   token: z
-    .string({ required_error: 'トークンは必須です' })
+    .string({ error: requiredError('トークンは必須です') })
     .min(1, 'トークンは必須です')
     .max(512, 'トークンが正しくありません'),
   kind: z
     .enum(REMINDER_EMAIL_KINDS, {
-      errorMap: () => ({ message: 'メールの種類が正しくありません' }),
+      error: 'メールの種類が正しくありません',
     })
     .default('maintenance'),
 })

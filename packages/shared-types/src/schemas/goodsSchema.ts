@@ -6,7 +6,7 @@ import { z } from 'zod'
 export const GoodsModelSearchQuerySchema = z.object({
   manufacturerId: z
     .string({
-      invalid_type_error: 'メーカーIDは文字列で指定してください',
+      error: 'メーカーIDは文字列で指定してください',
     })
     .min(1, 'メーカーIDは1文字以上で指定してください')
     .optional(),
@@ -32,7 +32,7 @@ export const GoodsModelSearchQuerySchema = z.object({
     .optional(),
   keyword: z
     .string({
-      invalid_type_error: 'キーワードは文字列で指定してください',
+      error: 'キーワードは文字列で指定してください',
     })
     .trim()
     .min(1, 'キーワードは1文字以上で指定してください')

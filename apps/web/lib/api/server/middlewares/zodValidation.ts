@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator'
-import type { ZodSchema } from 'zod'
+import type { ZodType } from 'zod'
 import { convertZodErrorToApiError } from '../utils/zodErrorHandler'
 
 /**
@@ -26,7 +26,7 @@ import { convertZodErrorToApiError } from '../utils/zodErrorHandler'
  * )
  * ```
  */
-export function zodValidateJson<T extends ZodSchema>(schema: T) {
+export function zodValidateJson<T extends ZodType>(schema: T) {
   return zValidator('json', schema, (result) => {
     if (!result.success) {
       throw convertZodErrorToApiError(result.error)
@@ -40,7 +40,7 @@ export function zodValidateJson<T extends ZodSchema>(schema: T) {
  * @param schema - Zodバリデーションスキーマ
  * @returns Honoミドルウェア
  */
-export function zodValidateQuery<T extends ZodSchema>(schema: T) {
+export function zodValidateQuery<T extends ZodType>(schema: T) {
   return zValidator('query', schema, (result) => {
     if (!result.success) {
       throw convertZodErrorToApiError(result.error)
@@ -54,7 +54,7 @@ export function zodValidateQuery<T extends ZodSchema>(schema: T) {
  * @param schema - Zodバリデーションスキーマ
  * @returns Honoミドルウェア
  */
-export function zodValidateParam<T extends ZodSchema>(schema: T) {
+export function zodValidateParam<T extends ZodType>(schema: T) {
   return zValidator('param', schema, (result) => {
     if (!result.success) {
       throw convertZodErrorToApiError(result.error)
