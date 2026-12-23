@@ -76,6 +76,7 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           INTERNAL_MAINTENANCE_REMINDER_SECRET: ${{ secrets.INTERNAL_MAINTENANCE_REMINDER_SECRET }}
+          IAP_ACCESS_TOKEN: ${{ steps.iap-auth.outputs.access_token }}
           MODE: ${{ github.event_name == 'schedule' && 'notify' || inputs.mode }}
         run: |
           if [ -z "$INTERNAL_MAINTENANCE_REMINDER_SECRET" ]; then
@@ -87,6 +88,7 @@ jobs:
 
           HTTP_STATUS=$(curl -s -o response.json -w "%{http_code}" \
             -X POST "${ADMIN_API_BASE_URL}/api/internal/insurance-reminders?mode=${MODE}" \
+            -H "Proxy-Authorization: Bearer ${IAP_ACCESS_TOKEN}" \
             -H "Authorization: Bearer ${INTERNAL_MAINTENANCE_REMINDER_SECRET}" \
             -H "Content-Type: application/json")
 
@@ -95,7 +97,7 @@ jobs:
           cat response.json
           echo
 
-          if [ "$HTTP_STATUS" -ge 400 ]; then
+          if [ "$HTTP_STATUS" != "200" ]; then
             echo "❌ 保険の満了通知バッチの呼び出しに失敗しました"
             exit 1
           fi

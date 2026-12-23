@@ -430,7 +430,9 @@ MaintenanceReminderBatchService
 
 ```
 GitHub Actions (schedule: 毎日08:00 JST / workflow_dispatch)
-  │ HTTP POST ?mode=notify|baseline|dryRun (Authorization: Bearer <システムAPIキー>)
+  │ HTTP POST ?mode=notify|baseline|dryRun
+  │           (Proxy-Authorization: Bearer <IAP用アクセストークン>
+  │            Authorization: Bearer <システムAPIキー>)
   ▼
 Cloud Run (motoreco-admin)
   POST /api/internal/insurance-reminders
