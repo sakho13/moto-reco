@@ -6,6 +6,7 @@ import {
   PARKING_PAYMENT_TYPES,
   PARKING_PLACE_FLAG_REASONS,
   PARKING_PLACE_KINDS,
+  PARKING_RESERVATIONS,
   PARKING_ROOMINESSES,
   PARKING_SEARCH_RADIUS,
   PARKING_SURFACES,
@@ -111,6 +112,7 @@ export const ParkingPlaceSearchQuerySchema = z.object({
   covered: queryBooleanSchema('屋根あり'),
   allDay: queryBooleanSchema('24時間'),
   groundLock: queryBooleanSchema('地球ロック'),
+  noReservation: queryBooleanSchema('予約制を除く'),
   fitOnly: queryBooleanSchema('置ける場所のみ'),
 })
 export type ParkingPlaceSearchQuery = z.infer<
@@ -144,6 +146,7 @@ export const ParkingReportCreateRequestSchema = z
       .optional()
       .default([])
       .transform((values) => [...new Set(values)]),
+    reservation: optionalEnumSchema('駐車の予約', PARKING_RESERVATIONS),
     displacementLimit: optionalEnumSchema(
       '排気量の上限',
       PARKING_DISPLACEMENT_LIMITS
@@ -218,19 +221,16 @@ export const ParkingPlaceCreateRequestSchema = z
       '駐車場所',
       LODGING_PARKING_LOCATIONS
     ),
-    isReservationRequired: optionalBooleanSchema('駐車の予約'),
+    reservation: optionalEnumSchema('駐車の予約', PARKING_RESERVATIONS),
     /** 近くに同じ種類の場所があっても登録するか */
     force: z.boolean().optional().default(false),
     /** 最初の報告（任意） */
     report: ParkingReportCreateRequestSchema.optional(),
   })
   .refine(
-    (data) =>
-      data.kind === 'LODGING' ||
-      (data.lodgingParkingLocation === null &&
-        data.isReservationRequired === null),
+    (data) => data.kind === 'LODGING' || data.lodgingParkingLocation === null,
     {
-      message: '駐車場所と駐車の予約は宿泊施設のときだけ指定できます',
+      message: '駐車場所は宿泊施設のときだけ指定できます',
       path: ['lodgingParkingLocation'],
     }
   )

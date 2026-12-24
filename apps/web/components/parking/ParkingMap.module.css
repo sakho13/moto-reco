@@ -73,6 +73,28 @@
   border-radius: var(--radius-sm);
 }
 
+/* 凡例でも同じ印を使う */
+.reservationMark,
+.pinReservation {
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  color: var(--color-background);
+  background-color: var(--color-ink);
+  border: 1.5px solid var(--color-background);
+  border-radius: 50%;
+}
+
+.pinReservation {
+  position: absolute;
+  top: -0.375rem;
+  right: -0.5rem;
+}
+
 .parked {
   color: var(--color-success);
 }

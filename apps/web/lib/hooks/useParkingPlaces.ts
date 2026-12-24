@@ -35,6 +35,7 @@ const buildSearchKey = (
   if (filters.covered) params.set('covered', 'true')
   if (filters.allDay) params.set('allDay', 'true')
   if (filters.groundLock) params.set('groundLock', 'true')
+  if (filters.noReservation) params.set('noReservation', 'true')
   return `${BASE_PATH}?${params}`
 }
 

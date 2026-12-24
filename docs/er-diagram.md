@@ -356,7 +356,7 @@ erDiagram
     string feeNote "料金（自由記述）"
     int capacity "台数"
     LodgingParkingLocation lodgingParkingLocation "宿泊施設のみ"
-    boolean isReservationRequired "宿泊施設のみ"
+    ParkingReservation reservation "登録時の駐車の予約"
     boolean isHidden "通報が集まって非表示にしたもの"
     datetime createdAt
     datetime updatedAt
@@ -379,6 +379,7 @@ erDiagram
     ParkingPaymentType paymentType
     boolean canGroundLock
     boolean hasCamera
+    ParkingReservation reservation "駐車の予約"
     string comment
     date visitedAt "訪問日（JSTの暦日）"
     datetime createdAt

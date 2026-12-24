@@ -21,6 +21,7 @@ export class HomePage {
   readonly fuelButton: Locator
   readonly touringButton: Locator
   readonly parkingLink: Locator
+  readonly disabledParkingButton: Locator
   readonly recordNavButton: Locator
 
   constructor(page: Page) {
@@ -33,6 +34,9 @@ export class HomePage {
       name: 'ツーリングを開始',
     })
     this.parkingLink = page.getByRole('link', { name: '近くの駐車場を探す' })
+    this.disabledParkingButton = page.getByRole('button', {
+      name: '近くの駐車場を探す',
+    })
     // exact: true でないと「給油を記録」ボタン（HomeActions）にも部分一致してしまう
     this.recordNavButton = page.getByRole('button', {
       name: '記録',

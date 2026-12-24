@@ -3,6 +3,7 @@ import type { ApiResponseParkingPlaceListItem } from '@repo/shared-types'
 import { ParkingFitBadge } from './ParkingFitBadge'
 import styles from './ParkingPlaceListItem.module.css'
 import { ParkingReportSummary } from './ParkingReportSummary'
+import { ParkingReservationBadge } from './ParkingReservationBadge'
 import {
   formatDistance,
   getConditionValueLabel,
@@ -33,12 +34,11 @@ export function ParkingPlaceListItem({
           {formatDistance(place.distanceMeters)}
         </span>
       </span>
-      {(place.fit || tags.length > 0) && (
-        <span className={styles.meta}>
-          {place.fit && <ParkingFitBadge fit={place.fit} />}
-          {tags.length > 0 && <span>{tags.join('・')}</span>}
-        </span>
-      )}
+      <span className={styles.meta}>
+        {place.fit && <ParkingFitBadge fit={place.fit} />}
+        <ParkingReservationBadge reservation={place.reservation} />
+        {tags.length > 0 && <span>{tags.join('・')}</span>}
+      </span>
       <ParkingReportSummary summary={place.summary} />
     </Link>
   )

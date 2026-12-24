@@ -15,6 +15,8 @@ export type ParkingMapPin = {
   label: string
   location: ParkingLocation
   variant: ParkingPinVariant
+  /** 予約制の印を付けるか */
+  isReservationRequired?: boolean
 }
 
 /** 地図に見えている範囲 */
@@ -80,6 +82,13 @@ const buildPinElement = (
     createPath(FIT_ICON_PATHS[pin.variant], styles.pinIcon!)
   )
   element.append(svg)
+
+  if (pin.isReservationRequired) {
+    const mark = document.createElement('span')
+    mark.className = styles.pinReservation!
+    mark.textContent = '予'
+    element.append(mark)
+  }
 
   if (isLabeled) {
     const name = document.createElement('span')

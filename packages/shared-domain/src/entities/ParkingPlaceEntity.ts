@@ -2,6 +2,7 @@ import type {
   LodgingParkingLocation,
   ParkingPlaceId,
   ParkingPlaceKind,
+  ParkingReservation,
 } from '@repo/shared-types'
 import { ApiV1Error } from '../errors/ApiV1Error'
 
@@ -16,7 +17,8 @@ export type ParkingPlace = {
   feeNote: string | null
   capacity: number | null
   lodgingParkingLocation: LodgingParkingLocation | null
-  isReservationRequired: boolean | null
+  /** 登録時の駐車の予約。報告があれば報告の値を優先する */
+  reservation: ParkingReservation | null
 }
 
 /**
@@ -30,14 +32,10 @@ export class ParkingPlaceEntity {
     if (Math.abs(_value.latitude) > 90 || Math.abs(_value.longitude) > 180) {
       throw new ApiV1Error('INVALID_REQUEST', '位置が正しくありません')
     }
-    if (
-      _value.kind !== 'LODGING' &&
-      (_value.lodgingParkingLocation !== null ||
-        _value.isReservationRequired !== null)
-    ) {
+    if (_value.kind !== 'LODGING' && _value.lodgingParkingLocation !== null) {
       throw new ApiV1Error(
         'INVALID_REQUEST',
-        '駐車場所と駐車の予約は宿泊施設のときだけ指定できます'
+        '駐車場所は宿泊施設のときだけ指定できます'
       )
     }
   }
@@ -68,6 +66,10 @@ export class ParkingPlaceEntity {
 
   public get lodgingParkingLocation(): LodgingParkingLocation | null {
     return this._value.lodgingParkingLocation
+  }
+
+  public get reservation(): ParkingReservation | null {
+    return this._value.reservation
   }
 
   public toJson(): ParkingPlace {

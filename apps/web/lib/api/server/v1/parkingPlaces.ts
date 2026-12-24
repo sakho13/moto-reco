@@ -1,5 +1,7 @@
 import { Hono } from 'hono'
+import { createMiddleware } from 'hono/factory'
 import { type Prisma, prisma } from '@repo/database'
+import { ApiV1Error } from '@repo/shared-domain'
 import {
   type ApiResponseParkingPlaceCreate,
   type ApiResponseParkingPlaceDetail,
@@ -22,6 +24,17 @@ import { ParkingPlaceService } from '../services/ParkingPlaceService'
 
 const parkingPlaces = new Hono()
 
+/** ゲストは駐車場さがしを使えない */
+const rejectGuest = createMiddleware(async (c, next) => {
+  if (c.var.user!.userEntity.role === 'GUEST') {
+    throw new ApiV1Error(
+      'FORBIDDEN',
+      '駐車場さがしを使うには、アカウントの登録が必要です'
+    )
+  }
+  await next()
+})
+
 const buildService = (
   connection: typeof prisma | Prisma.TransactionClient = prisma
 ) =>
@@ -38,6 +51,7 @@ const buildService = (
 parkingPlaces.get(
   '/',
   honoAuthMiddleware,
+  rejectGuest,
   zodValidateQuery(ParkingPlaceSearchQuerySchema),
   async (c) => {
     const { userEntity } = c.var.user!
@@ -62,6 +76,7 @@ parkingPlaces.get(
 parkingPlaces.post(
   '/',
   honoAuthMiddleware,
+  rejectGuest,
   zodValidateJson(ParkingPlaceCreateRequestSchema),
   async (c) => {
     const { userEntity } = c.var.user!
@@ -69,8 +84,8 @@ parkingPlaces.post(
 
     const placeId = await prisma.$transaction(async (t) => {
       const service = buildService(t)
-      const createdId = await service.createPlace(userEntity, place)
-      if (report) await service.createReport(userEntity, createdId, report)
+      const createdId = await service.createPlace(userEntity.id, place)
+      if (report) await service.createReport(userEntity.id, createdId, report)
       return createdId
     })
 
@@ -87,6 +102,7 @@ parkingPlaces.post(
 parkingPlaces.get(
   '/:placeId',
   honoAuthMiddleware,
+  rejectGuest,
   zodValidateQuery(ParkingPlaceDetailQuerySchema),
   async (c) => {
     const { userEntity } = c.var.user!
@@ -109,6 +125,7 @@ parkingPlaces.get(
 parkingPlaces.post(
   '/:placeId/reports',
   honoAuthMiddleware,
+  rejectGuest,
   zodValidateJson(ParkingReportCreateRequestSchema),
   async (c) => {
     const { userEntity } = c.var.user!
@@ -116,7 +133,7 @@ parkingPlaces.post(
     const input = c.req.valid('json')
 
     const reportId = await prisma.$transaction((t) =>
-      buildService(t).createReport(userEntity, placeId, input)
+      buildService(t).createReport(userEntity.id, placeId, input)
     )
 
     return c.json<SuccessResponse<ApiResponseParkingReportCreate>>(
@@ -134,6 +151,7 @@ parkingPlaces.post(
 parkingPlaces.delete(
   '/:placeId/reports/:reportId',
   honoAuthMiddleware,
+  rejectGuest,
   async (c) => {
     const { userEntity } = c.var.user!
     await buildService().deleteReport({
@@ -157,6 +175,7 @@ parkingPlaces.delete(
 parkingPlaces.post(
   '/:placeId/flags',
   honoAuthMiddleware,
+  rejectGuest,
   zodValidateJson(ParkingPlaceFlagRequestSchema),
   async (c) => {
     const { userEntity } = c.var.user!
@@ -164,7 +183,7 @@ parkingPlaces.post(
     const input = c.req.valid('json')
 
     await prisma.$transaction((t) =>
-      buildService(t).flagPlace(userEntity, placeId, input)
+      buildService(t).flagPlace(userEntity.id, placeId, input)
     )
 
     return c.json<SuccessResponse<undefined>>(

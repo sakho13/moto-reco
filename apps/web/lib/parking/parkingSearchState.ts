@@ -7,6 +7,7 @@ export type ParkingFilters = {
   covered: boolean
   allDay: boolean
   groundLock: boolean
+  noReservation: boolean
 }
 
 export type ParkingSearchState = {
@@ -20,7 +21,13 @@ export type ParkingSearchState = {
 export const INITIAL_PARKING_SEARCH_STATE: ParkingSearchState = {
   kind: 'PARKING',
   view: 'map',
-  filters: { fitOnly: true, covered: false, allDay: false, groundLock: false },
+  filters: {
+    fitOnly: true,
+    covered: false,
+    allDay: false,
+    groundLock: false,
+    noReservation: false,
+  },
   origin: null,
 }
 

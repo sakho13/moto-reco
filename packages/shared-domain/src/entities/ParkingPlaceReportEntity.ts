@@ -4,6 +4,7 @@ import type {
   ParkingFailReason,
   ParkingPlaceId,
   ParkingPlaceReportId,
+  ParkingReservation,
   UserId,
 } from '@repo/shared-types'
 import { ApiV1Error } from '../errors/ApiV1Error'
@@ -61,6 +62,20 @@ export class ParkingPlaceReportEntity {
 
   public get conditions(): ParkingConditions {
     return this._value.conditions
+  }
+
+  /**
+   * この報告から分かる駐車の予約
+   *
+   * @remarks
+   * 「予約制だった」を理由に選んだ報告は、条件に答えていなくても必要とみなす。
+   */
+  public get answeredReservation(): ParkingReservation | null {
+    const { reservation } = this._value.conditions
+    return this._value.failReasons.includes('RESERVATION_REQUIRED') &&
+      reservation !== 'PARTIAL'
+      ? 'REQUIRED'
+      : reservation
   }
 
   public get comment(): string | null {

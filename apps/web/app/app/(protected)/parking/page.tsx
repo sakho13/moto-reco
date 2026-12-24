@@ -8,17 +8,19 @@ import { PARKING_FITS, PARKING_SEARCH_RADIUS } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
 import { ErrorMessage } from '@repo/ui/errorMessage'
 import { ParkingFitBadge } from '@/components/parking/ParkingFitBadge'
-import { ParkingGuestModal } from '@/components/parking/ParkingGuestModal'
 import { ParkingKindTabs } from '@/components/parking/ParkingKindTabs'
 import ParkingMap, {
   type ParkingMapArea,
 } from '@/components/parking/ParkingMap'
+import mapStyles from '@/components/parking/ParkingMap.module.css'
 import { ParkingPlaceListItem } from '@/components/parking/ParkingPlaceListItem'
-import { FIT_LABELS } from '@/components/parking/parkingLabels'
+import {
+  FIT_LABELS,
+  RESERVATION_NOTICES,
+} from '@/components/parking/parkingLabels'
 import { trackEvent } from '@/lib/analytics'
 import { withAuth } from '@/lib/hoc/withAuth'
 import { useActiveBike } from '@/lib/hooks/useActiveBike'
-import { useAuth } from '@/lib/hooks/useAuth'
 import { useGeolocation } from '@/lib/hooks/useGeolocation'
 import { useParkingBike } from '@/lib/hooks/useParkingBike'
 import { useParkingPlaceSearch } from '@/lib/hooks/useParkingPlaces'
@@ -34,6 +36,7 @@ import styles from './page.module.css'
 
 const FILTERS: { key: keyof ParkingFilters; label: string }[] = [
   { key: 'fitOnly', label: '自分のバイクで置ける' },
+  { key: 'noReservation', label: '予約制を除く' },
   { key: 'covered', label: '屋根あり' },
   { key: 'allDay', label: '24時間' },
   { key: 'groundLock', label: '地球ロックできる' },
@@ -63,7 +66,6 @@ const toKilometers = (meters: number) =>
  */
 function ParkingSearchPage() {
   const router = useRouter()
-  const { isGuest } = useAuth()
   const { activeBike } = useActiveBike()
   const { bike, isReady, hasBike } = useParkingBike()
   const { getCurrentPosition } = useGeolocation()
@@ -78,7 +80,6 @@ function ParkingSearchPage() {
   const [locationStatus, setLocationStatus] = useState<
     'loading' | 'ready' | 'unavailable'
   >(state.origin ? 'ready' : 'loading')
-  const [isGuestModalOpen, setIsGuestModalOpen] = useState(false)
 
   const { data, error, isLoading, isValidating } = useParkingPlaceSearch(
     state,
@@ -176,13 +177,7 @@ function ParkingSearchPage() {
       filters: { ...prev.filters, [key]: !prev.filters[key] },
     }))
 
-  const handleRegister = () => {
-    if (isGuest) {
-      setIsGuestModalOpen(true)
-      return
-    }
-    router.push('/app/parking/new')
-  }
+  const handleRegister = () => router.push('/app/parking/new')
 
   const widerRadius = origin
     ? WIDER_RADIUSES.find((radius) => radius > origin.radius)
@@ -191,6 +186,7 @@ function ParkingSearchPage() {
     filters.covered ||
     filters.allDay ||
     filters.groundLock ||
+    filters.noReservation ||
     (data?.excludedNotFitCount ?? 0) > 0
   const isEmpty =
     origin !== null && data !== undefined && !isValidating && !places.length
@@ -226,6 +222,7 @@ function ParkingSearchPage() {
                 covered: false,
                 allDay: false,
                 groundLock: false,
+                noReservation: false,
               },
             }))
           }
@@ -241,10 +238,6 @@ function ParkingSearchPage() {
 
   return (
     <div className={styles.page}>
-      {isGuestModalOpen && (
-        <ParkingGuestModal onClose={() => setIsGuestModalOpen(false)} />
-      )}
-
       <h1 className={styles.title}>近くの駐車場</h1>
 
       <div className={styles.controls}>
@@ -328,11 +321,17 @@ function ParkingSearchPage() {
               pins={places.map((place) => ({
                 id: place.placeId,
                 name: place.name,
-                label: place.fit
-                  ? `${place.name}、${FIT_LABELS[place.fit]}`
-                  : place.name,
+                label: [
+                  place.name,
+                  place.fit && FIT_LABELS[place.fit],
+                  place.reservation === 'REQUIRED' &&
+                    RESERVATION_NOTICES.REQUIRED.label,
+                ]
+                  .filter(Boolean)
+                  .join('、'),
                 location: { lat: place.latitude, lng: place.longitude },
                 variant: place.fit ?? 'NONE',
+                isReservationRequired: place.reservation === 'REQUIRED',
               }))}
               currentLocation={currentLocation}
               onPinClick={(id) => router.push(`/app/parking/${id}`)}
@@ -353,15 +352,20 @@ function ParkingSearchPage() {
             )}
           </div>
           <div className={styles.mapFooter}>
-            {bike && (
-              <ul className={styles.legend} aria-label="ピンの凡例">
-                {PARKING_FITS.map((fit) => (
+            <ul className={styles.legend} aria-label="ピンの凡例">
+              {bike &&
+                PARKING_FITS.map((fit) => (
                   <li key={fit}>
                     <ParkingFitBadge fit={fit} />
                   </li>
                 ))}
-              </ul>
-            )}
+              <li className={styles.reservationLegend}>
+                <span className={mapStyles.reservationMark} aria-hidden="true">
+                  予
+                </span>
+                {RESERVATION_NOTICES.REQUIRED.label}
+              </li>
+            </ul>
             <Button
               type="button"
               variant="quiet"

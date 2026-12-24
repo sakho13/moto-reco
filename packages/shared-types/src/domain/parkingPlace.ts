@@ -21,6 +21,7 @@ export const PARKING_FAIL_REASONS = [
   'SIZE_LIMIT',
   'TOO_NARROW',
   'FULL',
+  'RESERVATION_REQUIRED',
   'GATE_NOT_DETECTED',
   'CLOSED',
   'NOT_ALLOWED',
@@ -37,6 +38,20 @@ export const PARKING_DISPLACEMENT_LIMITS = [
 ] as const
 export type ParkingDisplacementLimit =
   (typeof PARKING_DISPLACEMENT_LIMITS)[number]
+
+/**
+ * 駐車の予約
+ *
+ * - NOT_REQUIRED: 不要
+ * - PARTIAL: 一部の枠だけ必要
+ * - REQUIRED: 必要。現地で空いて見えても、予約がないと停められない
+ */
+export const PARKING_RESERVATIONS = [
+  'NOT_REQUIRED',
+  'PARTIAL',
+  'REQUIRED',
+] as const
+export type ParkingReservation = (typeof PARKING_RESERVATIONS)[number]
 
 /** 広さ */
 export const PARKING_ROOMINESSES = ['ROOMY', 'TIGHT', 'PUSH_ONLY'] as const
@@ -108,6 +123,7 @@ export type ParkingFitReason =
 
 /** 報告で答える、場所の条件（未回答は null） */
 export type ParkingConditions = {
+  reservation: ParkingReservation | null
   displacementLimit: ParkingDisplacementLimit | null
   roominess: ParkingRoominess | null
   isCovered: boolean | null
@@ -133,7 +149,7 @@ export const PARKING_SEARCH_RADIUS = {
   MAX: 20_000,
 } as const
 
-/** 多数決で決めた条件の値と、その値を答えた人数・回答した人数 */
+/** 報告から決めた条件の値と、その値を答えた人数・回答した人数 */
 export type ParkingConditionTally<T> = {
   value: T
   agreedCount: number
@@ -172,6 +188,8 @@ export type ApiResponseParkingPlaceListItem = {
   isCovered: boolean | null
   canGroundLock: boolean | null
   lodgingParkingLocation: LodgingParkingLocation | null
+  /** 駐車の予約。報告があれば最も新しい回答、なければ登録時の値 */
+  reservation: ParkingReservation | null
   summary: ApiResponseParkingReportSummary
 }
 
@@ -205,7 +223,8 @@ export type ApiResponseParkingPlaceDetail = {
   feeNote: string | null
   capacity: number | null
   lodgingParkingLocation: LodgingParkingLocation | null
-  isReservationRequired: boolean | null
+  /** 駐車の予約。報告があれば最も新しい回答、なければ登録時の値 */
+  reservation: ParkingReservation | null
   /** 愛車を渡さなかった、または愛車の排気量が未登録のときは null */
   fit: ParkingFit | null
   fitReason: ParkingFitReason | null

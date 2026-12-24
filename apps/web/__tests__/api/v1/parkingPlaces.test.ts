@@ -116,6 +116,20 @@ describe('Parking Places API Endpoints', () => {
     await testAuthRequired(`${BASE}${path}`, method)
   })
 
+  test.each([
+    ['?lat=35&lng=139', 'GET'],
+    ['', 'POST'],
+    ['/x', 'GET'],
+    ['/x/reports', 'POST'],
+    ['/x/reports/y', 'DELETE'],
+    ['/x/flags', 'POST'],
+  ] as const)('ゲストの場合は 403（%s %s）', async (path, method) => {
+    const guest = await createGuestUser()
+    const { status, json } = await request(guest.token, path, method)
+    expect(status).toBe(403)
+    expect(json.errorCode).toBe('FORBIDDEN')
+  })
+
   describe('GET /', () => {
     test('半径内の場所だけを近い順に返す', async () => {
       const far = await createPlace({
@@ -189,6 +203,30 @@ describe('Parking Places API Endpoints', () => {
       expect(fitOnly.excludedNotFitCount).toBe(1)
     })
 
+    test('予約制を除くと、予約が必要な場所だけが消える', async () => {
+      const place = (index: number, reservation?: string) =>
+        createPlace({ ...moveNorth(location, index * 100), reservation })
+      const required = await place(0, 'REQUIRED')
+      const partial = await place(1, 'PARTIAL')
+      const notRequired = await place(2, 'NOT_REQUIRED')
+      const unknown = await place(3)
+
+      expect(
+        (await search()).places.map((p) => [p.placeId, p.reservation])
+      ).toEqual([
+        [required, 'REQUIRED'],
+        [partial, 'PARTIAL'],
+        [notRequired, 'NOT_REQUIRED'],
+        [unknown, null],
+      ])
+      const filtered = await search({ noReservation: 'true' })
+      expect(filtered.places.map((p) => p.placeId)).toEqual([
+        partial,
+        notRequired,
+        unknown,
+      ])
+    })
+
     test('ほかの人の愛車を指定すると 403', async () => {
       const other = await createTestUser()
       const { myUserBikeId } = await createTestUserBike(other.token, {
@@ -199,13 +237,6 @@ describe('Parking Places API Endpoints', () => {
         `?lat=0&lng=0&myUserBikeId=${myUserBikeId}`
       )
       expect(status).toBe(403)
-    })
-
-    test('ゲストも検索できる', async () => {
-      const placeId = await createPlace()
-      const guest = await createGuestUser()
-      const { places } = await search({}, guest.token)
-      expect(places.map((p) => p.placeId)).toEqual([placeId])
     })
 
     test.each([
@@ -277,7 +308,7 @@ describe('Parking Places API Endpoints', () => {
       await createPlace({ ...body, force: true })
     })
 
-    test('宿泊施設の項目は、駐車場には指定できない', async () => {
+    test('駐車場所は、駐車場には指定できない', async () => {
       const { status, json } = await request(token, '', 'POST', {
         kind: 'PARKING',
         name: 'テスト',
@@ -286,16 +317,6 @@ describe('Parking Places API Endpoints', () => {
       })
       expect(status).toBe(400)
       expectValidationError(json)
-    })
-
-    test('ゲストは登録できない', async () => {
-      const guest = await createGuestUser()
-      const { status } = await request(guest.token, '', 'POST', {
-        kind: 'PARKING',
-        name: 'テスト',
-        ...location,
-      })
-      expect(status).toBe(403)
     })
 
     test('24時間に20件を超えて登録できない', async () => {
@@ -367,6 +388,25 @@ describe('Parking Places API Endpoints', () => {
       })
     })
 
+    test('駐車の予約は、登録時の値より新しい報告を優先する', async () => {
+      const placeId = await createPlace({ reservation: 'NOT_REQUIRED' })
+      expect(await getDetail(placeId)).toMatchObject({
+        reservation: 'NOT_REQUIRED',
+        conditions: { reservation: null },
+      })
+
+      await report(placeId, {
+        couldPark: false,
+        failReasons: ['RESERVATION_REQUIRED'],
+      })
+      expect(await getDetail(placeId)).toMatchObject({
+        reservation: 'REQUIRED',
+        conditions: {
+          reservation: { value: 'REQUIRED', agreedCount: 1, answeredCount: 1 },
+        },
+      })
+    })
+
     test('存在しない場所は 404', async () => {
       const { status, json } = await request(token, '/unknown')
       expect(status).toBe(404)
@@ -407,12 +447,6 @@ describe('Parking Places API Endpoints', () => {
         displacement: 400,
       })
       expect((await report(placeId, { myUserBikeId })).status).toBe(403)
-    })
-
-    test('ゲストは報告できない', async () => {
-      const placeId = await createPlace()
-      const guest = await createGuestUser()
-      expect((await report(placeId, {}, guest.token)).status).toBe(403)
     })
 
     test('24時間に30件を超えて報告できない（同時に送っても超えない）', async () => {
@@ -464,12 +498,6 @@ describe('Parking Places API Endpoints', () => {
       expect((await search()).places).toEqual([])
       expect((await request(token, `/${placeId}`)).status).toBe(404)
       expect((await report(placeId)).status).toBe(404)
-    })
-
-    test('ゲストは通報できない', async () => {
-      const placeId = await createPlace()
-      const guest = await createGuestUser()
-      expect((await flag(placeId, guest.token)).status).toBe(403)
     })
   })
 

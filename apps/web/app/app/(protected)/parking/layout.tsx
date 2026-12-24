@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ParkingGuestGate } from '@/components/parking/ParkingGuestGate'
 import { createScreenTitle } from '@/lib/screenTitle'
 
 export const metadata: Metadata = {
@@ -10,5 +11,5 @@ type Props = {
 }
 
 export default function Layout({ children }: Props) {
-  return children
+  return <ParkingGuestGate>{children}</ParkingGuestGate>
 }

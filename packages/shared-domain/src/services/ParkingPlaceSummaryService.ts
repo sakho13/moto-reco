@@ -2,6 +2,7 @@ import type {
   ParkingConditions,
   ParkingConditionTallies,
   ParkingConditionTally,
+  ParkingReservation,
 } from '@repo/shared-types'
 import type { ParkingPlaceReportEntity } from '../entities/ParkingPlaceReportEntity'
 
@@ -74,6 +75,7 @@ export class ParkingPlaceSummaryService {
     return {
       effectiveReports,
       conditions: {
+        reservation: this.tallyReservation(effectiveReports),
         displacementLimit: this.tally(effectiveReports, 'displacementLimit'),
         roominess: this.tally(effectiveReports, 'roominess'),
         isCovered: this.tally(effectiveReports, 'isCovered'),
@@ -87,6 +89,27 @@ export class ParkingPlaceSummaryService {
       isStale:
         lastVisitedOn !== null &&
         lastVisitedOn <= subtractYears(today, STALE_YEARS),
+    }
+  }
+
+  /**
+   * 駐車の予約は、多数決ではなく最も新しい回答で決める
+   *
+   * @remarks
+   * 途中から予約制に変わる場所が多く、多数決では古い「不要」が残って無駄足になるため。
+   */
+  private tallyReservation(
+    newestFirst: readonly ParkingPlaceReportEntity[]
+  ): ParkingConditionTally<ParkingReservation> | null {
+    const answers = newestFirst.flatMap(
+      (report) => report.answeredReservation ?? []
+    )
+    const value = answers[0]
+    if (!value) return null
+    return {
+      value,
+      agreedCount: answers.filter((answer) => answer === value).length,
+      answeredCount: answers.length,
     }
   }
 

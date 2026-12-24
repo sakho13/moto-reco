@@ -825,7 +825,7 @@ model MParkingPlace {
   feeNote                String?                 @map("fee_note") @db.VarChar(100) // 料金（自由記述）
   capacity               Int?                    @map("capacity") // 台数
   lodgingParkingLocation LodgingParkingLocation? @map("lodging_parking_location") // 宿泊施設のみ
-  isReservationRequired  Boolean?                @map("is_reservation_required") // 宿泊施設のみ。駐車の予約が必要か
+  reservation            ParkingReservation?     @map("reservation") // 登録時の駐車の予約。報告があれば報告の値を優先する
 
   isHidden  Boolean   @default(false) @map("is_hidden") // 通報が集まって非表示にしたもの
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
@@ -860,6 +860,7 @@ model TParkingPlaceReport {
   paymentType       ParkingPaymentType?       @map("payment_type")
   canGroundLock     Boolean?                  @map("can_ground_lock")
   hasCamera         Boolean?                  @map("has_camera")
+  reservation       ParkingReservation?       @map("reservation")
   comment           String?                   @map("comment") @db.VarChar(200)
 
   visitedAt DateTime @map("visited_at") @db.Date // 訪問日（JSTの暦日）
@@ -1083,6 +1084,7 @@ enum ParkingFailReason {
   SIZE_LIMIT // サイズ制限
   TOO_NARROW // 狭くて入れない
   FULL // 満車
+  RESERVATION_REQUIRED // 予約制（空いて見えても予約がないと停められない）
   GATE_NOT_DETECTED // ゲートが反応しない
   CLOSED // 営業時間外
   NOT_ALLOWED // 二輪不可
@@ -1094,6 +1096,12 @@ enum ParkingDisplacementLimit {
   UP_TO_125 // 125ccまで
   UP_TO_250 // 250ccまで
   NO_LIMIT // 制限なし
+}
+
+enum ParkingReservation {
+  NOT_REQUIRED // 不要
+  PARTIAL // 一部の枠だけ必要
+  REQUIRED // 必要
 }
 
 enum ParkingRoominess {

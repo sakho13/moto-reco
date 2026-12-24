@@ -2454,6 +2454,7 @@ paths:
     get:
       summary: 周辺の駐車場・宿泊施設の検索
       description: |-
+        ゲストアカウントは利用できない（403）。
         中心から半径内の場所を近い順に最大100件返す。
         屋根・24時間・地球ロックで絞り込むと、情報がない場所は含まれない。
       tags:
@@ -2518,6 +2519,14 @@ paths:
               - 'false'
           description: trueのとき地球ロックできる場所だけ
         - in: query
+          name: noReservation
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          description: trueのとき、予約が必要（REQUIRED）な場所を除く
+        - in: query
           name: fitOnly
           schema:
             type: string
@@ -2556,7 +2565,7 @@ paths:
       summary: 場所の登録
       description: |-
         30m以内に同じ種類の場所があるときは409と候補を返す。`force: true`を付けると登録できる。
-        ゲストは登録できない。1人あたり24時間に20件まで。
+        ゲストアカウントは利用できない（403）。1人あたり24時間に20件まで。
       tags:
         - parking-places
       requestBody:
@@ -2603,6 +2612,7 @@ paths:
     get:
       summary: 場所の詳細取得
       description: |-
+        ゲストアカウントは利用できない（403）。
         条件（多数決と人数）、愛車での判定、最近の報告（最大20件）を返す。
       tags:
         - parking-places
@@ -2652,7 +2662,7 @@ paths:
     post:
       summary: 「置けた / 置けなかった」の報告
       description: |-
-        ゲストは報告できない。1人あたり24時間に30件まで。
+        ゲストアカウントは利用できない（403）。1人あたり24時間に30件まで。
       tags:
         - parking-places
       parameters:
@@ -2704,6 +2714,7 @@ paths:
     delete:
       summary: 報告の削除
       description: |-
+        ゲストアカウントは利用できない（403）。
         自分の報告だけ削除できる。
       tags:
         - parking-places
@@ -2748,7 +2759,7 @@ paths:
     post:
       summary: 場所の問題の報告
       description: |-
-        1つの場所につき1人1回。3人から報告された場所は非表示になる。ゲストは報告できない。
+        1つの場所につき1人1回。3人から報告された場所は非表示になる。ゲストアカウントは利用できない（403）。
       tags:
         - parking-places
       parameters:
@@ -4031,6 +4042,7 @@ components:
         - SIZE_LIMIT
         - TOO_NARROW
         - FULL
+        - RESERVATION_REQUIRED
         - GATE_NOT_DETECTED
         - CLOSED
         - NOT_ALLOWED
@@ -4054,6 +4066,14 @@ components:
         - UP_TO_125
         - UP_TO_250
         - NO_LIMIT
+
+    ParkingReservation:
+      type: string
+      description: 駐車の予約（不要 / 一部の枠だけ必要 / 必要）。必要な場所は、現地で空いて見えても予約がないと停められない
+      enum:
+        - NOT_REQUIRED
+        - PARTIAL
+        - REQUIRED
 
     ParkingReportSummary:
       type: object
@@ -4103,6 +4123,11 @@ components:
           allOf:
             - $ref: '#/components/schemas/LodgingParkingLocation'
           nullable: true
+        reservation:
+          allOf:
+            - $ref: '#/components/schemas/ParkingReservation'
+          description: 駐車の予約。報告があれば最も新しい回答、なければ登録時の値
+          nullable: true
         summary:
           $ref: '#/components/schemas/ParkingReportSummary'
 
@@ -4121,7 +4146,7 @@ components:
       type: object
       properties:
         value:
-          description: 多数決で決めた値（屋根などは真偽値）
+          description: 多数決で決めた値（屋根などは真偽値）。reservationだけは最も新しい回答
         agreedCount:
           type: integer
           description: その値を答えた人数
@@ -4186,8 +4211,10 @@ components:
           allOf:
             - $ref: '#/components/schemas/LodgingParkingLocation'
           nullable: true
-        isReservationRequired:
-          type: boolean
+        reservation:
+          allOf:
+            - $ref: '#/components/schemas/ParkingReservation'
+          description: 駐車の予約。報告があれば最も新しい回答、なければ登録時の値
           nullable: true
         fit:
           allOf:
@@ -4202,7 +4229,7 @@ components:
           $ref: '#/components/schemas/ParkingReportSummary'
         conditions:
           type: object
-          description: displacementLimit・roominess・isCovered・surface・hasEntranceStep・paymentType・canGroundLock・hasCameraごとの集計。回答がなければnull
+          description: reservation・displacementLimit・roominess・isCovered・surface・hasEntranceStep・paymentType・canGroundLock・hasCameraごとの集計。回答がなければnull
           additionalProperties:
             $ref: '#/components/schemas/ParkingConditionTally'
         reports:
@@ -4230,6 +4257,11 @@ components:
           items:
             $ref: '#/components/schemas/ParkingFailReason'
           description: 置けなかったときは1つ以上
+        reservation:
+          allOf:
+            - $ref: '#/components/schemas/ParkingReservation'
+          description: 駐車の予約
+          nullable: true
         displacementLimit:
           allOf:
             - $ref: '#/components/schemas/ParkingDisplacementLimit'
@@ -4317,9 +4349,10 @@ components:
             - $ref: '#/components/schemas/LodgingParkingLocation'
           description: 宿泊施設のときだけ指定できる
           nullable: true
-        isReservationRequired:
-          type: boolean
-          description: 宿泊施設のときだけ指定できる
+        reservation:
+          allOf:
+            - $ref: '#/components/schemas/ParkingReservation'
+          description: 駐車の予約
           nullable: true
         force:
           type: boolean

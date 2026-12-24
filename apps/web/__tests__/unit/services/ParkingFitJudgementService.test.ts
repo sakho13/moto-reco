@@ -81,12 +81,15 @@ describe('ParkingFitJudgementService', () => {
     expect(judge([failed('NOT_ALLOWED', null)]).fit).toBe('NOT_FIT')
   })
 
-  test.each(['FULL', 'CLOSED', 'GATE_NOT_DETECTED', 'OTHER'] as const)(
-    '「%s」は判定に使わない',
-    (reason) => {
-      expect(judge([failed(reason, 400)]).fit).toBe('UNKNOWN')
-    }
-  )
+  test.each([
+    'FULL',
+    'RESERVATION_REQUIRED',
+    'CLOSED',
+    'GATE_NOT_DETECTED',
+    'OTHER',
+  ] as const)('「%s」は判定に使わない', (reason) => {
+    expect(judge([failed(reason, 400)]).fit).toBe('UNKNOWN')
+  })
 
   test('置けた報告と置けなかった報告がある場合は、新しいほうを使う', () => {
     const parkedOld = buildParkingReport({

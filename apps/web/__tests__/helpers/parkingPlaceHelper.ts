@@ -38,6 +38,7 @@ export function buildParkingReport(
     couldPark: params.couldPark ?? true,
     failReasons: params.failReasons ?? [],
     conditions: {
+      reservation: null,
       displacementLimit: null,
       roominess: null,
       isCovered: null,

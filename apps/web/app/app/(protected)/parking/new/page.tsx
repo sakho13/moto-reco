@@ -11,6 +11,7 @@ import {
   PARKING_PLACE_FEE_NOTE_MAX,
   PARKING_PLACE_NAME_MAX,
   type ParkingPlaceDuplicateDetails,
+  type ParkingReservation,
 } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
 import { ErrorMessage } from '@repo/ui/errorMessage'
@@ -19,13 +20,14 @@ import { Input } from '@repo/ui/input'
 import { toast } from '@repo/ui/sonner'
 import LocationPickerMap from '@/components/map/LocationPickerMap'
 import { ParkingDuplicateModal } from '@/components/parking/ParkingDuplicateModal'
-import { ParkingGuestModal } from '@/components/parking/ParkingGuestModal'
 import { ParkingKindTabs } from '@/components/parking/ParkingKindTabs'
 import { ParkingOptionChips } from '@/components/parking/ParkingOptionChips'
-import { LODGING_LOCATION_LABELS } from '@/components/parking/parkingLabels'
+import {
+  CONDITION_DEFINITIONS,
+  LODGING_LOCATION_LABELS,
+} from '@/components/parking/parkingLabels'
 import { trackEvent } from '@/lib/analytics'
 import { withAuth } from '@/lib/hoc/withAuth'
-import { useAuth } from '@/lib/hooks/useAuth'
 import { useGeolocation } from '@/lib/hooks/useGeolocation'
 import { createParkingPlace } from '@/lib/hooks/useParkingPlaces'
 import {
@@ -37,10 +39,6 @@ import styles from './page.module.css'
 const ALL_DAY_OPTIONS = [
   { value: true, label: 'できる' },
   { value: false, label: 'できない' },
-]
-const RESERVATION_OPTIONS = [
-  { value: true, label: '必要' },
-  { value: false, label: '不要' },
 ]
 const LODGING_LOCATION_OPTIONS = LODGING_PARKING_LOCATIONS.map((value) => ({
   value,
@@ -54,7 +52,6 @@ const toSelected = <T,>(value: T | null): T[] => (value === null ? [] : [value])
  */
 function NewParkingPlacePage() {
   const router = useRouter()
-  const { isGuest } = useAuth()
   const { getCurrentPosition } = useGeolocation()
 
   const [savedSearch] = useState(getSavedParkingSearchState)
@@ -70,9 +67,9 @@ function NewParkingPlacePage() {
   const [capacity, setCapacity] = useState('')
   const [lodgingLocation, setLodgingLocation] =
     useState<LodgingParkingLocation | null>(null)
-  const [isReservationRequired, setIsReservationRequired] = useState<
-    boolean | null
-  >(null)
+  const [reservation, setReservation] = useState<ParkingReservation | null>(
+    null
+  )
   const [shouldReport, setShouldReport] = useState(false)
   const [candidates, setCandidates] = useState<
     ParkingPlaceDuplicateDetails['candidates']
@@ -94,7 +91,7 @@ function NewParkingPlacePage() {
   const hasLocatedRef = useRef(location !== null)
   // biome-ignore lint/correctness/useExhaustiveDependencies: 現在地の取得は画面を開いたときの1回だけ
   useEffect(() => {
-    if (hasLocatedRef.current || isGuest) return
+    if (hasLocatedRef.current) return
     hasLocatedRef.current = true
     void setCurrentLocation()
   }, [])
@@ -123,7 +120,7 @@ function NewParkingPlacePage() {
         feeNote,
         capacity: capacity === '' ? null : Number(capacity),
         lodgingParkingLocation: isLodging ? lodgingLocation : null,
-        isReservationRequired: isLodging ? isReservationRequired : null,
+        reservation,
         force,
       })
       trackEvent('parking_place_create', { kind, is_forced: force })
@@ -151,10 +148,6 @@ function NewParkingPlacePage() {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
     void register(false)
-  }
-
-  if (isGuest) {
-    return <ParkingGuestModal onClose={() => router.replace('/app/parking')} />
   }
 
   return (
@@ -243,29 +236,31 @@ function NewParkingPlacePage() {
           disabled={isSubmitting}
         />
 
+        <div>
+          <ParkingOptionChips
+            label="駐車の予約（任意）"
+            options={CONDITION_DEFINITIONS.reservation.options}
+            selected={toSelected(reservation)}
+            onToggle={(value) =>
+              setReservation((prev) => (prev === value ? null : value))
+            }
+            disabled={isSubmitting}
+          />
+          <p className={styles.note}>
+            予約サイトで枠を取る駐車場は「必要」を選んでください。
+          </p>
+        </div>
+
         {kind === 'LODGING' && (
-          <>
-            <ParkingOptionChips
-              label="駐車場所（任意）"
-              options={LODGING_LOCATION_OPTIONS}
-              selected={toSelected(lodgingLocation)}
-              onToggle={(value) =>
-                setLodgingLocation((prev) => (prev === value ? null : value))
-              }
-              disabled={isSubmitting}
-            />
-            <ParkingOptionChips
-              label="駐車の予約（任意）"
-              options={RESERVATION_OPTIONS}
-              selected={toSelected(isReservationRequired)}
-              onToggle={(value) =>
-                setIsReservationRequired((prev) =>
-                  prev === value ? null : value
-                )
-              }
-              disabled={isSubmitting}
-            />
-          </>
+          <ParkingOptionChips
+            label="駐車場所（任意）"
+            options={LODGING_LOCATION_OPTIONS}
+            selected={toSelected(lodgingLocation)}
+            onToggle={(value) =>
+              setLodgingLocation((prev) => (prev === value ? null : value))
+            }
+            disabled={isSubmitting}
+          />
         )}
 
         <div className={styles.columns}>

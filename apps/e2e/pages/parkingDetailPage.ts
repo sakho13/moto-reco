@@ -17,7 +17,7 @@ export class ParkingDetailPage {
   readonly backButton: Locator
   readonly deleteReportButton: Locator
   readonly flagSheet: Locator
-  readonly guestSheet: Locator
+  readonly reservationNotice: Locator
 
   constructor(page: Page) {
     this.page = page
@@ -34,9 +34,7 @@ export class ParkingDetailPage {
       name: 'この報告を削除',
     })
     this.flagSheet = page.getByRole('dialog', { name: '問題を報告' })
-    this.guestSheet = page.getByRole('dialog', {
-      name: 'アカウントの登録が必要です',
-    })
+    this.reservationNotice = page.locator('[data-testid="parking-reservation"]')
   }
 
   async goto(placeId: string): Promise<void> {

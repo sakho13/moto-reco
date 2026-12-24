@@ -53,6 +53,56 @@ describe('ParkingPlaceSummaryService', () => {
     expect(summary.conditions.isCovered?.value).toBe(false)
   })
 
+  test('駐車の予約は、多数決ではなく最も新しい回答で決める', () => {
+    const summary = service.summarize(
+      [
+        buildParkingReport({
+          userId: 'a',
+          visitedOn: '2026-08-01',
+          conditions: { reservation: 'NOT_REQUIRED' },
+        }),
+        buildParkingReport({
+          userId: 'b',
+          visitedOn: '2026-09-01',
+          conditions: { reservation: 'NOT_REQUIRED' },
+        }),
+        buildParkingReport({
+          userId: 'c',
+          visitedOn: '2026-11-01',
+          conditions: { reservation: 'REQUIRED' },
+        }),
+        buildParkingReport({ userId: 'd', visitedOn: '2026-12-01' }),
+      ],
+      TODAY
+    )
+    expect(summary.conditions.reservation).toEqual({
+      value: 'REQUIRED',
+      agreedCount: 1,
+      answeredCount: 3,
+    })
+  })
+
+  test.each([
+    [null, 'REQUIRED'],
+    ['NOT_REQUIRED', 'REQUIRED'],
+    ['PARTIAL', 'PARTIAL'],
+  ] as const)(
+    '「予約制だった」で置けなかった報告は、予約の回答が %s なら %s とみなす',
+    (reservation, expected) => {
+      const summary = service.summarize(
+        [
+          buildParkingReport({
+            couldPark: false,
+            failReasons: ['RESERVATION_REQUIRED'],
+            conditions: { reservation },
+          }),
+        ],
+        TODAY
+      )
+      expect(summary.conditions.reservation?.value).toBe(expected)
+    }
+  )
+
   test('同じ人の報告は最新の1件だけを数える', () => {
     const summary = service.summarize(
       [

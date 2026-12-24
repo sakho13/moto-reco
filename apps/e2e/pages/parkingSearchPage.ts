@@ -15,6 +15,8 @@ export class ParkingSearchPage {
   readonly lodgingTab: Locator
   readonly fitFilter: Locator
   readonly coveredFilter: Locator
+  readonly noReservationFilter: Locator
+  readonly guestHeading: Locator
   readonly listViewButton: Locator
   readonly mapViewButton: Locator
   readonly searchAreaButton: Locator
@@ -32,6 +34,12 @@ export class ParkingSearchPage {
     this.lodgingTab = page.getByRole('button', { name: '宿泊施設' })
     this.fitFilter = page.getByRole('button', { name: '自分のバイクで置ける' })
     this.coveredFilter = page.getByRole('button', { name: '屋根あり' })
+    this.noReservationFilter = page.getByRole('button', {
+      name: '予約制を除く',
+    })
+    this.guestHeading = page.getByRole('heading', {
+      name: 'アカウントの登録が必要です',
+    })
     this.listViewButton = page.getByRole('button', { name: '一覧で見る' })
     this.mapViewButton = page.getByRole('button', { name: '地図で見る' })
     this.searchAreaButton = page.getByRole('button', { name: /^このあたりで/ })

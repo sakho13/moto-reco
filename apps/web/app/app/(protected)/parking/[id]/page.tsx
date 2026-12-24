@@ -9,11 +9,11 @@ import { toast } from '@repo/ui/sonner'
 import { ParkingConditionList } from '@/components/parking/ParkingConditionList'
 import { ParkingFitBadge } from '@/components/parking/ParkingFitBadge'
 import { ParkingFlagModal } from '@/components/parking/ParkingFlagModal'
-import { ParkingGuestModal } from '@/components/parking/ParkingGuestModal'
 import ParkingMap from '@/components/parking/ParkingMap'
 import { ParkingReportList } from '@/components/parking/ParkingReportList'
 import { ParkingReportModal } from '@/components/parking/ParkingReportModal'
 import { ParkingReportSummary } from '@/components/parking/ParkingReportSummary'
+import { ParkingReservationBadge } from '@/components/parking/ParkingReservationBadge'
 import {
   formatDistance,
   formatFitReason,
@@ -22,7 +22,6 @@ import {
 } from '@/components/parking/parkingLabels'
 import { trackEvent } from '@/lib/analytics'
 import { withAuth } from '@/lib/hoc/withAuth'
-import { useAuth } from '@/lib/hooks/useAuth'
 import { useParkingBike } from '@/lib/hooks/useParkingBike'
 import {
   deleteParkingReport,
@@ -35,7 +34,7 @@ import styles from './page.module.css'
 /** 詳細の小さな地図に収める範囲（メートル） */
 const DETAIL_MAP_RADIUS = 250
 
-type OpenModal = 'report' | 'flag' | 'guest' | null
+type OpenModal = 'report' | 'flag' | null
 
 function PlaceMap({ place }: { place: ApiResponseParkingPlaceDetail }) {
   const { latitude: lat, longitude: lng } = place
@@ -67,7 +66,6 @@ function ParkingPlacePage() {
   const { id: placeId } = useParams<{ id: string }>()
   const router = useRouter()
   const shouldOpenReport = useSearchParams().get('report') === 'new'
-  const { isGuest } = useAuth()
   const { bike, isReady } = useParkingBike()
   const {
     data: place,
@@ -134,7 +132,6 @@ function ParkingPlacePage() {
 
   return (
     <div className={styles.page}>
-      {openModal === 'guest' && <ParkingGuestModal onClose={closeModal} />}
       {openModal === 'report' && (
         <ParkingReportModal
           placeId={placeId}
@@ -176,6 +173,8 @@ function ParkingPlacePage() {
         </p>
       )}
 
+      <ParkingReservationBadge reservation={place.reservation} isDetailed />
+
       {place.kind === 'LODGING' && (
         <dl className={styles.lodging}>
           <div>
@@ -184,16 +183,6 @@ function ParkingPlacePage() {
               {place.lodgingParkingLocation
                 ? LODGING_LOCATION_LABELS[place.lodgingParkingLocation]
                 : '情報なし'}
-            </dd>
-          </div>
-          <div>
-            <dt>駐車の予約</dt>
-            <dd>
-              {place.isReservationRequired === null
-                ? '情報なし'
-                : place.isReservationRequired
-                  ? '必要'
-                  : '不要'}
             </dd>
           </div>
         </dl>
@@ -221,7 +210,7 @@ function ParkingPlacePage() {
           variant="quiet"
           size="sm"
           disabled={place.isFlaggedByMe}
-          onClick={() => setOpenModal(isGuest ? 'guest' : 'flag')}
+          onClick={() => setOpenModal('flag')}
         >
           {place.isFlaggedByMe ? '問題を報告済みです' : '問題を報告'}
         </Button>
@@ -240,11 +229,7 @@ function ParkingPlacePage() {
         >
           Google マップで経路を見る
         </a>
-        <Button
-          type="button"
-          size="lg"
-          onClick={() => setOpenModal(isGuest ? 'guest' : 'report')}
-        >
+        <Button type="button" size="lg" onClick={() => setOpenModal('report')}>
           報告する
         </Button>
       </div>

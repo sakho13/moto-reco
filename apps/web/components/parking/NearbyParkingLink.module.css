@@ -1,5 +1,6 @@
 .link {
   display: flex;
+  width: 100%;
   align-items: center;
   justify-content: center;
   gap: var(--spacing-2);
@@ -7,13 +8,27 @@
   font-weight: var(--font-weight-medium);
   color: var(--color-ink);
   text-decoration: none;
+  background: none;
+  border: none;
 }
 
-.link:hover {
+.link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.link:hover:not(:disabled) {
   text-decoration: underline;
 }
 
 .link:focus-visible {
   outline: 2px solid var(--color-product);
   border-radius: var(--radius-md);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  text-align: center;
+  color: var(--color-inkLight);
 }

@@ -214,7 +214,7 @@ export class PrismaParkingPlaceRepository
       feeNote: record.feeNote,
       capacity: record.capacity,
       lodgingParkingLocation: record.lodgingParkingLocation,
-      isReservationRequired: record.isReservationRequired,
+      reservation: record.reservation,
     })
   }
 
@@ -232,6 +232,7 @@ export class PrismaParkingPlaceRepository
       couldPark: record.couldPark,
       failReasons: record.failReasons,
       conditions: {
+        reservation: record.reservation,
         displacementLimit: record.displacementLimit,
         roominess: record.roominess,
         isCovered: record.isCovered,

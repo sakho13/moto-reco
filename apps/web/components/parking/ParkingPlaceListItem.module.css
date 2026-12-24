@@ -41,3 +41,7 @@
   gap: var(--spacing-1) var(--spacing-3);
   font-size: var(--font-size-sm);
 }
+
+.meta:empty {
+  display: none;
+}

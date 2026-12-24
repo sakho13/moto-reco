@@ -9,6 +9,7 @@ import type {
   ParkingPaymentType,
   ParkingPlaceFlagReason,
   ParkingPlaceKind,
+  ParkingReservation,
   ParkingRoominess,
   ParkingSurface,
 } from '@repo/shared-types'
@@ -30,6 +31,7 @@ export const FAIL_REASON_LABELS: Record<ParkingFailReason, string> = {
   SIZE_LIMIT: 'サイズ制限',
   TOO_NARROW: '狭くて入れない',
   FULL: '満車',
+  RESERVATION_REQUIRED: '予約制だった',
   GATE_NOT_DETECTED: 'ゲートが反応しない',
   CLOSED: '営業時間外',
   NOT_ALLOWED: '二輪不可',
@@ -49,6 +51,29 @@ export const LODGING_LOCATION_LABELS: Record<LodgingParkingLocation, string> = {
   ON_SITE: '敷地内',
   PARTNER: '提携駐車場',
   NEARBY_GUIDE: '近くを案内されるだけ',
+}
+
+const RESERVATION_LABELS: Record<ParkingReservation, string> = {
+  NOT_REQUIRED: '不要',
+  PARTIAL: '一部の枠だけ必要',
+  REQUIRED: '必要',
+}
+
+/** 予約が必要な場所で出す注意 */
+export const RESERVATION_NOTICES: Record<
+  Exclude<ParkingReservation, 'NOT_REQUIRED'>,
+  { label: string; description: string }
+> = {
+  REQUIRED: {
+    label: '予約制',
+    description:
+      '現地で空いて見えても、予約で埋まっていて停められないことがあります。向かう前に、予約サイトなどで空きを確認してください。',
+  },
+  PARTIAL: {
+    label: '一部予約制',
+    description:
+      '空いて見える枠が、予約済みのことがあります。停める前に、予約のいらない枠かどうかを現地の案内で確認してください。',
+  },
 }
 
 const DISPLACEMENT_LIMIT_LABELS: Record<ParkingDisplacementLimit, string> = {
@@ -106,6 +131,7 @@ type ConditionDefinition<K extends keyof ParkingConditions> = {
 export const CONDITION_DEFINITIONS: {
   [K in keyof ParkingConditions]: ConditionDefinition<K>
 } = {
+  reservation: { label: '駐車の予約', options: toOptions(RESERVATION_LABELS) },
   displacementLimit: {
     label: '排気量の上限',
     options: toOptions(DISPLACEMENT_LIMIT_LABELS),

@@ -12,7 +12,6 @@ import {
   ParkingPlaceSummaryService,
   toDisplacementClass,
   toJstDateOnly,
-  type UserEntity,
 } from '@repo/shared-domain'
 import {
   type ApiResponseParkingPlaceDetail,
@@ -30,6 +29,7 @@ import {
   type ParkingPlaceReportId,
   type ParkingPlaceSearchQuery,
   type ParkingReportCreateRequest,
+  type ParkingReservation,
   type UserId,
 } from '@repo/shared-types'
 import { getCurrentDate } from '@repo/shared-utils'
@@ -101,6 +101,7 @@ export class ParkingPlaceService {
           isCovered: summary.conditions.isCovered?.value ?? null,
           canGroundLock: summary.conditions.canGroundLock?.value ?? null,
           lodgingParkingLocation: place.lodgingParkingLocation,
+          reservation: this.resolveReservation(place, summary),
           summary: this.toSummaryResponse(summary),
         }
       })
@@ -109,7 +110,8 @@ export class ParkingPlaceService {
           item.distanceMeters <= query.radius &&
           (!query.covered || item.isCovered === true) &&
           (!query.allDay || item.isAllDay === true) &&
-          (!query.groundLock || item.canGroundLock === true)
+          (!query.groundLock || item.canGroundLock === true) &&
+          (!query.noReservation || item.reservation !== 'REQUIRED')
       )
       .sort((a, b) => a.distanceMeters - b.distanceMeters)
 
@@ -157,6 +159,7 @@ export class ParkingPlaceService {
     return {
       ...value,
       placeId: id,
+      reservation: this.resolveReservation(place, summary),
       fit: judgement?.fit ?? null,
       fitReason: judgement?.reason ?? null,
       summary: this.toSummaryResponse(summary),
@@ -171,24 +174,23 @@ export class ParkingPlaceService {
   /**
    * 場所を登録する
    *
-   * @throws ApiV1Error ゲストの場合(FORBIDDEN)、近くに同じ種類の場所がある場合(CONFLICT)、
+   * @throws ApiV1Error 近くに同じ種類の場所がある場合(CONFLICT)、
    * 1日の上限に達している場合(TOO_MANY_REQUESTS)
    */
   public async createPlace(
-    user: UserEntity,
+    userId: UserId,
     input: Omit<ParkingPlaceCreateRequest, 'report'>
   ): Promise<ParkingPlaceId> {
-    this.assertCanContribute(user)
     const { force, ...value } = input
     const place = new ParkingPlaceEntity({
       ...value,
       id: createParkingPlaceId(''),
     })
 
-    await this._parkingPlaceRepository.lockUser(user.id)
+    await this._parkingPlaceRepository.lockUser(userId)
     this.assertDailyLimit(
       await this._parkingPlaceRepository.countPlacesCreatedSince(
-        user.id,
+        userId,
         this.getDailyWindowStart()
       ),
       DAILY_LIMITS.PLACE,
@@ -196,21 +198,20 @@ export class ParkingPlaceService {
     )
     if (!force) await this.assertNoDuplicate(place)
 
-    return this._parkingPlaceRepository.createPlace(place, user.id)
+    return this._parkingPlaceRepository.createPlace(place, userId)
   }
 
   /**
    * 「置けた / 置けなかった」を報告する
    *
-   * @throws ApiV1Error ゲスト・自分の愛車でない場合(FORBIDDEN)、場所が見つからない場合(NOT_FOUND)、
+   * @throws ApiV1Error 自分の愛車でない場合(FORBIDDEN)、場所が見つからない場合(NOT_FOUND)、
    * 訪問日が範囲外の場合(VALIDATION_ERROR)、1日の上限に達している場合(TOO_MANY_REQUESTS)
    */
   public async createReport(
-    user: UserEntity,
+    userId: UserId,
     placeId: ParkingPlaceId,
     input: ParkingReportCreateRequest
   ): Promise<ParkingPlaceReportId> {
-    this.assertCanContribute(user)
     const now = getCurrentDate()
     this.assertVisitedOn(input.visitedOn, toJstDateOnly(now))
     await this.getPlaceOrThrow(placeId)
@@ -219,15 +220,16 @@ export class ParkingPlaceService {
     const report = new ParkingPlaceReportEntity({
       id: createParkingPlaceReportId(''),
       placeId,
-      userId: user.id,
+      userId,
       myUserBikeId: myUserBikeId ? createMyUserBikeId(myUserBikeId) : null,
       displacement: await this.getDisplacement(
         myUserBikeId ?? undefined,
-        user.id
+        userId
       ),
       couldPark,
       failReasons,
       conditions: {
+        reservation: input.reservation,
         displacementLimit: input.displacementLimit,
         roominess: input.roominess,
         isCovered: input.isCovered,
@@ -242,10 +244,10 @@ export class ParkingPlaceService {
       createdAt: now,
     })
 
-    await this._parkingPlaceRepository.lockUser(user.id)
+    await this._parkingPlaceRepository.lockUser(userId)
     this.assertDailyLimit(
       await this._parkingPlaceRepository.countReportsCreatedSince(
-        user.id,
+        userId,
         this.getDailyWindowStart()
       ),
       DAILY_LIMITS.REPORT,
@@ -273,24 +275,23 @@ export class ParkingPlaceService {
   /**
    * 場所の問題を通報する。3人から通報された場所は非表示にする
    *
-   * @throws ApiV1Error ゲストの場合(FORBIDDEN)、場所が見つからない場合(NOT_FOUND)、
+   * @throws ApiV1Error 場所が見つからない場合(NOT_FOUND)、
    * 通報済みの場合(CONFLICT)
    */
   public async flagPlace(
-    user: UserEntity,
+    userId: UserId,
     placeId: ParkingPlaceId,
     input: ParkingPlaceFlagRequest
   ): Promise<void> {
-    this.assertCanContribute(user)
     await this._parkingPlaceRepository.lockPlace(placeId)
     await this.getPlaceOrThrow(placeId)
-    if (await this._parkingPlaceRepository.hasFlag(placeId, user.id)) {
+    if (await this._parkingPlaceRepository.hasFlag(placeId, userId)) {
       throw new ApiV1Error('CONFLICT', 'この場所の問題は報告済みです')
     }
 
     await this._parkingPlaceRepository.createFlag({
       placeId,
-      userId: user.id,
+      userId,
       ...input,
     })
     const flagCount = await this._parkingPlaceRepository.countFlags(placeId)
@@ -323,15 +324,6 @@ export class ParkingPlaceService {
       throw new ApiV1Error('NOT_FOUND', '場所が見つかりません')
     }
     return place
-  }
-
-  private assertCanContribute(user: UserEntity): void {
-    if (user.role === 'GUEST') {
-      throw new ApiV1Error(
-        'FORBIDDEN',
-        '登録や報告をするには、アカウントの登録が必要です'
-      )
-    }
   }
 
   private assertVisitedOn(visitedOn: string, today: string): void {
@@ -383,6 +375,14 @@ export class ParkingPlaceService {
 
   private getDailyWindowStart(): Date {
     return new Date(getCurrentDate().getTime() - DAY_MS)
+  }
+
+  /** 報告があれば最も新しい回答を、なければ登録時の値を使う */
+  private resolveReservation(
+    place: ParkingPlaceEntity,
+    summary: ParkingPlaceSummary
+  ): ParkingReservation | null {
+    return summary.conditions.reservation?.value ?? place.reservation
   }
 
   private toSummaryResponse(
