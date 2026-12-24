@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { MAINTENANCE_TYPES } from '../domain/maintenance'
+import { requiredError } from './requiredError'
 
 /**
  * メンテナンス項目設定で入力できる点検間隔の範囲
@@ -19,7 +20,7 @@ export const MAINTENANCE_SETTING_RANGE = {
  * メンテナンス項目設定のパスパラメータ（メンテナンス種別）のバリデーションスキーマ
  */
 export const MaintenanceSettingTypeParamSchema = z.enum(MAINTENANCE_TYPES, {
-  errorMap: () => ({ message: 'メンテナンス項目の指定が正しくありません' }),
+  error: 'メンテナンス項目の指定が正しくありません',
 })
 
 /**
@@ -28,8 +29,10 @@ export const MaintenanceSettingTypeParamSchema = z.enum(MAINTENANCE_TYPES, {
 export const MaintenanceSettingUpdateRequestSchema = z.object({
   recommendedMileageInterval: z
     .number({
-      required_error: '走行距離の点検間隔は必須です（目安なしは null）',
-      invalid_type_error: '走行距離は数値で入力してください',
+      error: requiredError(
+        '走行距離の点検間隔は必須です（目安なしは null）',
+        '走行距離は数値で入力してください'
+      ),
     })
     .int('走行距離は整数で入力してください')
     .min(
@@ -43,8 +46,10 @@ export const MaintenanceSettingUpdateRequestSchema = z.object({
     .nullable(),
   recommendedPeriodMonths: z
     .number({
-      required_error: '期間の点検間隔は必須です（目安なしは null）',
-      invalid_type_error: '期間は数値で入力してください',
+      error: requiredError(
+        '期間の点検間隔は必須です（目安なしは null）',
+        '期間は数値で入力してください'
+      ),
     })
     .int('期間は整数で入力してください')
     .min(
@@ -57,8 +62,10 @@ export const MaintenanceSettingUpdateRequestSchema = z.object({
     )
     .nullable(),
   isEnabled: z.boolean({
-    required_error: '通知の有効・無効は必須です',
-    invalid_type_error: '通知の有効・無効は真偽値で指定してください',
+    error: requiredError(
+      '通知の有効・無効は必須です',
+      '通知の有効・無効は真偽値で指定してください'
+    ),
   }),
 })
 
