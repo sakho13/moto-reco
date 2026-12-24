@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { requiredError } from './requiredError'
 
 /**
  * 獲得演出を見たアワードを1回のリクエストで記録できる件数の上限
@@ -14,8 +15,10 @@ export const AWARD_SEEN_MAX_IDS = 100
 export const AwardSeenRequestSchema = z.object({
   userAwardIds: z
     .array(z.string().min(1), {
-      required_error: 'アワードIDは必須です',
-      invalid_type_error: 'アワードIDは配列で指定してください',
+      error: requiredError(
+        'アワードIDは必須です',
+        'アワードIDは配列で指定してください'
+      ),
     })
     .min(1, 'アワードIDを1つ以上指定してください')
     .max(
