@@ -61,8 +61,9 @@
   animation-delay: inherit;
 }
 
+/* 「はじめての愛車」（7文字）が1行に収まる幅 */
 .stampTitle {
-  max-width: 5rem;
+  max-width: 6rem;
   font-family: var(--font-family-display);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
@@ -71,7 +72,7 @@
 }
 
 .stampCaption {
-  max-width: 5rem;
+  max-width: 6rem;
   overflow: hidden;
   font-size: 0.625rem;
   color: var(--color-inkLight);

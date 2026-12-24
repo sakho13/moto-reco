@@ -81,6 +81,11 @@ type Props = {
 
 /**
  * バッジを獲得したときの演出
+ *
+ * @remarks
+ * 幅は確認ダイアログ用の `sm`（20rem）ではなく標準の `md`（28rem）にする。
+ * `sm` だとタブレット・PC幅で見出しやまとめて並べたバッジの名前が途中で折り返すため。
+ * スマホ幅では `layout="sheet"` で下から出るシートになり、幅の指定は効かない。
  */
 export function AwardUnlockModal({ celebration, hasNext, onClose }: Props) {
   const title =
@@ -89,7 +94,7 @@ export function AwardUnlockModal({ celebration, hasNext, onClose }: Props) {
       : 'これまでのバッジを獲得しました'
 
   return (
-    <ModalBase title={title} onClose={onClose} size="sm" layout="sheet">
+    <ModalBase title={title} onClose={onClose} layout="sheet">
       <div
         className={styles.body}
         data-testid="award-unlock-modal"

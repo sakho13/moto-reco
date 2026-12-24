@@ -125,7 +125,7 @@ function AwardBookPage() {
       </header>
 
       <section>
-        <BaseCard title="ライダーのバッジ">
+        <BaseCard title="ライダーのバッジ" className={styles.card}>
           <p className={styles.sectionLead}>
             すべての愛車の記録を合わせて集めるバッジです。
           </p>
@@ -136,7 +136,7 @@ function AwardBookPage() {
       </section>
 
       <section>
-        <BaseCard title="愛車ごとのバッジ">
+        <BaseCard title="愛車ごとのバッジ" className={styles.card}>
           <p className={styles.sectionLead}>
             愛車1台ごとに集めるバッジです。同じバッジも愛車の台数分だけ獲得できます。
           </p>

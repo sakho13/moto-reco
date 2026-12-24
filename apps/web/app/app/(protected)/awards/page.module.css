@@ -3,8 +3,23 @@
   flex-direction: column;
   gap: var(--spacing-4);
   width: 100%;
-  /* BaseCard（max-width: 28rem）と幅を揃える */
+  /* モバイル・タブレットは BaseCard（max-width: 28rem）と幅を揃える */
   max-width: 28rem;
+}
+
+/*
+ * PC幅（1024px〜）は、愛車の給油履歴やツーリングと同じく紙面幅
+ * （`--app-page-w`）の80%まで広げる。7段あるバッジも横にずらさず1行で見渡せる。
+ * BaseCard 自身の上限（28rem）は、ページのクラスを重ねて詳細度を上げて外す。
+ */
+@media (min-width: 1024px) {
+  .page {
+    max-width: calc(var(--app-page-w) * 0.8);
+  }
+
+  .page .card {
+    max-width: none;
+  }
 }
 
 /*
@@ -135,6 +150,44 @@
   color: var(--metal-light);
   font-variant-numeric: tabular-nums;
   line-height: 1;
+}
+
+/*
+ * PC幅の表紙は横長に組む。左に集めた数と進み具合、右に格ごとの内訳を大きめのメダルで並べる。
+ * 子要素の並び順はそのままに、内訳だけを右の列に置いて左の行をすべてまたがせる。
+ */
+@media (min-width: 1024px) {
+  .cover {
+    display: grid;
+    /* 左の列は見出し「バッジコレクション」が1行に収まる幅を下限にする（1024px幅でも折り返さない） */
+    grid-template-columns: minmax(18rem, 1fr) minmax(0, 24rem);
+    align-items: center;
+    column-gap: var(--spacing-8);
+    padding: var(--spacing-6) var(--spacing-8);
+  }
+
+  .cover > * {
+    grid-column: 1;
+  }
+
+  .cover > .gradeTally {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    margin: 0;
+  }
+
+  .gradeMedal {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .gradeName {
+    font-size: var(--font-size-xs);
+  }
+
+  .gradeCount {
+    font-size: var(--font-size-2xl);
+  }
 }
 
 .nextGoal {
