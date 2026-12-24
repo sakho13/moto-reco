@@ -57,7 +57,7 @@ const emptyToUndefined = (value: unknown) =>
 
 const requiredString = (label: string) =>
   z
-    .string({ required_error: `${label}は必須です` })
+    .string({ error: `${label}は必須です` })
     .trim()
     .min(1, `${label}は必須です`)
 
@@ -102,7 +102,7 @@ export const GoodsModelCsvRowSchema = z.object({
     const category = resolveGoodsCategory(value)
     if (!category) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `カテゴリ「${value}」は存在しません`,
       })
       return z.NEVER
@@ -127,7 +127,7 @@ export const GoodsModelCsvRowSchema = z.object({
           date.toISOString().slice(0, 10) !== value
         ) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: 'custom',
             message: `販売開始日「${value}」は存在しない日付です`,
           })
           return z.NEVER
@@ -149,13 +149,14 @@ export const GoodsModelCsvRowSchema = z.object({
         if (TRUE_VALUES.includes(lower)) return true
         if (FALSE_VALUES.includes(lower)) return false
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           message:
             '有効フラグは true / false / 1 / 0 のいずれかで入力してください',
         })
         return z.NEVER
       })
-      .default('true')
+      // transform 前の値で補うため default ではなく prefault を使う
+      .prefault('true')
   ),
 })
 

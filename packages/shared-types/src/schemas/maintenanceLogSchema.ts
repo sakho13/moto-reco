@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { MAINTENANCE_TYPES } from '../domain/maintenance'
+import { requiredError } from './requiredError'
 
 const MaintenanceTypeSchema = z.enum(MAINTENANCE_TYPES)
 
@@ -7,7 +8,7 @@ const MaintenanceLogItemSchema = z.object({
   maintenanceType: MaintenanceTypeSchema,
   value: z
     .number({
-      invalid_type_error: 'メンテナンス値は数値で指定してください',
+      error: 'メンテナンス値は数値で指定してください',
     })
     .nonnegative('メンテナンス値は0以上で指定してください')
     .nullable(),
@@ -18,19 +19,20 @@ const MaintenanceLogItemSchema = z.object({
  */
 export const MaintenanceLogRegisterRequestSchema = z.object({
   performedAt: z.coerce.date({
-    required_error: 'メンテナンス日時は必須です',
-    invalid_type_error: 'メンテナンス日時は日付形式で指定してください',
+    error: 'メンテナンス日時は日付形式で指定してください',
   }),
   mileage: z
     .number({
-      required_error: '走行距離は必須です',
-      invalid_type_error: '走行距離は数値で指定してください',
+      error: requiredError(
+        '走行距離は必須です',
+        '走行距離は数値で指定してください'
+      ),
     })
     .int('走行距離は整数で指定してください')
     .nonnegative('走行距離は0以上で指定してください'),
   memo: z
     .string({
-      invalid_type_error: 'メモは文字列で指定してください',
+      error: 'メモは文字列で指定してください',
     })
     .max(500, 'メモは500文字以内で指定してください')
     .nullable()
@@ -52,25 +54,27 @@ export const MaintenanceLogUpdateRequestSchema = z
   .object({
     maintenanceLogId: z
       .string({
-        required_error: 'メンテナンス履歴IDは必須です',
-        invalid_type_error: 'メンテナンス履歴IDは文字列で指定してください',
+        error: requiredError(
+          'メンテナンス履歴IDは必須です',
+          'メンテナンス履歴IDは文字列で指定してください'
+        ),
       })
       .min(1, 'メンテナンス履歴IDは1文字以上で指定してください'),
     performedAt: z.coerce
       .date({
-        invalid_type_error: 'メンテナンス日時は日付形式で指定してください',
+        error: 'メンテナンス日時は日付形式で指定してください',
       })
       .optional(),
     mileage: z
       .number({
-        invalid_type_error: '走行距離は数値で指定してください',
+        error: '走行距離は数値で指定してください',
       })
       .int('走行距離は整数で指定してください')
       .nonnegative('走行距離は0以上で指定してください')
       .optional(),
     memo: z
       .string({
-        invalid_type_error: 'メモは文字列で指定してください',
+        error: 'メモは文字列で指定してください',
       })
       .max(500, 'メモは500文字以内で指定してください')
       .nullable()
@@ -105,7 +109,7 @@ export const MaintenanceLogListQuerySchema = z.object({
   'sort-order': z.enum(['asc', 'desc']).default('desc').optional(),
   keyword: z
     .string({
-      invalid_type_error: 'キーワードは文字列で指定してください',
+      error: 'キーワードは文字列で指定してください',
     })
     .trim()
     .min(1, 'キーワードは1文字以上で指定してください')

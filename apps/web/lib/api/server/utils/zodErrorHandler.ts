@@ -1,4 +1,4 @@
-import type { ZodError } from 'zod'
+import type { $ZodError } from 'zod/v4/core'
 import { ApiV1Error } from '@repo/shared-domain'
 
 /**
@@ -16,7 +16,8 @@ export type ZodValidationErrorDetail = {
  * @returns ApiV1Error インスタンス
  *
  * @remarks
- * バリデーションエラーの詳細はdetailsフィールドに配列形式で格納される
+ * バリデーションエラーの詳細はdetailsフィールドに配列形式で格納される。
+ * `@hono/zod-validator` が渡すのは `ZodError` の基底の `$ZodError` のため、その型で受け取る
  *
  * @example
  * ```typescript
@@ -29,10 +30,10 @@ export type ZodValidationErrorDetail = {
  * }
  * ```
  */
-export function convertZodErrorToApiError(error: ZodError): ApiV1Error {
-  const details: ZodValidationErrorDetail[] = error.errors.map((err) => ({
-    field: err.path.join('.'),
-    message: err.message,
+export function convertZodErrorToApiError(error: $ZodError): ApiV1Error {
+  const details: ZodValidationErrorDetail[] = error.issues.map((issue) => ({
+    field: issue.path.join('.'),
+    message: issue.message,
   }))
 
   return new ApiV1Error(

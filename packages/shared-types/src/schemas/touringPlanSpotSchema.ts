@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { requiredError } from './requiredError'
 import { REORDER_SPOT_IDS_MAX } from './spotSchema'
 
 /**
@@ -10,38 +11,40 @@ import { REORDER_SPOT_IDS_MAX } from './spotSchema'
  */
 export const TouringPlanSpotRegisterRequestSchema = z.object({
   type: z.enum(['SPOT', 'BREAK'], {
-    required_error: 'タイプは必須です',
-    invalid_type_error: 'タイプはSPOTまたはBREAKで指定してください',
+    error: requiredError(
+      'タイプは必須です',
+      'タイプはSPOTまたはBREAKで指定してください'
+    ),
   }),
   name: z
     .string({
-      invalid_type_error: 'スポット名は文字列で指定してください',
+      error: 'スポット名は文字列で指定してください',
     })
     .max(100, 'スポット名は100文字以内で指定してください')
     .optional(),
   memo: z
     .string({
-      invalid_type_error: 'メモは文字列で指定してください',
+      error: 'メモは文字列で指定してください',
     })
     .max(500, 'メモは500文字以内で指定してください')
     .optional(),
   latitude: z
     .number({
-      invalid_type_error: '緯度は数値で指定してください',
+      error: '緯度は数値で指定してください',
     })
     .min(-90, '緯度は-90以上で指定してください')
     .max(90, '緯度は90以下で指定してください')
     .optional(),
   longitude: z
     .number({
-      invalid_type_error: '経度は数値で指定してください',
+      error: '経度は数値で指定してください',
     })
     .min(-180, '経度は-180以上で指定してください')
     .max(180, '経度は180以下で指定してください')
     .optional(),
   stayMinutes: z
     .number({
-      invalid_type_error: '滞在時間は数値で指定してください',
+      error: '滞在時間は数値で指定してください',
     })
     .int('滞在時間は整数で指定してください')
     .min(0, '滞在時間は0以上で指定してください')
@@ -49,7 +52,7 @@ export const TouringPlanSpotRegisterRequestSchema = z.object({
     .optional(),
   travelMinutesFromPrev: z
     .number({
-      invalid_type_error: '前の地点からの移動時間は数値で指定してください',
+      error: '前の地点からの移動時間は数値で指定してください',
     })
     .int('前の地点からの移動時間は整数で指定してください')
     .min(0, '前の地点からの移動時間は0以上で指定してください')
@@ -57,7 +60,7 @@ export const TouringPlanSpotRegisterRequestSchema = z.object({
     .optional(),
   routeTypeFromPrev: z
     .enum(['GENERAL', 'HIGHWAY', 'MIXED'], {
-      invalid_type_error:
+      error:
         '前の地点からの移動経路はGENERAL・HIGHWAY・MIXEDのいずれかで指定してください',
     })
     .optional(),
@@ -74,21 +77,21 @@ export const TouringPlanSpotUpdateRequestSchema = z
   .object({
     name: z
       .string({
-        invalid_type_error: 'スポット名は文字列で指定してください',
+        error: 'スポット名は文字列で指定してください',
       })
       .max(100, 'スポット名は100文字以内で指定してください')
       .nullable()
       .optional(),
     memo: z
       .string({
-        invalid_type_error: 'メモは文字列で指定してください',
+        error: 'メモは文字列で指定してください',
       })
       .max(500, 'メモは500文字以内で指定してください')
       .nullable()
       .optional(),
     latitude: z
       .number({
-        invalid_type_error: '緯度は数値で指定してください',
+        error: '緯度は数値で指定してください',
       })
       .min(-90, '緯度は-90以上で指定してください')
       .max(90, '緯度は90以下で指定してください')
@@ -96,7 +99,7 @@ export const TouringPlanSpotUpdateRequestSchema = z
       .optional(),
     longitude: z
       .number({
-        invalid_type_error: '経度は数値で指定してください',
+        error: '経度は数値で指定してください',
       })
       .min(-180, '経度は-180以上で指定してください')
       .max(180, '経度は180以下で指定してください')
@@ -104,7 +107,7 @@ export const TouringPlanSpotUpdateRequestSchema = z
       .optional(),
     stayMinutes: z
       .number({
-        invalid_type_error: '滞在時間は数値で指定してください',
+        error: '滞在時間は数値で指定してください',
       })
       .int('滞在時間は整数で指定してください')
       .min(0, '滞在時間は0以上で指定してください')
@@ -113,7 +116,7 @@ export const TouringPlanSpotUpdateRequestSchema = z
       .optional(),
     travelMinutesFromPrev: z
       .number({
-        invalid_type_error: '前の地点からの移動時間は数値で指定してください',
+        error: '前の地点からの移動時間は数値で指定してください',
       })
       .int('前の地点からの移動時間は整数で指定してください')
       .min(0, '前の地点からの移動時間は0以上で指定してください')
@@ -122,7 +125,7 @@ export const TouringPlanSpotUpdateRequestSchema = z
       .optional(),
     routeTypeFromPrev: z
       .enum(['GENERAL', 'HIGHWAY', 'MIXED'], {
-        invalid_type_error:
+        error:
           '前の地点からの移動経路はGENERAL・HIGHWAY・MIXEDのいずれかで指定してください',
       })
       .nullable()
