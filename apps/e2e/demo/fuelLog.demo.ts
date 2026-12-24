@@ -113,10 +113,9 @@ test('給油の記録', async ({ demoPage: page, authToken }, testInfo) => {
     await pause(page, 700)
 
     await tapAdvance('記録')
-    await expect(page.getByText('給油を記録しました')).toBeVisible({
-      timeout: 10_000,
-    })
-    await expect(sheet.sheet).toBeHidden()
+    // バッジの獲得演出の表示中はトーストを隠す（`sonner-custom.css`）。
+    // 演出がすぐに出るとトーストは一度も見えないため、トーストではなく記入票が閉じるのを待つ
+    await expect(sheet.sheet).toBeHidden({ timeout: 10_000 })
 
     // 5回目の給油で獲得したバッジの演出を、次の段階の棒が伸びきるまで見せる
     await expect(awardModal.badge('給油の手習い')).toBeVisible({
