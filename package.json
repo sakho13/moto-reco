@@ -20,7 +20,7 @@
     "dotenv": "catalog:",
     "dotenv-cli": "catalog:",
     "tailwindcss": "4.3.5",
-    "turbo": "2.11.14",
+    "turbo": "2.11.17",
     "typescript": "catalog:"
   },
   "packageManager": "pnpm@11.5.0",
