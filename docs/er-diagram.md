@@ -341,6 +341,64 @@ erDiagram
   TUserMyBikeHistory        ||--o| TUserMyBikeTouring         : "refs touring (1:0..1)"
 
   MSystemAnnouncement       ||--o{ TSystemAnnouncementRead    : "tracked by (1:N)"
+
+  %% ─── 駐車場 ───
+
+  MParkingPlace {
+    string id PK
+    ParkingPlaceKind kind "PARKING / LODGING"
+    string name
+    string address
+    float latitude
+    float longitude
+    string createdByUserId FK "登録者。退会したらnull"
+    boolean isAllDay "24時間出し入れできるか"
+    string feeNote "料金（自由記述）"
+    int capacity "台数"
+    LodgingParkingLocation lodgingParkingLocation "宿泊施設のみ"
+    boolean isReservationRequired "宿泊施設のみ"
+    boolean isHidden "通報が集まって非表示にしたもの"
+    datetime createdAt
+    datetime updatedAt
+    datetime deletedAt
+  }
+
+  TParkingPlaceReport {
+    string id PK
+    string placeId FK
+    string userId FK
+    string userMyBikeId FK "愛車を消したらnull"
+    float displacement "報告時の排気量"
+    boolean couldPark
+    ParkingFailReason[] failReasons "置けなかったときは1つ以上"
+    ParkingDisplacementLimit displacementLimit
+    ParkingRoominess roominess
+    boolean isCovered
+    ParkingSurface surface
+    boolean hasEntranceStep
+    ParkingPaymentType paymentType
+    boolean canGroundLock
+    boolean hasCamera
+    string comment
+    date visitedAt "訪問日（JSTの暦日）"
+    datetime createdAt
+  }
+
+  TParkingPlaceFlag {
+    string id PK
+    string placeId FK
+    string userId FK "placeIdと合わせて一意"
+    ParkingPlaceFlagReason reason
+    string note
+    datetime createdAt
+  }
+
+  MUser |o--o{ MParkingPlace : "登録した駐車場・宿泊施設"
+  MUser ||--o{ TParkingPlaceReport : "駐車の報告"
+  MUser ||--o{ TParkingPlaceFlag : "場所への通報"
+  MParkingPlace ||--o{ TParkingPlaceReport : "置けた / 置けなかった"
+  MParkingPlace ||--o{ TParkingPlaceFlag : "通報"
+  TUserMyBike |o--o{ TParkingPlaceReport : "乗っていた愛車"
 ```
 
 ---

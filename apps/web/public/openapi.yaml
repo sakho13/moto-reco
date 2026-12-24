@@ -16,6 +16,8 @@ tags:
     description: ユーザー所有バイク関連のAPI
   - name: photos
     description: 写真関連のAPI
+  - name: parking-places
+    description: 駐車場・宿泊施設関連のAPI
 
 paths:
   /api/v1/user/profile:
@@ -2448,6 +2450,350 @@ paths:
         '500':
           $ref: '#/components/responses/Error500'
 
+  /api/v1/parking-places:
+    get:
+      summary: 周辺の駐車場・宿泊施設の検索
+      description: |-
+        中心から半径内の場所を近い順に最大100件返す。
+        屋根・24時間・地球ロックで絞り込むと、情報がない場所は含まれない。
+      tags:
+        - parking-places
+      parameters:
+        - in: query
+          name: lat
+          required: true
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+          description: 検索の中心の緯度
+        - in: query
+          name: lng
+          required: true
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+          description: 検索の中心の経度
+        - in: query
+          name: radius
+          schema:
+            type: integer
+            minimum: 100
+            maximum: 20000
+            default: 3000
+          description: 検索半径（メートル）
+        - in: query
+          name: kind
+          schema:
+            $ref: '#/components/schemas/ParkingPlaceKind'
+          description: 種類（任意）
+        - in: query
+          name: myUserBikeId
+          schema:
+            type: string
+          description: 判定に使う愛車のID（任意）。省略すると判定しない
+        - in: query
+          name: covered
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          description: trueのとき屋根ありだけ
+        - in: query
+          name: allDay
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          description: trueのとき24時間出し入れできる場所だけ
+        - in: query
+          name: groundLock
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          description: trueのとき地球ロックできる場所だけ
+        - in: query
+          name: fitOnly
+          schema:
+            type: string
+            enum:
+              - 'true'
+              - 'false'
+          description: trueのとき、置けない（NOT_FIT）と判定した場所を除く
+      responses:
+        '200':
+          description: 周辺検索成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/ParkingPlaceSearchResult'
+                  message:
+                    type: string
+                    example: 周辺検索成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '500':
+          $ref: '#/components/responses/Error500'
+    post:
+      summary: 場所の登録
+      description: |-
+        30m以内に同じ種類の場所があるときは409と候補を返す。`force: true`を付けると登録できる。
+        ゲストは登録できない。1人あたり24時間に20件まで。
+      tags:
+        - parking-places
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParkingPlaceCreateRequest'
+      responses:
+        '201':
+          description: 場所の登録成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/ParkingPlaceCreated'
+                  message:
+                    type: string
+                    example: 場所の登録成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+
+  /api/v1/parking-places/{placeId}:
+    get:
+      summary: 場所の詳細取得
+      description: |-
+        条件（多数決と人数）、愛車での判定、最近の報告（最大20件）を返す。
+      tags:
+        - parking-places
+      parameters:
+        - in: path
+          name: placeId
+          required: true
+          schema:
+            type: string
+          description: 場所ID
+        - in: query
+          name: myUserBikeId
+          schema:
+            type: string
+          description: 判定に使う愛車のID（任意）。省略すると判定しない
+      responses:
+        '200':
+          description: 場所の取得成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/ParkingPlaceDetail'
+                  message:
+                    type: string
+                    example: 場所の取得成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+
+  /api/v1/parking-places/{placeId}/reports:
+    post:
+      summary: 「置けた / 置けなかった」の報告
+      description: |-
+        ゲストは報告できない。1人あたり24時間に30件まで。
+      tags:
+        - parking-places
+      parameters:
+        - in: path
+          name: placeId
+          required: true
+          schema:
+            type: string
+          description: 場所ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParkingReportCreateRequest'
+      responses:
+        '201':
+          description: 報告の登録成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/ParkingReportCreated'
+                  message:
+                    type: string
+                    example: 報告の登録成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+
+  /api/v1/parking-places/{placeId}/reports/{reportId}:
+    delete:
+      summary: 報告の削除
+      description: |-
+        自分の報告だけ削除できる。
+      tags:
+        - parking-places
+      parameters:
+        - in: path
+          name: placeId
+          required: true
+          schema:
+            type: string
+          description: 場所ID
+        - in: path
+          name: reportId
+          required: true
+          schema:
+            type: string
+          description: 報告ID
+      responses:
+        '200':
+          description: 報告の削除成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: 報告の削除成功
+        '401':
+          $ref: '#/components/responses/Error401'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '500':
+          $ref: '#/components/responses/Error500'
+
+  /api/v1/parking-places/{placeId}/flags:
+    post:
+      summary: 場所の問題の報告
+      description: |-
+        1つの場所につき1人1回。3人から報告された場所は非表示になる。ゲストは報告できない。
+      tags:
+        - parking-places
+      parameters:
+        - in: path
+          name: placeId
+          required: true
+          schema:
+            type: string
+          description: 場所ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParkingPlaceFlagRequest'
+      responses:
+        '201':
+          description: 問題の報告成功
+          headers:
+            Authorization:
+              $ref: '#/components/headers/Authorization'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                    example: 問題の報告成功
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '500':
+          $ref: '#/components/responses/Error500'
+
   /api/v1/health:
     get:
       summary: ヘルスチェック
@@ -3612,6 +3958,8 @@ components:
         - USER_NOT_REGISTERED
         - GUEST_EXPIRED
         - NOT_FOUND
+        - CONFLICT
+        - TOO_MANY_REQUESTS
         - SERVER_ERROR
 
     MaintenanceType:
@@ -3651,6 +3999,368 @@ components:
         - TIRE
         - ELECTRIC
 
+    ParkingPlaceKind:
+      type: string
+      description: 場所の種類（駐車場 / 宿泊施設）
+      enum:
+        - PARKING
+        - LODGING
+
+    LodgingParkingLocation:
+      type: string
+      description: 宿泊施設の駐車場所（敷地内 / 提携駐車場 / 近くを案内）
+      enum:
+        - ON_SITE
+        - PARTNER
+        - NEARBY_GUIDE
+
+    ParkingFit:
+      type: string
+      description: 愛車で置けるかの判定（置けた実績あり / たぶん置ける / 置けない / 情報なし）
+      enum:
+        - PARKED
+        - LIKELY
+        - NOT_FIT
+        - UNKNOWN
+
+    ParkingFailReason:
+      type: string
+      description: 置けなかった理由
+      enum:
+        - MOPED_ONLY
+        - SIZE_LIMIT
+        - TOO_NARROW
+        - FULL
+        - GATE_NOT_DETECTED
+        - CLOSED
+        - NOT_ALLOWED
+        - OTHER
+
+    DisplacementClass:
+      type: string
+      description: 排気量の区分
+      enum:
+        - UP_TO_50
+        - UP_TO_125
+        - UP_TO_250
+        - UP_TO_400
+        - OVER_400
+
+    ParkingDisplacementLimit:
+      type: string
+      description: 排気量の上限
+      enum:
+        - MOPED_ONLY
+        - UP_TO_125
+        - UP_TO_250
+        - NO_LIMIT
+
+    ParkingReportSummary:
+      type: object
+      properties:
+        reporterCount:
+          type: integer
+          description: 集計に使った報告の人数
+        lastReportedMonth:
+          type: string
+          description: 最後に確認された年月（YYYY-MM）
+          nullable: true
+        isStale:
+          type: boolean
+          description: 最後の確認が1年以上前か
+
+    ParkingPlaceListItem:
+      type: object
+      properties:
+        placeId:
+          type: string
+        kind:
+          $ref: '#/components/schemas/ParkingPlaceKind'
+        name:
+          type: string
+        latitude:
+          type: number
+        longitude:
+          type: number
+        distanceMeters:
+          type: number
+          description: 検索の中心からの距離（メートル）
+        fit:
+          allOf:
+            - $ref: '#/components/schemas/ParkingFit'
+          description: 愛車を渡さないか、排気量が未登録ならnull
+          nullable: true
+        isAllDay:
+          type: boolean
+          nullable: true
+        isCovered:
+          type: boolean
+          nullable: true
+        canGroundLock:
+          type: boolean
+          nullable: true
+        lodgingParkingLocation:
+          allOf:
+            - $ref: '#/components/schemas/LodgingParkingLocation'
+          nullable: true
+        summary:
+          $ref: '#/components/schemas/ParkingReportSummary'
+
+    ParkingPlaceSearchResult:
+      type: object
+      properties:
+        places:
+          type: array
+          items:
+            $ref: '#/components/schemas/ParkingPlaceListItem'
+        excludedNotFitCount:
+          type: integer
+          description: fitOnlyで除いた場所の件数
+
+    ParkingConditionTally:
+      type: object
+      properties:
+        value:
+          description: 多数決で決めた値（屋根などは真偽値）
+        agreedCount:
+          type: integer
+          description: その値を答えた人数
+        answeredCount:
+          type: integer
+          description: 回答した人数
+
+    ParkingReportItem:
+      type: object
+      properties:
+        reportId:
+          type: string
+        couldPark:
+          type: boolean
+        failReasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/ParkingFailReason'
+        displacementClass:
+          allOf:
+            - $ref: '#/components/schemas/DisplacementClass'
+          nullable: true
+        comment:
+          type: string
+          nullable: true
+        visitedMonth:
+          type: string
+          description: 訪問した年月（YYYY-MM）
+        visitedOn:
+          type: string
+          description: 訪問日（YYYY-MM-DD）。自分の報告のときだけ返す
+          nullable: true
+        isMine:
+          type: boolean
+
+    ParkingPlaceDetail:
+      type: object
+      properties:
+        placeId:
+          type: string
+        kind:
+          $ref: '#/components/schemas/ParkingPlaceKind'
+        name:
+          type: string
+        address:
+          type: string
+          nullable: true
+        latitude:
+          type: number
+        longitude:
+          type: number
+        isAllDay:
+          type: boolean
+          nullable: true
+        feeNote:
+          type: string
+          nullable: true
+        capacity:
+          type: integer
+          nullable: true
+        lodgingParkingLocation:
+          allOf:
+            - $ref: '#/components/schemas/LodgingParkingLocation'
+          nullable: true
+        isReservationRequired:
+          type: boolean
+          nullable: true
+        fit:
+          allOf:
+            - $ref: '#/components/schemas/ParkingFit'
+          description: 愛車を渡さないか、排気量が未登録ならnull
+          nullable: true
+        fitReason:
+          type: object
+          description: 判定の理由。codeはPARKED_REPORT / FAILED_REPORT / WITHIN_LIMIT / OVER_LIMIT / NO_INFORMATION
+          nullable: true
+        summary:
+          $ref: '#/components/schemas/ParkingReportSummary'
+        conditions:
+          type: object
+          description: displacementLimit・roominess・isCovered・surface・hasEntranceStep・paymentType・canGroundLock・hasCameraごとの集計。回答がなければnull
+          additionalProperties:
+            $ref: '#/components/schemas/ParkingConditionTally'
+        reports:
+          type: array
+          items:
+            $ref: '#/components/schemas/ParkingReportItem'
+        isFlaggedByMe:
+          type: boolean
+          description: 自分が問題を報告済みか
+
+    ParkingReportCreateRequest:
+      type: object
+      required:
+        - couldPark
+        - visitedOn
+      properties:
+        myUserBikeId:
+          type: string
+          description: 乗っていた愛車のID
+          nullable: true
+        couldPark:
+          type: boolean
+        failReasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/ParkingFailReason'
+          description: 置けなかったときは1つ以上
+        displacementLimit:
+          allOf:
+            - $ref: '#/components/schemas/ParkingDisplacementLimit'
+          nullable: true
+        roominess:
+          type: string
+          nullable: true
+          enum:
+            - ROOMY
+            - TIGHT
+            - PUSH_ONLY
+        isCovered:
+          type: boolean
+          nullable: true
+        surface:
+          type: string
+          nullable: true
+          enum:
+            - PAVED
+            - GRAVEL
+            - DIRT
+        hasEntranceStep:
+          type: boolean
+          nullable: true
+        paymentType:
+          type: string
+          nullable: true
+          enum:
+            - FREE
+            - GATE
+            - LOCK_PLATE
+            - PAY_BOX
+            - ATTENDANT
+            - OTHER
+        canGroundLock:
+          type: boolean
+          nullable: true
+        hasCamera:
+          type: boolean
+          nullable: true
+        comment:
+          type: string
+          maxLength: 200
+          nullable: true
+        visitedOn:
+          type: string
+          description: 訪問日（JST）。今日から365日前まで
+          format: date
+
+    ParkingPlaceCreateRequest:
+      type: object
+      required:
+        - kind
+        - name
+        - latitude
+        - longitude
+      properties:
+        kind:
+          $ref: '#/components/schemas/ParkingPlaceKind'
+        name:
+          type: string
+          maxLength: 100
+        latitude:
+          type: number
+        longitude:
+          type: number
+        address:
+          type: string
+          maxLength: 200
+          nullable: true
+        isAllDay:
+          type: boolean
+          nullable: true
+        feeNote:
+          type: string
+          maxLength: 100
+          nullable: true
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 10000
+          nullable: true
+        lodgingParkingLocation:
+          allOf:
+            - $ref: '#/components/schemas/LodgingParkingLocation'
+          description: 宿泊施設のときだけ指定できる
+          nullable: true
+        isReservationRequired:
+          type: boolean
+          description: 宿泊施設のときだけ指定できる
+          nullable: true
+        force:
+          type: boolean
+          description: 近くに同じ種類の場所があっても登録するか
+          default: false
+        report:
+          allOf:
+            - $ref: '#/components/schemas/ParkingReportCreateRequest'
+          description: 最初の報告（任意）
+
+    ParkingPlaceFlagRequest:
+      type: object
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          enum:
+            - NOT_EXIST
+            - PRIVATE_LAND
+            - DUPLICATE
+            - WRONG_LOCATION
+            - SPAM
+            - OTHER
+        note:
+          type: string
+          maxLength: 200
+          nullable: true
+
+    ParkingPlaceCreated:
+      type: object
+      properties:
+        placeId:
+          type: string
+
+    ParkingReportCreated:
+      type: object
+      properties:
+        reportId:
+          type: string
+
   responses:
     Error400:
       description: 不正なリクエスト
@@ -3672,6 +4382,18 @@ components:
             $ref: '#/components/schemas/ErrorResponse'
     Error404:
       description: リソースが見つからない
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Error409:
+      description: 登録済みの内容と重なる
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Error429:
+      description: 回数の上限を超えた
       content:
         application/json:
           schema:
