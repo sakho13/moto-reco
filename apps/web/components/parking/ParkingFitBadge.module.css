@@ -1,0 +1,63 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: var(--font-size-sm);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.label {
+  font-weight: var(--font-weight-bold);
+}
+
+.parked {
+  color: var(--color-success);
+}
+
+.likely {
+  color: var(--color-social);
+}
+
+.notFit {
+  color: var(--color-danger);
+}
+
+.unknown {
+  color: var(--color-inkLight);
+}
+
+.large {
+  display: flex;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+  border: 2px solid currentColor;
+  border-radius: var(--radius-md);
+}
+
+.large .icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.large .label {
+  display: block;
+  font-size: var(--font-size-xl);
+  line-height: var(--line-height-tight);
+}
+
+.description {
+  display: block;
+  margin-top: var(--spacing-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+}

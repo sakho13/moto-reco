@@ -1,0 +1,39 @@
+.list {
+  margin: 0;
+  border-top: 1px solid var(--color-cloud);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--spacing-3);
+  padding: var(--spacing-2) 0;
+  border-bottom: 1px solid var(--color-cloud);
+}
+
+.label {
+  color: var(--color-inkLight);
+}
+
+.value {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  margin: 0;
+}
+
+.known {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.unknown {
+  color: var(--color-inkLight);
+}
+
+.count {
+  flex-shrink: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+}

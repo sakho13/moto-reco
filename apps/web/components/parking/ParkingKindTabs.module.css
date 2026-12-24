@@ -1,0 +1,29 @@
+.tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  overflow: hidden;
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-md);
+}
+
+.tab {
+  min-height: 2.75rem;
+  padding: 0 var(--spacing-4);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  color: var(--color-ink);
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.tab[aria-pressed='true'] {
+  color: var(--color-background);
+  background-color: var(--color-ink);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-product);
+  outline-offset: -4px;
+}

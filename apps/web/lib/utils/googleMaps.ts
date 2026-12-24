@@ -25,6 +25,16 @@ export function buildGoogleMapsRouteUrl(points: GeoPoint[]): string | null {
 }
 
 /**
+ * 現在地から目的地までのGoogleマップ経路URLを生成する。
+ *
+ * @remarks
+ * 出発地は渡さない（利用者の位置をURLに載せず、Googleマップ側の現在地に任せる）。
+ */
+export function buildGoogleMapsDestinationUrl(destination: GeoPoint): string {
+  return `https://www.google.com/maps/dir/?api=1&destination=${destination.lat},${destination.lng}`
+}
+
+/**
  * 2地点間のGoogleマップ経路URLを生成する。
  *
  * @param from - 出発地点
