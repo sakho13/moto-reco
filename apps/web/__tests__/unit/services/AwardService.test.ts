@@ -141,6 +141,58 @@ describe('AwardService', () => {
   })
 
   describe('getUnseenAwards', () => {
+    test('記録の保存後の判定で取りこぼしたバッジを保存してから、未確認のバッジを取得する', async () => {
+      repository.getUserStatistics.mockResolvedValue({
+        fuelCount: 1,
+        touringCount: 0,
+        touringMaxSpotCount: 0,
+        bikeCount: 0,
+        touringDistanceKm: 0,
+      })
+      const callOrder: string[] = []
+      repository.createAwards.mockImplementation(async (_, awards) => {
+        callOrder.push('createAwards')
+        return awards.length
+      })
+      repository.findUnseenAwards.mockImplementation(async () => {
+        callOrder.push('findUnseenAwards')
+        return [buildRecord({ category: 'FUEL_COUNT', tier: 1 })]
+      })
+
+      const { awards } = await createService(repository).getUnseenAwards(userId)
+
+      expect(repository.createAwards).toHaveBeenCalledWith(userId, [
+        expect.objectContaining({
+          category: 'FUEL_COUNT',
+          tier: 1,
+          isRetroactive: false,
+        }),
+      ])
+      expect(callOrder).toEqual(['createAwards', 'findUnseenAwards'])
+      expect(awards.map((a) => a.title)).toEqual(['初給油'])
+    })
+
+    test('初回判定をしたときは、続けて判定し直さない', async () => {
+      repository.findAwardsInitializedAt.mockResolvedValue(null)
+      repository.getUserStatistics.mockResolvedValue({
+        fuelCount: 1,
+        touringCount: 0,
+        touringMaxSpotCount: 0,
+        bikeCount: 0,
+        touringDistanceKm: 0,
+      })
+
+      await createService(repository).getUnseenAwards(userId)
+
+      expect(repository.createAwards).toHaveBeenCalledTimes(1)
+      expect(repository.createAwards).toHaveBeenCalledWith(userId, [
+        expect.objectContaining({
+          category: 'FUEL_COUNT',
+          isRetroactive: true,
+        }),
+      ])
+    })
+
     test('獲得した順に並べ、同時に獲得したものは定義の並び・段階の順にする', async () => {
       const recordedAt = new Date('2026-12-10T00:00:00Z')
       const bikeAward = {

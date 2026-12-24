@@ -176,13 +176,22 @@ export class AwardService {
 
   /**
    * 獲得演出をまだ見ていないアワードを取得する
+   *
+   * @remarks
+   * 記録の保存後の判定（`evaluateAfterRecord`）が失敗していても演出を取りこぼさないよう、
+   * `getAwardBook` と同じく取りこぼしたアワードを判定・保存してから未確認のものを返す。
+   * 記録の保存後は両方の API が同時に呼ばれるため、どちらが先に返っても演出が出るようにする
+   * （同じアワードの二重保存はリポジトリが重複を読み飛ばす）。
    */
   async getUnseenAwards(userId: UserId): Promise<ApiResponseUnseenAwards> {
-    await this.initializeIfNeeded(userId)
+    const initializedCount = await this.initializeIfNeeded(userId)
+    const context = await this._loadContext(userId)
+    if (initializedCount === null) {
+      await this._saveNewAwards(userId, context, undefined, false)
+    }
     const unseen = await this._awardRepository.findUnseenAwards(userId)
     if (unseen.length === 0) return { awards: [] }
 
-    const context = await this._loadContext(userId)
     return {
       awards: [...unseen]
         .sort(compareUnseenAwards)
