@@ -174,8 +174,10 @@ export class PrismaParkingPlaceRepository
     await this.connection.tParkingPlaceFlag.create({ data: params })
   }
 
-  async countFlags(placeId: ParkingPlaceId): Promise<number> {
-    return this.connection.tParkingPlaceFlag.count({ where: { placeId } })
+  async countUnresolvedFlags(placeId: ParkingPlaceId): Promise<number> {
+    return this.connection.tParkingPlaceFlag.count({
+      where: { placeId, resolvedAt: null },
+    })
   }
 
   async hidePlace(placeId: ParkingPlaceId): Promise<void> {

@@ -296,6 +296,7 @@ erDiagram
         string userId FK "placeIdと合わせて一意"
         ParkingPlaceFlagReason reason
         string note
+        datetime resolvedAt "運営が対応した日時"
         datetime createdAt
     }
 
@@ -389,7 +390,7 @@ erDiagram
 - `MParkingPlace`はユーザー全員で共有する場所。周辺検索は`(latitude, longitude)`のインデックスで四角い範囲に絞り、距離はアプリで計算する。
 - 屋根や排気量の上限などの条件は`MParkingPlace`に持たない。`TParkingPlaceReport`から読み取るたびに集計する。
 - `TParkingPlaceReport`は訪問1回につき1行。`displacement`は報告時の値を写しておき、愛車を消しても残す。
-- `TParkingPlaceFlag`は`(placeId, userId)`で一意。3人になると`MParkingPlace.isHidden`を`true`にする。
+- `TParkingPlaceFlag`は`(placeId, userId)`で一意。`resolvedAt`が空の（運営が対応していない）通報が3人になると`MParkingPlace.isHidden`を`true`にする。
 
 ### 使い方の案内を閉じた記録（TUserGuideTourDismissal）
 

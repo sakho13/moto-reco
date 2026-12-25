@@ -66,6 +66,14 @@ const resources = [
     meta: { label: 'グッズ型番' },
   },
   {
+    name: 'parking-places',
+    list: '/parking-places',
+    create: '/parking-places/create',
+    edit: '/parking-places/:id/edit',
+    show: '/parking-places/:id',
+    meta: { label: '駐車場・宿泊施設' },
+  },
+  {
     name: 'my-bikes',
     show: '/my-bikes/:id',
     meta: { hide: true },
