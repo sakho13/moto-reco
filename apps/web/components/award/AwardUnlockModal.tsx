@@ -39,9 +39,11 @@ export type AwardCelebration =
 
 type Props = {
   celebration: AwardCelebration
-  /** この後にまだ演出が控えているか */
-  hasNext: boolean
+  /** この後に演出が控えているバッジの数 */
+  remainingCount: number
   onClose: () => void
+  /** 表示中の演出を閉じ、控えている演出も見せずに終える */
+  onSkipRemaining: () => void
 }
 
 /**
@@ -51,8 +53,15 @@ type Props = {
  * 幅は確認ダイアログ用の `sm`（20rem）ではなく標準の `md`（28rem）にする。
  * `sm` だとタブレット・PC幅で見出しやまとめて並べたバッジの名前が途中で折り返すため。
  * スマホ幅では `layout="sheet"` で下から出るシートになり、幅の指定は効かない。
+ * 続けて獲得したときは、残りの数を添えたスキップのボタンを出す。
  */
-export function AwardUnlockModal({ celebration, hasNext, onClose }: Props) {
+export function AwardUnlockModal({
+  celebration,
+  remainingCount,
+  onClose,
+  onSkipRemaining,
+}: Props) {
+  const hasNext = remainingCount > 0
   const title =
     celebration.kind === 'single'
       ? 'バッジを獲得しました'
@@ -75,6 +84,11 @@ export function AwardUnlockModal({ celebration, hasNext, onClose }: Props) {
           <Button type="button" fullWidth onClick={onClose}>
             {hasNext ? '次のバッジへ' : '閉じる'}
           </Button>
+          {hasNext && (
+            <Button type="button" outline fullWidth onClick={onSkipRemaining}>
+              残り{remainingCount}個をスキップ
+            </Button>
+          )}
           <Link
             href="/app/awards"
             className={styles.bookLink}

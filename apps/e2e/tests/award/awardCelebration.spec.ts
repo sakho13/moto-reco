@@ -91,8 +91,43 @@ test.describe('バッジの獲得演出', () => {
     await expect(modal.nextTier).toContainText(
       '次は「一万キロ到達」まで、あと5,000km'
     )
+    // 最後のバッジでは、スキップする演出が残っていない
+    await expect(modal.skipButton).toHaveCount(0)
     await modal.closeButton.click()
     await expect(modal.modal).not.toBeVisible()
+  })
+
+  test('続けて獲得したバッジの演出は「残り◯個をスキップ」でまとめて終えられる', async ({
+    authenticatedPage: page,
+    authToken,
+  }) => {
+    // はじめての愛車・慣らし完了・五千キロの3つ
+    await registerTestBike(authToken, {
+      nickname: 'バッジテストバイク',
+      totalMileage: 5000,
+    })
+
+    const home = new HomePage(page)
+    await home.goto()
+
+    const modal = new AwardUnlockModalPage(page)
+    await expect(modal.badge('はじめての愛車')).toBeVisible({
+      timeout: 15_000,
+    })
+    await expect(modal.skipButton).toHaveText('残り2個をスキップ')
+    await modal.nextButton.click()
+    await expect(modal.badge('慣らし完了')).toBeVisible()
+    await expect(modal.skipButton).toHaveText('残り1個をスキップ')
+    await modal.skipButton.click()
+    await expect(modal.modal).not.toBeVisible()
+
+    // スキップしたバッジも確認済みになり、開き直しても演出は出ない
+    await expect.poll(() => fetchUnseenAwardTitles(authToken)).toEqual([])
+    // 獲得したことはバッジコレクションに残る
+    const awardBook = new AwardBookPage(page)
+    await awardBook.goto()
+    await expect(awardBook.badge('五千キロ', true)).toBeVisible()
+    await expect(modal.modal).toHaveCount(0)
   })
 
   test('演出の「バッジコレクションを見る」でバッジコレクションへ移動する', async ({
