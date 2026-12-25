@@ -1,7 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { APP_NAME, GOOGLE_QA_FORM_URL, SITE_URL } from '@/lib/statics'
+import {
+  APP_NAME,
+  GOOGLE_QA_FORM_URL,
+  OPERATOR_NAME,
+  SITE_URL,
+} from '@/lib/statics'
 import styles from './page.module.css'
 
 export const metadata: Metadata = {
@@ -23,8 +28,6 @@ export const metadata: Metadata = {
     canonical: '/contact',
   },
 }
-
-const OPERATOR_NAME = 'SaKho'
 
 const OPERATOR_INFO = [
   { label: 'サイト名', value: APP_NAME },
