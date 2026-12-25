@@ -1,8 +1,12 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { BlogCardList } from '@/components/blog/BlogCardList'
+import { buildBlogPostingJsonLd } from '@/lib/blog/jsonLd'
+import { findAdjacentBlogs, selectRelatedBlogs } from '@/lib/blog/related'
 import { parseHeadings } from '@/lib/blog/toc'
-import { getBlogBySlug } from '@/lib/microcms/blog'
+import { getBlogBySlug, getBlogs } from '@/lib/microcms/blog'
 import { APP_NAME, SITE_URL } from '@/lib/statics'
 import { BlogToc } from './BlogToc'
 import styles from './page.module.css'
@@ -48,16 +52,24 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogDetailPage({ params }: Props) {
   const { slug } = await params
-  const blog = await getBlogBySlug(slug)
+  const [blog, blogs] = await Promise.all([getBlogBySlug(slug), getBlogs()])
 
   if (!blog) {
     notFound()
   }
 
+  const relatedBlogs = selectRelatedBlogs(slug, blogs)
+  const { newer, older } = findAdjacentBlogs(slug, blogs)
+
   const { headings, contentHtml } = parseHeadings(blog.content)
 
   return (
     <div className="public-page-container">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: 構造化データの JSON を埋め込む。`<` はエスケープ済み
+        dangerouslySetInnerHTML={{ __html: buildBlogPostingJsonLd(blog) }}
+      />
       {blog.eyecatch && (
         <div className={styles.eyecatch}>
           <Image
@@ -108,6 +120,35 @@ export default async function BlogDetailPage({ params }: Props) {
           dangerouslySetInnerHTML={{ __html: contentHtml }}
         />
       </article>
+
+      {(newer || older) && (
+        <nav className={styles.adjacent} aria-label="前後の記事">
+          {older && (
+            <Link href={`/blog/${older.slug}`} className={styles.adjacentLink}>
+              <span className={styles.adjacentLabel}>← 前の記事</span>
+              <span className={styles.adjacentTitle}>{older.title}</span>
+            </Link>
+          )}
+          {newer && (
+            <Link
+              href={`/blog/${newer.slug}`}
+              className={`${styles.adjacentLink} ${styles.adjacentNewer}`}
+            >
+              <span className={styles.adjacentLabel}>次の記事 →</span>
+              <span className={styles.adjacentTitle}>{newer.title}</span>
+            </Link>
+          )}
+        </nav>
+      )}
+
+      {relatedBlogs.length > 0 && (
+        <section className={styles.related} aria-labelledby="related-heading">
+          <h2 id="related-heading" className={styles.relatedTitle}>
+            関連記事
+          </h2>
+          <BlogCardList blogs={relatedBlogs} />
+        </section>
+      )}
     </div>
   )
 }
