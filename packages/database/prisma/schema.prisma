@@ -61,6 +61,9 @@ model MUser {
   oAuthAuthorizationCodes        TOAuthAuthorizationCode[]
   oAuthTokens                    TOAuthToken[]
   mcpToolCallLogs                TMcpToolCallLog[]
+  createdParkingPlaces           MParkingPlace[]
+  parkingPlaceReports            TParkingPlaceReport[]
+  parkingPlaceFlags              TParkingPlaceFlag[]
 }
 
 model MOAuthClient {
@@ -319,6 +322,7 @@ model TUserMyBike {
   histories            TUserMyBikeHistory[]
   directPhotos         TUserMyBikeDirectPhoto[]
   goods                TUserGoods[]
+  parkingPlaceReports  TParkingPlaceReport[]
 
   @@index([userId, ownStatus])
   @@index([ownedAt])
@@ -805,6 +809,88 @@ model TSystemAnnouncementRead {
   @@index([userId])
 }
 
+// ユーザーみんなで共有する駐車場・宿泊施設
+// 条件（排気量の上限・屋根など）は TParkingPlaceReport から読み取り時に集計する
+model MParkingPlace {
+  id        String           @id @default(cuid(2))
+  kind      ParkingPlaceKind @map("kind")
+  name      String           @map("name") @db.VarChar(100)
+  address   String?          @map("address") @db.VarChar(200)
+  latitude  Float            @map("latitude")
+  longitude Float            @map("longitude")
+
+  createdByUserId String? @map("created_by_user_id") // 登録者（退会したら null）
+
+  isAllDay               Boolean?                @map("is_all_day") // 24時間出し入れできるか
+  feeNote                String?                 @map("fee_note") @db.VarChar(100) // 料金（自由記述）
+  capacity               Int?                    @map("capacity") // 台数
+  lodgingParkingLocation LodgingParkingLocation? @map("lodging_parking_location") // 宿泊施設のみ
+  reservation            ParkingReservation?     @map("reservation") // 登録時の駐車の予約。報告があれば報告の値を優先する
+
+  isHidden  Boolean   @default(false) @map("is_hidden") // 通報が集まって非表示にしたもの
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz
+
+  createdBy MUser?                @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+  reports   TParkingPlaceReport[]
+  flags     TParkingPlaceFlag[]
+
+  @@index([latitude, longitude])
+  @@index([createdByUserId, createdAt])
+}
+
+// 1人が1回訪れたときの報告
+model TParkingPlaceReport {
+  id           String  @id @default(cuid(2))
+  placeId      String  @map("place_id")
+  userId       String  @map("user_id")
+  userMyBikeId String? @map("my_bike_id") // 乗っていた愛車（削除されたら null）
+  displacement Float?  @map("displacement") // 報告時の排気量（愛車が消えても判定に使えるよう保存する）
+
+  couldPark   Boolean             @map("could_park")
+  failReasons ParkingFailReason[] @map("fail_reasons") // 置けなかったときは1つ以上
+
+  // その時に見た条件（すべて任意）
+  displacementLimit ParkingDisplacementLimit? @map("displacement_limit")
+  roominess         ParkingRoominess?         @map("roominess")
+  isCovered         Boolean?                  @map("is_covered")
+  surface           ParkingSurface?           @map("surface")
+  hasEntranceStep   Boolean?                  @map("has_entrance_step") // 出入口の段差・急な坂
+  paymentType       ParkingPaymentType?       @map("payment_type")
+  canGroundLock     Boolean?                  @map("can_ground_lock")
+  hasCamera         Boolean?                  @map("has_camera")
+  reservation       ParkingReservation?       @map("reservation")
+  comment           String?                   @map("comment") @db.VarChar(200)
+
+  visitedAt DateTime @map("visited_at") @db.Date // 訪問日（JSTの暦日）
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  place      MParkingPlace @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  user       MUser         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userMyBike TUserMyBike?  @relation(fields: [userMyBikeId], references: [id], onDelete: SetNull)
+
+  @@index([placeId, visitedAt(sort: Desc)])
+  @@index([userId, createdAt])
+  @@index([userMyBikeId])
+}
+
+// 場所への通報（1人1件まで）
+model TParkingPlaceFlag {
+  id        String                 @id @default(cuid(2))
+  placeId   String                 @map("place_id")
+  userId    String                 @map("user_id")
+  reason    ParkingPlaceFlagReason @map("reason")
+  note      String?                @map("note") @db.VarChar(200)
+  createdAt DateTime               @default(now()) @map("created_at") @db.Timestamptz
+
+  place MParkingPlace @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  user  MUser         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([placeId, userId])
+  @@index([userId])
+}
+
 // Enums
 
 enum MUserStatus {
@@ -980,4 +1066,70 @@ enum AnnouncementStatus {
 enum OAuthTokenEndpointAuthMethod {
   NONE
   CLIENT_SECRET_BASIC
+}
+
+enum ParkingPlaceKind {
+  PARKING // 駐車場
+  LODGING // 宿泊施設
+}
+
+enum LodgingParkingLocation {
+  ON_SITE // 敷地内
+  PARTNER // 提携駐車場
+  NEARBY_GUIDE // 近くを案内されるだけ
+}
+
+enum ParkingFailReason {
+  MOPED_ONLY // 原付のみ
+  SIZE_LIMIT // サイズ制限
+  TOO_NARROW // 狭くて入れない
+  FULL // 満車
+  RESERVATION_REQUIRED // 予約制（空いて見えても予約がないと停められない）
+  GATE_NOT_DETECTED // ゲートが反応しない
+  CLOSED // 営業時間外
+  NOT_ALLOWED // 二輪不可
+  OTHER // その他
+}
+
+enum ParkingDisplacementLimit {
+  MOPED_ONLY // 原付のみ（50cc以下）
+  UP_TO_125 // 125ccまで
+  UP_TO_250 // 250ccまで
+  NO_LIMIT // 制限なし
+}
+
+enum ParkingReservation {
+  NOT_REQUIRED // 不要
+  PARTIAL // 一部の枠だけ必要
+  REQUIRED // 必要
+}
+
+enum ParkingRoominess {
+  ROOMY // 切り返せる
+  TIGHT // ギリギリ
+  PUSH_ONLY // 押して出す必要がある
+}
+
+enum ParkingSurface {
+  PAVED // 舗装
+  GRAVEL // 砂利
+  DIRT // 土
+}
+
+enum ParkingPaymentType {
+  FREE // 無料
+  GATE // ゲート式
+  LOCK_PLATE // ロック板
+  PAY_BOX // 料金箱
+  ATTENDANT // 係員
+  OTHER // その他
+}
+
+enum ParkingPlaceFlagReason {
+  NOT_EXIST // 存在しない
+  PRIVATE_LAND // 私有地・無断駐車の場所
+  DUPLICATE // 重複
+  WRONG_LOCATION // 位置が違う
+  SPAM // いたずら
+  OTHER // その他
 }

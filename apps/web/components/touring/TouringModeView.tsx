@@ -9,6 +9,7 @@ import { formatDateTime, getCurrentDate } from '@repo/shared-utils'
 import { Button } from '@repo/ui/button'
 import { toast } from '@repo/ui/sonner'
 import { FuelLogRegisterModal } from '@/components/fuel-log/FuelLogRegisterModal'
+import { NearbyParkingLink } from '@/components/parking/NearbyParkingLink'
 import TouringDestinationWidget from '@/components/touring/TouringDestinationWidget'
 import TouringRouteMap from '@/components/touring/TouringRouteMap'
 import { trackEvent } from '@/lib/analytics'
@@ -459,6 +460,7 @@ export const TouringModeView = ({
               給油を記録
             </Button>
           </div>
+          <NearbyParkingLink label="近くの駐車場" />
         </div>
       </div>
 
