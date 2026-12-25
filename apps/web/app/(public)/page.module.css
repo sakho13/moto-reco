@@ -553,6 +553,19 @@
     0 10px 24px rgba(0, 0, 0, 0.2);
 }
 
+/* ===== LATEST BLOGS ===== */
+
+.blogSection {
+  background: var(--color-background);
+  padding: 96px 0;
+}
+
+.blogMore {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
 /* ===== FINAL CTA ===== */
 
 .ctaSection {
@@ -741,6 +754,7 @@
 
   .featuresSection,
   .stepsSection,
+  .blogSection,
   .ctaSection {
     padding: 64px 0;
   }

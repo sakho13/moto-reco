@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { INSURANCE_TYPES } from '../domain/insurance'
+import { requiredError } from './requiredError'
 
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
@@ -16,15 +17,17 @@ const isValidDateOnly = (value: string): boolean => {
 const dateOnlySchema = (label: string) =>
   z
     .string({
-      required_error: `${label}は必須です`,
-      invalid_type_error: `${label}は文字列で指定してください`,
+      error: requiredError(
+        `${label}は必須です`,
+        `${label}は文字列で指定してください`
+      ),
     })
     .regex(DATE_ONLY_PATTERN, `${label}はYYYY-MM-DD形式で指定してください`)
     .refine(isValidDateOnly, `${label}に存在しない日付が指定されています`)
 
 const optionalTextSchema = (label: string, max: number) =>
   z
-    .string({ invalid_type_error: `${label}は文字列で指定してください` })
+    .string({ error: `${label}は文字列で指定してください` })
     .trim()
     .max(max, `${label}は${max}文字以内で指定してください`)
     .nullable()
@@ -45,15 +48,17 @@ export const INSURANCE_PREMIUM_MAX = 1_000_000
 export const InsuranceUpsertRequestSchema = z
   .object({
     type: z.enum(INSURANCE_TYPES, {
-      required_error: '保険の種別は必須です',
-      invalid_type_error: '保険の種別が正しくありません',
+      error: requiredError(
+        '保険の種別は必須です',
+        '保険の種別が正しくありません'
+      ),
     }),
     startDate: dateOnlySchema('開始日'),
     endDate: dateOnlySchema('満了日'),
     insurerName: optionalTextSchema('保険会社名', 100),
     policyNumber: optionalTextSchema('証明書番号・証券番号', 50),
     premium: z
-      .number({ invalid_type_error: '保険料は数値で指定してください' })
+      .number({ error: '保険料は数値で指定してください' })
       .int('保険料は整数で指定してください')
       .nonnegative('保険料は0以上で指定してください')
       .max(
@@ -85,7 +90,7 @@ export type InsuranceUpsertRequest = z.infer<
 export const InsuranceListQuerySchema = z.object({
   type: z
     .enum(INSURANCE_TYPES, {
-      invalid_type_error: '保険の種別が正しくありません',
+      error: '保険の種別が正しくありません',
     })
     .optional(),
 })
@@ -95,6 +100,6 @@ export const InsuranceListQuerySchema = z.object({
  */
 export const InsuranceIdParamSchema = z.object({
   insuranceId: z
-    .string({ required_error: '保険IDは必須です' })
+    .string({ error: requiredError('保険IDは必須です') })
     .min(1, '保険IDは必須です'),
 })

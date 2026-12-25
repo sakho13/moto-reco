@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { requiredError } from './requiredError'
 
 /**
  * ユーザープロフィール更新リクエストのバリデーションスキーマ
@@ -10,15 +11,17 @@ import { z } from 'zod'
 export const UserProfileUpdateRequestSchema = z.object({
   name: z
     .string({
-      required_error: '名前は必須です',
-      invalid_type_error: '名前は文字列である必要があります',
+      error: requiredError(
+        '名前は必須です',
+        '名前は文字列である必要があります'
+      ),
     })
     .min(1, '名前は1文字以上である必要があります')
     .max(50, '名前は50文字以内である必要があります')
     .trim(),
   notificationEmail: z
     .string({
-      invalid_type_error: '通知メールアドレスは文字列である必要があります',
+      error: '通知メールアドレスは文字列である必要があります',
     })
     .email('有効なメールアドレスを入力してください')
     .nullable()
@@ -59,7 +62,7 @@ export const UserProfilePatchRequestSchema = z
   .object({
     name: z
       .string({
-        invalid_type_error: '名前は文字列である必要があります',
+        error: '名前は文字列である必要があります',
       })
       .min(1, '名前は1文字以上である必要があります')
       .max(50, '名前は50文字以内である必要があります')
@@ -67,7 +70,7 @@ export const UserProfilePatchRequestSchema = z
       .optional(),
     notificationEmail: z
       .string({
-        invalid_type_error: '通知メールアドレスは文字列である必要があります',
+        error: '通知メールアドレスは文字列である必要があります',
       })
       .email('有効なメールアドレスを入力してください')
       .nullable()
@@ -112,8 +115,10 @@ export type GuestRegisterRequest = z.infer<typeof GuestRegisterRequestSchema>
 export const NotificationEmailVerifyRequestSchema = z.object({
   token: z
     .string({
-      required_error: '確認トークンは必須です',
-      invalid_type_error: '確認トークンは文字列である必要があります',
+      error: requiredError(
+        '確認トークンは必須です',
+        '確認トークンは文字列である必要があります'
+      ),
     })
     .trim()
     .min(1, '確認トークンは必須です')

@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { requiredError } from './requiredError'
 
 /**
  * ユーザー購入グッズ登録リクエストのバリデーションスキーマ
@@ -6,26 +7,28 @@ import { z } from 'zod'
 export const UserGoodsRegisterRequestSchema = z.object({
   goodsModelId: z
     .string({
-      required_error: '型番IDは必須です',
-      invalid_type_error: '型番IDは文字列で指定してください',
+      error: requiredError(
+        '型番IDは必須です',
+        '型番IDは文字列で指定してください'
+      ),
     })
     .min(1, '型番IDは1文字以上で指定してください'),
   userMyBikeId: z
     .string({
-      invalid_type_error: 'マイバイクIDは文字列で指定してください',
+      error: 'マイバイクIDは文字列で指定してください',
     })
     .min(1, 'マイバイクIDは1文字以上で指定してください')
     .nullable()
     .optional(),
   purchasedAt: z.coerce
     .date({
-      invalid_type_error: '購入日は日付形式で指定してください',
+      error: '購入日は日付形式で指定してください',
     })
     .nullable()
     .optional(),
   price: z
     .number({
-      invalid_type_error: '価格は数値で指定してください',
+      error: '価格は数値で指定してください',
     })
     .int('価格は整数で指定してください')
     .nonnegative('価格は0以上で指定してください')
@@ -33,7 +36,7 @@ export const UserGoodsRegisterRequestSchema = z.object({
     .optional(),
   memo: z
     .string({
-      invalid_type_error: 'メモは文字列で指定してください',
+      error: 'メモは文字列で指定してください',
     })
     .max(500, 'メモは500文字以内で指定してください')
     .nullable()
@@ -52,7 +55,7 @@ export const UserGoodsListQuerySchema = z.object({
   'per-size': z.coerce.number().int().min(1).max(100).default(20).optional(),
   myUserBikeId: z
     .string({
-      invalid_type_error: 'マイバイクIDは文字列で指定してください',
+      error: 'マイバイクIDは文字列で指定してください',
     })
     .min(1, 'マイバイクIDは1文字以上で指定してください')
     .optional(),
@@ -69,8 +72,10 @@ export type UserGoodsListQuery = z.infer<typeof UserGoodsListQuerySchema>
 export const UserGoodsDetailParamSchema = z.object({
   userGoodsId: z
     .string({
-      required_error: '購入グッズIDは必須です',
-      invalid_type_error: '購入グッズIDは文字列で指定してください',
+      error: requiredError(
+        '購入グッズIDは必須です',
+        '購入グッズIDは文字列で指定してください'
+      ),
     })
     .min(1, '購入グッズIDは1文字以上で指定してください'),
 })
@@ -87,26 +92,26 @@ export const UserGoodsUpdateRequestSchema = z
   .object({
     goodsModelId: z
       .string({
-        invalid_type_error: '型番IDは文字列で指定してください',
+        error: '型番IDは文字列で指定してください',
       })
       .min(1, '型番IDは1文字以上で指定してください')
       .optional(),
     userMyBikeId: z
       .string({
-        invalid_type_error: 'マイバイクIDは文字列で指定してください',
+        error: 'マイバイクIDは文字列で指定してください',
       })
       .min(1, 'マイバイクIDは1文字以上で指定してください')
       .nullable()
       .optional(),
     purchasedAt: z.coerce
       .date({
-        invalid_type_error: '購入日は日付形式で指定してください',
+        error: '購入日は日付形式で指定してください',
       })
       .nullable()
       .optional(),
     price: z
       .number({
-        invalid_type_error: '価格は数値で指定してください',
+        error: '価格は数値で指定してください',
       })
       .int('価格は整数で指定してください')
       .nonnegative('価格は0以上で指定してください')
@@ -114,7 +119,7 @@ export const UserGoodsUpdateRequestSchema = z
       .optional(),
     memo: z
       .string({
-        invalid_type_error: 'メモは文字列で指定してください',
+        error: 'メモは文字列で指定してください',
       })
       .max(500, 'メモは500文字以内で指定してください')
       .nullable()

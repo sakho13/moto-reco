@@ -11,6 +11,11 @@ export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? 'dev'
 export const APP_NAME = 'MotoReco'
 
 /**
+ * サイトの運営者名
+ */
+export const OPERATOR_NAME = 'SaKho'
+
+/**
  * サイトURL
  */
 export const SITE_URL = 'https://moto-reco.com'

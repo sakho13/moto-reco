@@ -9,7 +9,11 @@ import {
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
+import { connection } from 'next/server'
+import { Suspense } from 'react'
+import { BlogCardList } from '@/components/blog/BlogCardList'
 import { FeatureVideo } from '@/components/lp/FeatureVideo'
+import { getBlogs } from '@/lib/microcms/blog'
 import { APP_NAME, APP_VERSION, SITE_URL } from '@/lib/statics'
 import styles from './page.module.css'
 
@@ -137,6 +141,41 @@ const freeFeatures = [
   'ツーリングログ',
   'メンテナンス通知',
 ] as const
+
+const LATEST_BLOG_COUNT = 3
+
+/**
+ * 新着記事のセクション。記事を取得できないときは何も表示しない
+ */
+async function LatestBlogsSection() {
+  await connection()
+  const blogs = (await getBlogs()).slice(0, LATEST_BLOG_COUNT)
+
+  if (blogs.length === 0) return null
+
+  return (
+    <section
+      className={styles.blogSection}
+      aria-labelledby="latest-blogs-heading"
+    >
+      <div className={styles.sectionContainer}>
+        <header className={styles.sectionHeader}>
+          <span className={styles.sectionLabel}>ブログ</span>
+          <h2 id="latest-blogs-heading" className={styles.sectionTitle}>
+            新着記事
+          </h2>
+        </header>
+        <BlogCardList blogs={blogs} />
+        <div className={styles.blogMore}>
+          <Link href="/blog" className={styles.ctaGhost}>
+            記事をすべて見る
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 export default function Home() {
   return (
@@ -331,6 +370,11 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ===== Latest Blogs ===== */}
+      <Suspense fallback={null}>
+        <LatestBlogsSection />
+      </Suspense>
 
       {/* ===== Final CTA ===== */}
       <section className={styles.ctaSection} aria-labelledby="cta-heading">

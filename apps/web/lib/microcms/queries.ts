@@ -1,17 +1,30 @@
 import type { MicroCMSQueries } from 'microcms-js-sdk'
 import { microCMSClient } from './config'
 
+type SafeGetListOptions = {
+  /** ログに出す取得元の名前。指定すると取得件数と失敗をログに残す */
+  logContext?: string
+  /** 応答をキャッシュする秒数。省略時はキャッシュしない */
+  revalidate?: number
+}
+
 /**
  * MicroCMSのリスト取得をラップし、クライアント未設定時・取得失敗時は空配列を返す
  */
 export async function safeGetList<T>(
   endpoint: string,
   queries: MicroCMSQueries,
-  logContext?: string
+  { logContext, revalidate }: SafeGetListOptions = {}
 ): Promise<T[]> {
   try {
     if (!microCMSClient) return []
-    const data = await microCMSClient.getList<T>({ endpoint, queries })
+    const data = await microCMSClient.getList<T>({
+      endpoint,
+      queries,
+      ...(revalidate === undefined
+        ? {}
+        : { customRequestInit: { next: { revalidate } } }),
+    })
     if (logContext) {
       console.log(`[${logContext}] 取得: ${data.contents.length}件`)
     }

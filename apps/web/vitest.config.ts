@@ -19,11 +19,7 @@ export default defineConfig({
     exclude: ['node_modules', '.next'],
     // テストの逐次実行（DB操作が競合しないように）
     pool: 'forks',
-    poolOptions: {
-      forks: {
-        singleFork: true,
-      },
-    },
+    fileParallelism: false,
   },
   resolve: {
     alias: {

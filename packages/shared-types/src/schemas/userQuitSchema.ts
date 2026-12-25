@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { requiredError } from './requiredError'
 
 /**
  * ユーザー退会リクエストのバリデーションスキーマ
@@ -9,8 +10,10 @@ import { z } from 'zod'
 export const UserAuthQuitRequestSchema = z.object({
   quitReason: z
     .string({
-      required_error: '退会理由は必須です',
-      invalid_type_error: '退会理由は文字列である必要があります',
+      error: requiredError(
+        '退会理由は必須です',
+        '退会理由は文字列である必要があります'
+      ),
     })
     .min(1, '退会理由は1文字以上である必要があります')
     .max(200, '退会理由は200文字以内である必要があります')
@@ -27,8 +30,10 @@ export const UserAuthQuitRequestSchema = z.object({
 export const UserAuthRecoverRequestSchema = z.object({
   token: z
     .string({
-      required_error: '復帰トークンは必須です',
-      invalid_type_error: '復帰トークンは文字列である必要があります',
+      error: requiredError(
+        '復帰トークンは必須です',
+        '復帰トークンは文字列である必要があります'
+      ),
     })
     .trim()
     .min(1, '復帰トークンは必須です'),
