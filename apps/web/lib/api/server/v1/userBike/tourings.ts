@@ -168,7 +168,7 @@ userBikeTourings.post(
     })
 
     if (result.status === 'COMPLETED') {
-      await evaluateAwardsAfterRecord(userEntity.id, TOURING_AWARD_CATEGORIES)
+      await evaluateAwardsAfterRecord(userEntity, TOURING_AWARD_CATEGORIES)
     }
 
     return c.json<SuccessResponse<ApiResponseTouringDetail>>(
@@ -296,7 +296,7 @@ userBikeTourings.post(
     })
 
     if (body.action === 'end') {
-      await evaluateAwardsAfterRecord(userEntity.id, TOURING_AWARD_CATEGORIES)
+      await evaluateAwardsAfterRecord(userEntity, TOURING_AWARD_CATEGORIES)
     }
 
     const status = body.action === 'start' ? 201 : 200
@@ -444,7 +444,7 @@ userBikeTourings.patch(
     })
 
     if (result.status === 'COMPLETED') {
-      await evaluateAwardsAfterRecord(userEntity.id, TOURING_AWARD_CATEGORIES)
+      await evaluateAwardsAfterRecord(userEntity, TOURING_AWARD_CATEGORIES)
     }
 
     // 更新後の紐づいている給油履歴IDを取得
@@ -555,7 +555,7 @@ userBikeTourings.post(
       departedAt: body.departedAt,
     })
 
-    await evaluateAwardsAfterRecord(userEntity.id, SPOT_AWARD_CATEGORIES)
+    await evaluateAwardsAfterRecord(userEntity, SPOT_AWARD_CATEGORIES)
 
     return c.json<SuccessResponse<ApiResponseSpotDetail>>(
       {
@@ -648,7 +648,7 @@ userBikeTourings.patch(
       isSkipped: body.isSkipped,
     })
 
-    await evaluateAwardsAfterRecord(userEntity.id, SPOT_AWARD_CATEGORIES)
+    await evaluateAwardsAfterRecord(userEntity, SPOT_AWARD_CATEGORIES)
 
     return c.json<SuccessResponse<ApiResponseSpotDetail>>(
       {

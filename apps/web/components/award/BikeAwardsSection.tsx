@@ -15,7 +15,7 @@ type Props = {
  *
  * @remarks
  * 愛車ごとのバッジ（オドメーターなど）を、その愛車の分だけ並べる。
- * 取得中・取得エラーのときは何も出さない。
+ * 取得中・取得エラーのときと、バッジを獲得できないゲストには何も出さない。
  */
 export function BikeAwardsSection({ bikeId }: Props) {
   const { data, error } = useAwardBook(bikeId)

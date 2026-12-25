@@ -331,6 +331,7 @@ erDiagram
 ### アワード（TUserAward / MUser.awardsInitializedAt）
 
 - 記録を続けると獲得できるバッジ。詳細は `development/docs/01_domain/award.md`。
+- 獲得できるのはFREE・PREMIUM・ADMINのみ。ゲストの行は作らない（`PLAN_FEATURES.award`）。
 - ユーザー単位（`scope = USER`）と愛車ごと（`scope = MY_BIKE`）がある。愛車ごとのバッジは同じ種類・段階でも愛車1台ごとに1行。
 - 一意制約（`userId`, `category`, `tier`, `scopeKey`）で二重登録を防ぐ。PostgreSQL の一意制約は NULL 同士を別の値とみなすため、`scopeKey` は NULL にしない（USER は `"user"`、MY_BIKE はマイバイクID）。
 - 一度獲得したバッジは消さない。愛車を削除しても`userMyBikeId`が NULL になるだけで、`bikeNameSnapshot`の名前で残す。

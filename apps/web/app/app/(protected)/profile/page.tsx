@@ -37,23 +37,25 @@ function ProfileEditPage() {
             <span>{isGuest ? '認証情報' : '認証情報・退会'}</span>
             <span style={{ color: 'var(--color-inkLight)' }}>›</span>
           </Link>
-          <Link
-            href="/app/awards"
-            className="flex justify-between items-center text-sm py-2 border-b last:border-b-0"
-          >
-            <span>
-              バッジコレクション
-              {awardBook && (
-                <span
-                  className="ml-2 text-xs"
-                  style={{ color: 'var(--color-inkLight)' }}
-                >
-                  {awardBook.achievedCount}/{awardBook.totalCount}
-                </span>
-              )}
-            </span>
-            <span style={{ color: 'var(--color-inkLight)' }}>›</span>
-          </Link>
+          {!isGuest && (
+            <Link
+              href="/app/awards"
+              className="flex justify-between items-center text-sm py-2 border-b last:border-b-0"
+            >
+              <span>
+                バッジコレクション
+                {awardBook && (
+                  <span
+                    className="ml-2 text-xs"
+                    style={{ color: 'var(--color-inkLight)' }}
+                  >
+                    {awardBook.achievedCount}/{awardBook.totalCount}
+                  </span>
+                )}
+              </span>
+              <span style={{ color: 'var(--color-inkLight)' }}>›</span>
+            </Link>
+          )}
           <Link
             href="/app/profile/notifications"
             className="flex justify-between items-center text-sm py-2 border-b last:border-b-0"

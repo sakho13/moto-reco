@@ -8,6 +8,7 @@ import type {
   SuccessResponse,
 } from '@repo/shared-types'
 import { authenticatedFetch } from '../api/client'
+import { useAuth } from './useAuth'
 
 /** 未確認のバッジの SWR キー */
 export const UNSEEN_AWARDS_KEY = '/api/v1/awards/unseen'
@@ -26,7 +27,22 @@ async function fetchAwardData<T>(url: string, errorMessage: string) {
 }
 
 /**
+ * バッジを取得できる状態か判定する
+ *
+ * @remarks
+ * ゲストはバッジを獲得できず API が 403 を返すため、取得しない。
+ * ログイン状態が分かるまではゲストか判定できないため、取得を待つ。
+ */
+function useCanFetchAwards(): boolean {
+  const { user, isGuest } = useAuth()
+  return user !== null && !isGuest
+}
+
+/**
  * バッジコレクション（バッジの獲得状況と次の目標）を取得するフック
+ *
+ * @remarks
+ * ゲストのときは取得せず、`data` は undefined のままになる。
  *
  * @param myBikeId - 指定すると、愛車ごとのバッジと次の目標をその愛車に絞る
  * @param enabled - false のときは取得しない
@@ -35,7 +51,8 @@ export function useAwardBook(
   myBikeId?: string | null,
   enabled = true
 ): SWRResponse<ApiResponseAwardBook, ApiV1Error> {
-  const key = !enabled
+  const canFetch = useCanFetchAwards()
+  const key = !(enabled && canFetch)
     ? null
     : myBikeId
       ? `/api/v1/awards?myBikeId=${encodeURIComponent(myBikeId)}`
@@ -47,13 +64,17 @@ export function useAwardBook(
 
 /**
  * 獲得演出をまだ見ていないバッジを取得するフック
+ *
+ * @remarks
+ * ゲストのときは取得せず、`data` は undefined のままになる。
  */
 export function useUnseenAwards(): SWRResponse<
   ApiResponseUnseenAwards,
   ApiV1Error
 > {
+  const canFetch = useCanFetchAwards()
   return useSWR(
-    UNSEEN_AWARDS_KEY,
+    canFetch ? UNSEEN_AWARDS_KEY : null,
     (url: string) =>
       fetchAwardData<ApiResponseUnseenAwards>(
         url,

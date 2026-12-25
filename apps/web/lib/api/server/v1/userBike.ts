@@ -113,10 +113,7 @@ userBike.post(
       return service.getMyUserBikeDetail(myUserBike.myUserBikeId, userEntity.id)
     })
 
-    await evaluateAwardsAfterRecord(
-      userEntity.id,
-      BIKE_REGISTER_AWARD_CATEGORIES
-    )
+    await evaluateAwardsAfterRecord(userEntity, BIKE_REGISTER_AWARD_CATEGORIES)
 
     return c.json<SuccessResponse<ApiResponseUserBikeDetail>>(
       {
@@ -294,7 +291,7 @@ userBike.patch(
     })
 
     if (body.totalMileage !== undefined && body.totalMileage !== null) {
-      await evaluateAwardsAfterRecord(userEntity.id, ['BIKE_ODOMETER'])
+      await evaluateAwardsAfterRecord(userEntity, ['BIKE_ODOMETER'])
     }
 
     return c.json<SuccessResponse<ApiResponseUserBikeDetail>>({

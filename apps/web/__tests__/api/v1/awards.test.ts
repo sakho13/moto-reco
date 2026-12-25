@@ -5,7 +5,11 @@ import type {
   ApiResponseUnlockedAward,
 } from '@repo/shared-types'
 import { app } from '@/lib/api/server/app'
-import { createTestUser, testAuthRequired } from '../../helpers/authHelper'
+import {
+  createGuestUser,
+  createTestUser,
+  testAuthRequired,
+} from '../../helpers/authHelper'
 import { createTestUserBike, getTestBikeId } from '../../helpers/bikeHelper'
 import { createTestFuelLog } from '../../helpers/fuelLogHelper'
 import { createTestSpot, createTestTouring } from '../../helpers/touringHelper'
@@ -82,6 +86,57 @@ describe('Awards API Endpoints', () => {
 
     test('POST /api/v1/awards/seen は認証が必要', async () => {
       await testAuthRequired('/api/v1/awards/seen', 'POST')
+    })
+  })
+
+  describe('ゲスト', () => {
+    test('愛車の登録と給油の記録はできるが、バッジは獲得しない', async () => {
+      const guest = await createGuestUser()
+      const { myUserBikeId } = await createTestUserBike(guest.token, {
+        bikeId: await getTestBikeId(),
+        totalMileage: 1200,
+      })
+      await createTestFuelLog(guest.token, myUserBikeId, {
+        refueledAt: '2026-12-01T10:00:00Z',
+        mileage: 1300,
+        amount: 5,
+        totalPrice: 900,
+      })
+
+      expect(
+        await prisma.tUserMyBikeFuelLog.count({
+          where: { userMyBikeId: myUserBikeId },
+        })
+      ).toBe(1)
+      expect(
+        await prisma.tUserAward.count({ where: { userId: guest.userId } })
+      ).toBe(0)
+      const user = await prisma.mUser.findUniqueOrThrow({
+        where: { id: guest.userId },
+      })
+      expect(user.awardsInitializedAt).toBeNull()
+    })
+
+    test.each([
+      ['GET', '/api/v1/awards', undefined],
+      ['GET', '/api/v1/awards/unseen', undefined],
+      ['POST', '/api/v1/awards/seen', { userAwardIds: ['award-1'] }],
+    ])('%s %s は 403 を返す', async (method, path, body) => {
+      const guest = await createGuestUser()
+      const res = await app.request(path, {
+        method,
+        headers: {
+          Authorization: `Bearer ${guest.token}`,
+          'Content-Type': 'application/json',
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      })
+
+      expect(res.status).toBe(403)
+      expect(await res.json()).toMatchObject({
+        errorCode: 'FORBIDDEN',
+        message: 'バッジは本登録すると獲得できます',
+      })
     })
   })
 

@@ -185,10 +185,7 @@ userBikeFuelLogs.post(
       return registered
     })
 
-    await evaluateAwardsAfterRecord(userEntity.id, [
-      'FUEL_COUNT',
-      'BIKE_ODOMETER',
-    ])
+    await evaluateAwardsAfterRecord(userEntity, ['FUEL_COUNT', 'BIKE_ODOMETER'])
 
     return c.json<SuccessResponse<ApiResponseFuelLogDetail>>(
       {
