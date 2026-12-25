@@ -12,6 +12,7 @@ erDiagram
     MUser ||--o{ TUserGoods : "購入グッズ"
     MUser ||--o| TUserNotificationSetting : "通知設定"
     MUser ||--o{ TNotification : "アプリ内通知"
+    MUser ||--o{ TUserAward : "獲得したアワード（バッジ）"
 
     MCompany ||--o{ MBike : "製造"
     MCompany ||--o{ MGoodsModel : "製造"
@@ -32,6 +33,7 @@ erDiagram
     TUserMyBikeInsurance ||--o{ TUserMyBikeInsuranceReminder : "対象の契約"
     TMyBike ||--o{ TUserBikeInspection : "車検履歴"
     TMyBike ||--o{ TUserGoods : "取り付けアクセサリ"
+    TMyBike ||--o{ TUserAward : "愛車ごとのアワード"
 
     MGoodsModel ||--o{ TUserGoods : "紐付け"
 
@@ -40,6 +42,7 @@ erDiagram
         string name
         MUserStatus status
         MUserRole role
+        datetime awardsInitializedAt "アワードの初回判定をした日時"
     }
 
     MAuthProvider {
@@ -203,6 +206,20 @@ erDiagram
         UserQuitStatus status "QUIT / RECOVERED"
     }
 
+    TUserAward {
+        string id PK
+        string userId FK
+        AwardCategory category "FUEL_COUNT / TOURING_COUNT / TOURING_SPOT / TOURING_DISTANCE / BIKE_COUNT / BIKE_ODOMETER"
+        int tier "段階（1始まり）"
+        AwardScope scope "USER / MY_BIKE"
+        string scopeKey "USER は user、MY_BIKE はマイバイクID"
+        string userMyBikeId FK "愛車ごとのアワードを獲得した愛車"
+        string bikeNameSnapshot "獲得時の愛車名"
+        datetime achievedAt
+        datetime seenAt "獲得演出を見た日時。null は未確認"
+        boolean isRetroactive "初回判定でこれまでの記録から獲得したか"
+    }
+
     TUserGuideTourDismissal {
         string userId PK, FK
         datetime dismissedAt "案内を最後まで見た、またはスキップした日時"
@@ -311,6 +328,15 @@ erDiagram
   - 画面は、`metadata.myUserBikeId`があれば、`BIKE_MAINTENANCE_REMINDER`は「点検予定を見る」（`/app/my-bike/{id}`）、`BIKE_INSURANCE_REMINDER`は「保険を見る」（`/app/my-bike/{id}/insurances`）を出す。
   - `FOLLOWED`はフォロー機能（#673で廃止）の値で、今は作るコードがない。
 
+### アワード（TUserAward / MUser.awardsInitializedAt）
+
+- 記録を続けると獲得できるバッジ。詳細は `development/docs/01_domain/award.md`。
+- 獲得できるのはFREE・PREMIUM・ADMINのみ。ゲストの行は作らない（`PLAN_FEATURES.award`）。
+- ユーザー単位（`scope = USER`）と愛車ごと（`scope = MY_BIKE`）がある。愛車ごとのバッジは同じ種類・段階でも愛車1台ごとに1行。
+- 一意制約（`userId`, `category`, `tier`, `scopeKey`）で二重登録を防ぐ。PostgreSQL の一意制約は NULL 同士を別の値とみなすため、`scopeKey` は NULL にしない（USER は `"user"`、MY_BIKE はマイバイクID）。
+- 一度獲得したバッジは消さない。愛車を削除しても`userMyBikeId`が NULL になるだけで、`bikeNameSnapshot`の名前で残す。
+- `MUser.awardsInitializedAt`が未設定のユーザーは、最初の判定でこれまでの記録から判定し、`isRetroactive = true`で保存する。
+
 ### 保険（TUserMyBikeInsurance / TUserMyBikeInsuranceReminder）
 
 - 保険の考え方と満了通知の判定は`01_domain/insurance.md`を参照。
@@ -360,6 +386,7 @@ erDiagram
 | TUserMyBikeInsuranceReminder | 保険の満了通知を送った記録（契約・段階ごとに1行） | ✅       |
 | TUserGoods       | ユーザーが購入したグッズ（マイバイクへの取り付けは任意）を格納するテーブル | ✅       |
 | TUserQuit        | ユーザーの退会・復帰・完全削除予定日時を管理するテーブル | ✅       |
+| TUserAward       | ユーザーが獲得したアワード（バッジ）。ユーザー単位と愛車ごとがある | ✅       |
 | TUserGuideTourDismissal | ユーザーが使い方の案内を閉じた日時を記録するテーブル（閉じたユーザーだけ1行） | ✅       |
 | TUserNotificationEmailVerification | 通知メールアドレス変更時の所有確認トークン・送信レート制限の履歴 | ✅       |
 | TUserNotificationSetting | ユーザーの通知設定（設定を保存したユーザーだけ1行。行がなければ既定値） | ✅       |

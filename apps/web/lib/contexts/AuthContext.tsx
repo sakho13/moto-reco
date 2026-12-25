@@ -1,10 +1,18 @@
 'use client'
 
 import { onIdTokenChanged, type User } from 'firebase/auth'
-import { createContext, type ReactNode, useEffect, useState } from 'react'
+import {
+  createContext,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
+import { unload } from 'swr'
 import type { AuthContextType } from '@/types/auth'
 import * as authService from '../firebase/auth'
 import { getFirebaseAuth } from '../firebase/config'
+import { shouldResetUserCache } from '../utils/authUserChange'
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
@@ -17,12 +25,22 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
   const [loading, setLoading] = useState<boolean>(true)
   /** reload() で同一参照の User が更新された際に再描画させるためのカウンタ */
   const [, setProviderVersion] = useState(0)
+  /** 直前に通知されたユーザーの uid。まだ通知がないときは undefined */
+  const previousUidRef = useRef<string | null | undefined>(undefined)
 
   useEffect(() => {
     const auth = getFirebaseAuth()
 
     // 認証状態の監視
     const unsubscribe = onIdTokenChanged(auth, (firebaseUser) => {
+      const nextUid = firebaseUser?.uid ?? null
+      if (shouldResetUserCache(previousUidRef.current, nextUid)) {
+        // SWR のキーはユーザーを含まないため、ユーザーが入れ替わったら前のユーザーの
+        // キャッシュと取得中のリクエストを捨てる。新しいユーザーなら表示中のデータを取り直す。
+        // `Providers` の SWRConfig は既定のキャッシュを使うので、`unload` で全体に届く
+        unload({ revalidate: nextUid !== null })
+      }
+      previousUidRef.current = nextUid
       setUser(firebaseUser)
       setLoading(false)
     })

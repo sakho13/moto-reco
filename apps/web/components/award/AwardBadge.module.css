@@ -1,0 +1,436 @@
+/*
+ * バッジ。バイクのスプロケットをかたどった金属のメダルに、紺のエナメルと指標のアイコンを入れる。
+ * 金属の色は格（ブロンズ・シルバー・ゴールド・プラチナ）ごとに --metal（影）と --metal-light（ハイライト）で差し替える。
+ */
+.badge {
+  --badge-size: 5.5rem;
+  --metal: var(--color-awardBronze);
+  --metal-light: var(--color-awardBronzeLight);
+  --enamel: var(--color-awardEnamel);
+
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  width: var(--badge-size);
+  height: var(--badge-size);
+}
+
+.svg {
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.18));
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.sm {
+  --badge-size: 3.5rem;
+}
+
+.lg {
+  --badge-size: 9.5rem;
+}
+
+.lg .svg {
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.2));
+}
+
+.bronze {
+  --metal: var(--color-awardBronze);
+  --metal-light: var(--color-awardBronzeLight);
+}
+
+.silver {
+  --metal: var(--color-awardSilver);
+  --metal-light: var(--color-awardSilverLight);
+}
+
+.gold {
+  --metal: var(--color-awardGold);
+  --metal-light: var(--color-awardGoldLight);
+}
+
+.platinum {
+  --metal: var(--color-awardPlatinum);
+  --metal-light: var(--color-awardPlatinumLight);
+}
+
+.stopLight {
+  stop-color: var(--metal-light);
+}
+
+.stopDark {
+  stop-color: var(--metal);
+}
+
+.stopShine {
+  stop-color: rgba(255, 255, 255, 0.85);
+}
+
+.stopShineEdge {
+  stop-color: rgba(255, 255, 255, 0);
+}
+
+.rim {
+  stroke: var(--metal);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+.bevel {
+  stroke: var(--metal);
+  stroke-width: 0.75;
+}
+
+.enamel {
+  fill: var(--enamel);
+}
+
+.innerLine {
+  fill: none;
+  stroke: var(--metal-light);
+  stroke-width: 0.9;
+  opacity: 0.55;
+}
+
+.icon {
+  color: var(--metal-light);
+}
+
+.dotOn {
+  fill: var(--metal-light);
+}
+
+.dotOff {
+  fill: none;
+  stroke: var(--metal-light);
+  stroke-width: 0.8;
+  opacity: 0.45;
+}
+
+/* 金属の上辺に入る照り返し */
+.glint {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.6);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* 未獲得。金属もエナメルも色を抜き、形とアイコンの影だけを見せる */
+.locked {
+  --metal: var(--color-cloudActive);
+  --metal-light: var(--color-cloud);
+  --enamel: var(--color-background);
+}
+
+.locked .svg {
+  filter: none;
+}
+
+.locked .rim {
+  fill: var(--color-cloud);
+  stroke: var(--color-cloudActive);
+  stroke-dasharray: 2 2;
+}
+
+.locked .bevel {
+  fill: var(--color-background);
+  stroke: var(--color-cloudActive);
+}
+
+.locked .innerLine,
+.locked .glint {
+  display: none;
+}
+
+.locked .icon {
+  color: var(--color-inkLight);
+  opacity: 0.45;
+}
+
+.locked .dotOn,
+.locked .dotOff {
+  fill: none;
+  stroke: var(--color-cloudActive);
+  opacity: 1;
+}
+
+/* 獲得の演出で、メダルの後ろにゆっくり回る光の筋 */
+.rays {
+  position: absolute;
+  inset: -22%;
+  z-index: -1;
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--metal-light) 70%, transparent) 0deg 7deg,
+    transparent 7deg 22.5deg
+  );
+  border-radius: var(--radius-full);
+  mask-image: radial-gradient(
+    closest-side,
+    rgba(0, 0, 0, 1) 45%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  animation: badgeRays 24s linear infinite;
+}
+
+@keyframes badgeRays {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 格の名前の札。文字は金属の影の色、地はハイライトの色を薄く敷く */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem var(--spacing-2);
+  border: 1px solid var(--metal);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--metal-light) 35%, var(--color-background));
+  color: var(--metal);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  width: fit-content;
+}
+
+/*
+ * 獲得の演出。メダルが裏返って表を向き、止まったところで光が金属の上を走る。
+ * 着地したところで、格が上がるほど派手になる効果を重ねる。
+ * - ブロンズ: 裏返って光が走るだけ
+ * - シルバー: 着地で金属の色の輪が広がる
+ * - ゴールド: 輪に加えて火花が飛び、後ろの光がゆっくり脈打つ
+ * - プラチナ: 回転が長く大きくなり、輪が二重になって火花も倍に増える
+ * --land は着地する時刻。文字もこの時刻に合わせる（AwardUnlockModal）。
+ */
+.reveal {
+  --flip-duration: 0.9s;
+  --land: 0.54s;
+
+  animation: badgeFlip var(--flip-duration) cubic-bezier(0.2, 0.85, 0.3, 1.15)
+    both;
+}
+
+.reveal.platinum {
+  --flip-duration: 1.3s;
+  --land: 0.78s;
+
+  animation-name: badgeFlipPlatinum;
+}
+
+.sweep {
+  animation: badgeSweep 0.9s ease-out calc(var(--land) + 0.2s) both;
+}
+
+.platinum .sweep {
+  animation-duration: 0.7s;
+  animation-iteration-count: 2;
+}
+
+/* 着地の効果をまとめる層。メダルと同じ大きさで、中心から外へ広げる */
+.burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ring,
+.halo,
+.spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: none;
+}
+
+/* 金属の色の輪。メダルの縁から外へ広がって消える */
+.ring {
+  width: 100%;
+  height: 100%;
+  /* 淡い地でも見えるよう、線は金属の影の色にして外側をハイライトの色でぼかす */
+  border: 4px solid var(--metal);
+  border-radius: var(--radius-full);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--metal-light) 70%, transparent),
+    0 0 1rem var(--metal-light);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.9);
+  animation: badgeRing 0.8s cubic-bezier(0.1, 0.6, 0.3, 1) var(--land) both;
+}
+
+.ringSecond {
+  animation-delay: calc(var(--land) + 0.22s);
+}
+
+/* 後ろでゆっくり脈打つ光 */
+.halo {
+  z-index: -1;
+  width: 150%;
+  height: 150%;
+  border-radius: var(--radius-full);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--metal-light) 65%, transparent),
+    transparent
+  );
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation:
+    badgeHaloIn 0.6s ease-out var(--land) both,
+    badgeHaloPulse 2.4s ease-in-out calc(var(--land) + 0.6s) infinite;
+}
+
+/* 着地で飛ぶ火花。--spark-angle の向きへ飛んで消える */
+.spark {
+  /* 飛ぶ向き。火花ごとに AwardBadge.tsx の style で差し替える */
+  --spark-angle: 0deg;
+
+  width: 0.4rem;
+  height: 1.1rem;
+  margin: -0.55rem 0 0 -0.2rem;
+  border-radius: var(--radius-full);
+  /* 外側（飛ぶ向きの先）が白く光り、根元は金属の影の色 */
+  background: linear-gradient(rgba(255, 255, 255, 0.95), var(--metal-light) 40%, var(--metal));
+  box-shadow: 0 0 0.4rem var(--metal-light);
+  opacity: 0;
+  transform: rotate(var(--spark-angle)) translateY(0);
+  animation: badgeSpark 0.7s cubic-bezier(0.15, 0.7, 0.3, 1) var(--land) both;
+}
+
+.spark:nth-child(even) {
+  animation-duration: 0.9s;
+  animation-delay: calc(var(--land) + 0.06s);
+}
+
+.silver .ring:not(.ringSecond),
+.gold .ring:not(.ringSecond),
+.gold .halo,
+.gold .spark:nth-child(odd),
+.platinum .ring,
+.platinum .halo,
+.platinum .spark {
+  display: block;
+}
+
+.platinum .spark {
+  height: 1.4rem;
+}
+
+.platinum .halo {
+  width: 180%;
+  height: 180%;
+}
+
+@keyframes badgeFlip {
+  0% {
+    opacity: 0;
+    transform: perspective(40rem) rotateY(-540deg) scale(0.4);
+  }
+
+  60% {
+    opacity: 1;
+    transform: perspective(40rem) rotateY(-20deg) scale(1.08);
+  }
+
+  100% {
+    opacity: 1;
+    transform: perspective(40rem) rotateY(0) scale(1);
+  }
+}
+
+/* プラチナは高いところから二回転半して、大きく弾んで着地する */
+@keyframes badgeFlipPlatinum {
+  0% {
+    opacity: 0;
+    transform: perspective(40rem) translateY(-1.5rem) rotateY(-900deg)
+      scale(0.3);
+  }
+
+  60% {
+    opacity: 1;
+    transform: perspective(40rem) translateY(0) rotateY(-20deg) scale(1.16);
+  }
+
+  78% {
+    transform: perspective(40rem) rotateY(6deg) scale(0.96);
+  }
+
+  100% {
+    opacity: 1;
+    transform: perspective(40rem) rotateY(0) scale(1);
+  }
+}
+
+@keyframes badgeSweep {
+  from {
+    transform: translateX(0) skewX(-18deg);
+  }
+
+  to {
+    transform: translateX(180px) skewX(-18deg);
+  }
+}
+
+@keyframes badgeRing {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.7);
+  }
+}
+
+@keyframes badgeHaloIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 0.8;
+  }
+}
+
+@keyframes badgeHaloPulse {
+  0%,
+  100% {
+    opacity: 0.8;
+  }
+
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes badgeSpark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--spark-angle)) translateY(-2.5rem) scaleY(0.4);
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotate(var(--spark-angle)) translateY(-6.5rem) scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .sweep,
+  .rays {
+    animation: none;
+  }
+
+  .sweep,
+  .burst {
+    display: none;
+  }
+}

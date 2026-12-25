@@ -274,4 +274,23 @@ describe('AccountLimitsValue', () => {
       ).toBe('通知は本登録すると利用できます')
     })
   })
+
+  describe('canUse(award)', () => {
+    test('GUEST は false で、本登録を案内する', () => {
+      const limits = AccountLimitsValue.from('GUEST', null)
+      expect(limits.canUse('award')).toBe(false)
+      expect(limits.featureDeniedMessage('award')).toBe(
+        'バッジは本登録すると獲得できます'
+      )
+    })
+
+    test.each([
+      ['USER', 'FREE'],
+      ['USER', 'PREMIUM'],
+      ['USER', null],
+      ['ADMIN', null],
+    ] as const)('%s / %s は true', (role, plan) => {
+      expect(AccountLimitsValue.from(role, plan).canUse('award')).toBe(true)
+    })
+  })
 })

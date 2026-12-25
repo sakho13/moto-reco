@@ -1,0 +1,166 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-3);
+  text-align: center;
+}
+
+.stampArea {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  justify-content: center;
+  /* 後ろで回る光の筋（バッジの大きさの1.44倍）が切れずに薄れていく余白 */
+  padding-block: var(--spacing-8);
+  overflow: hidden;
+  width: 100%;
+}
+
+.awardTitle {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+
+.meta {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+}
+
+.description {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--color-ink);
+}
+
+.stampGrid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--spacing-3);
+  margin: 0;
+  padding: var(--spacing-2) 0;
+  list-style: none;
+}
+
+.stampItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+  animation-fill-mode: both;
+}
+
+/* まとめて見せるときは1つずつ時間差で出す。遅延は li の animation-delay をバッジに引き継ぐ */
+.stampItem > span:first-child {
+  animation-delay: inherit;
+}
+
+/* 「はじめての愛車」（7文字）が1行に収まる幅 */
+.stampTitle {
+  max-width: 6rem;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-ink);
+}
+
+.stampCaption {
+  max-width: 6rem;
+  overflow: hidden;
+  font-size: 0.625rem;
+  color: var(--color-inkLight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2);
+  width: 100%;
+  margin-top: var(--spacing-2);
+}
+
+.bookLink {
+  font-size: var(--font-size-sm);
+  color: var(--color-product);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/*
+ * 1つ獲得したときの文字。メダルが着地してから1行ずつ下から出す。
+ * 遅れは要素の animation-delay で着地の時刻に合わせる（AwardUnlockModal.tsx）。
+ */
+.stage {
+  animation: unlockTextIn 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+@keyframes unlockTextIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 次の段階までの進み具合 */
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+  width: 100%;
+  max-width: 18rem;
+  padding: var(--spacing-3);
+  border: 1px solid var(--color-cloudActive);
+  border-radius: var(--radius-md);
+  background-color: var(--color-cloud);
+  text-align: left;
+}
+
+.nextText {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+}
+
+.nextValue {
+  margin-inline: 0.15em;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-product);
+}
+
+.nextDetail {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+  text-align: right;
+}
+
+/* 最上段を獲得したとき */
+.complete {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    animation: none;
+  }
+}

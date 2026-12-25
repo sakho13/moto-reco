@@ -36,6 +36,19 @@ export type ThemeTokens = {
     /** social を背景に敷いたときの文字色 */
     socialInk: string
 
+    // アワード（バッジ）の格の金属色。ブロンズ → シルバー → ゴールド → プラチナと格上になる。
+    // 無印は金属の影の色（文字にも使う）、Light はハイライトの色
+    awardBronze: string
+    awardBronzeLight: string
+    awardSilver: string
+    awardSilverLight: string
+    awardGold: string
+    awardGoldLight: string
+    awardPlatinum: string
+    awardPlatinumLight: string
+    /** バッジの中央（エナメル）の地色 */
+    awardEnamel: string
+
     // テキスト文字色
     ink: string
     inkLight: string

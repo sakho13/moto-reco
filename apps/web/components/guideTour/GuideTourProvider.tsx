@@ -43,6 +43,15 @@ import styles from './GuideTourProvider.module.css'
 type GuideTourContextType = {
   /** ホームへ移り、使い方の案内を最初から流す */
   startReplay: () => void
+  /** 案内を表示しているか。ほかの演出（バッジの獲得など）は、表示中は出さずに待つ */
+  isTourActive: boolean
+  /**
+   * ほかの演出を表示している間、案内を始めずに待たせる
+   *
+   * @remarks
+   * 先に出ている演出を優先する。案内の表示中に呼んでも、表示中の案内は閉じない。
+   */
+  setTourBlocked: (isBlocked: boolean) => void
 }
 
 const GuideTourContext = createContext<GuideTourContextType | undefined>(
@@ -129,6 +138,13 @@ export function GuideTourProvider({ children }: { children: React.ReactNode }) {
   )
 
   const [isReplayRequested, setIsReplayRequested] = useState(false)
+  const [isTourActive, setIsTourActive] = useState(false)
+  const [isTourBlocked, setIsTourBlocked] = useState(false)
+  /**
+   * ほかの演出を表示しているか。演出側のエフェクトは同じコミットの案内の開始より
+   * 先に走るため、state の反映を待たずに参照できるよう ref にも持つ
+   */
+  const isTourBlockedRef = useRef(false)
   const tourRef = useRef<Driver | null>(null)
   /** 表示中の案内の内容。画面幅が変わったときにステップを組み立て直すのに使う */
   const tourPlanRef = useRef<GuideTourPlan | null>(null)
@@ -195,6 +211,7 @@ export function GuideTourProvider({ children }: { children: React.ReactNode }) {
           tourRef.current = null
           tourPlanRef.current = null
           setIsReplayRequested(false)
+          setIsTourActive(false)
 
           if (reason === 'done') {
             isClosedInSessionRef.current = true
@@ -215,6 +232,7 @@ export function GuideTourProvider({ children }: { children: React.ReactNode }) {
 
       tourRef.current = tour
       tourPlanRef.current = plan
+      setIsTourActive(true)
       tour.drive(startIndex)
     },
     [dismissGuideTour]
@@ -225,6 +243,7 @@ export function GuideTourProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (pathname !== HOME_PATH || tourRef.current) return
+    if (isTourBlocked || isTourBlockedRef.current) return
     if (!isProgressReady || !guideTour || !ongoingTourings) return
     if (guideTourError || ongoingTouringsError || isTouringOngoing) return
     if (progress.hasBike && activeBikeId === null) return
@@ -270,6 +289,7 @@ export function GuideTourProvider({ children }: { children: React.ReactNode }) {
     progress,
     activeBikeId,
     isReplayRequested,
+    isTourBlocked,
     layout,
     navigate,
     driveTour,
@@ -323,7 +343,15 @@ export function GuideTourProvider({ children }: { children: React.ReactNode }) {
     router.push(HOME_PATH)
   }, [router])
 
-  const value = useMemo(() => ({ startReplay }), [startReplay])
+  const setTourBlocked = useCallback((isBlocked: boolean) => {
+    isTourBlockedRef.current = isBlocked
+    setIsTourBlocked(isBlocked)
+  }, [])
+
+  const value = useMemo(
+    () => ({ startReplay, isTourActive, setTourBlocked }),
+    [startReplay, isTourActive, setTourBlocked]
+  )
 
   return (
     <GuideTourContext.Provider value={value}>

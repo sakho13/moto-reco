@@ -15,6 +15,7 @@ import { toast } from '@repo/ui/sonner'
 import { Textarea } from '@repo/ui/textarea'
 import { LocationPickerModal } from '@/components/map/LocationPickerModal'
 import { apiPost } from '@/lib/api/client'
+import { mutateAwards } from '@/lib/api/mutateAwards'
 import styles from './SpotAddForm.module.css'
 
 type SpotAddFormProps = {
@@ -114,6 +115,8 @@ export function SpotAddForm({
         `/api/v1/user-bike/bike/${bikeId}/tourings/${touringId}/spots`
       )
       toast.success(isBreak ? '休憩を追加しました' : 'スポットを追加しました')
+      // 完了したツーリングにスポットを足して寄り道のバッジを獲得していれば、獲得の演出が出る
+      await mutateAwards()
       onSuccess()
     } catch (err) {
       setError(err instanceof ApiV1Error ? err.message : 'エラーが発生しました')

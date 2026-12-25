@@ -12,6 +12,7 @@ import { toast } from '@repo/ui/sonner'
 import { ModalBase } from '@/components/common/ModalBase'
 import { trackEvent } from '@/lib/analytics'
 import { apiPost, authenticatedFetch } from '@/lib/api/client'
+import { mutateAwards } from '@/lib/api/mutateAwards'
 import { mutateActiveBikeList } from '@/lib/api/mutateHistory'
 import {
   MaintenanceLogForm,
@@ -78,6 +79,7 @@ export function MaintenanceLogRegisterModal({
         () => {}
       )
       await mutateActiveBikeList()
+      await mutateAwards()
       toast.success('メンテナンス履歴を登録しました')
       onSuccess()
     } catch (err) {

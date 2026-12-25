@@ -16,6 +16,7 @@ import {
 } from '@/components/touring/TouringForm'
 import { trackEvent } from '@/lib/analytics'
 import { apiDelete, apiPatch, authenticatedFetch } from '@/lib/api/client'
+import { mutateAwards } from '@/lib/api/mutateAwards'
 
 interface TouringEditFormProps {
   bikeId: string
@@ -90,6 +91,7 @@ export function TouringEditForm({
         `/api/v1/user-bike/bike/${bikeId}/tourings?sort-by=start-date&sort-order=desc`
       ).catch(() => {})
       await mutate(detailUrl).catch(() => {})
+      await mutateAwards()
       toast.success('更新しました')
       onSuccess('update')
     } catch (err) {
