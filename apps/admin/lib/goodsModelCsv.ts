@@ -1,14 +1,6 @@
 import { z } from 'zod'
+import { UTF8_BOM } from '@/lib/csvImport'
 import { GOODS_CATEGORY_OPTIONS } from '@/lib/goodsCategory'
-
-/** UTF-8のBOM（Excelで文字化けさせないためにテンプレートへ付与する） */
-export const UTF8_BOM = '\uFEFF'
-
-/** CSV取り込みで1回に受け付ける最大データ行数 */
-export const GOODS_MODEL_CSV_MAX_ROWS = 1000
-
-/** CSV取り込みで受け付ける最大ファイルサイズ（バイト） */
-export const GOODS_MODEL_CSV_MAX_BYTES = 1024 * 1024
 
 /** 必須列 */
 export const GOODS_MODEL_CSV_REQUIRED_COLUMNS = [

@@ -1,11 +1,8 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import type { IGoodsModelCsvImportRepository } from '@/lib/api/server/interfaces/IGoodsModelCsvImportRepository'
 import { GoodsModelCsvImportService } from '@/lib/api/server/services/GoodsModelCsvImportService'
-import {
-  buildGoodsModelCsvTemplate,
-  GOODS_MODEL_CSV_MAX_ROWS,
-  UTF8_BOM,
-} from '@/lib/goodsModelCsv'
+import { CSV_IMPORT_MAX_ROWS, UTF8_BOM } from '@/lib/csvImport'
+import { buildGoodsModelCsvTemplate } from '@/lib/goodsModelCsv'
 
 const HEADER = 'manufacturerName,modelNumber,name,category'
 
@@ -121,7 +118,7 @@ describe('GoodsModelCsvImportService', () => {
 
     test('行数が上限を超える場合はエラーにする', async () => {
       const rows = Array.from(
-        { length: GOODS_MODEL_CSV_MAX_ROWS + 1 },
+        { length: CSV_IMPORT_MAX_ROWS + 1 },
         (_, i) => `SHOEI,M-${i},name,HELMET`
       )
 
