@@ -3,8 +3,10 @@ import {
   addDaysToDateOnly,
   calculateDistanceMeters,
   calculateGeoBounds,
+  findNearbyParkingPlaces,
   type IMyUserBikeRepository,
   type IParkingPlaceRepository,
+  PARKING_DUPLICATE_RADIUS_METERS,
   ParkingFitJudgementService,
   ParkingPlaceEntity,
   ParkingPlaceReportEntity,
@@ -38,9 +40,7 @@ import { getCurrentDate } from '@repo/shared-utils'
 const SEARCH_MAX_PLACES = 100
 /** 詳細で返す報告の最大件数 */
 const DETAIL_MAX_REPORTS = 20
-/** この距離（メートル）以内に同じ種類の場所があれば、登録前に確認する */
-const DUPLICATE_RADIUS_METERS = 30
-/** この人数から通報されたら非表示にする */
+/** 運営が対応していない通報がこの人数になったら非表示にする */
 const HIDE_FLAG_COUNT = 3
 /** 報告できる訪問日の古さ（日） */
 const REPORT_MAX_AGE_DAYS = 365
@@ -294,7 +294,8 @@ export class ParkingPlaceService {
       userId,
       ...input,
     })
-    const flagCount = await this._parkingPlaceRepository.countFlags(placeId)
+    const flagCount =
+      await this._parkingPlaceRepository.countUnresolvedFlags(placeId)
     if (flagCount >= HIDE_FLAG_COUNT) {
       await this._parkingPlaceRepository.hidePlace(placeId)
     }
@@ -352,17 +353,16 @@ export class ParkingPlaceService {
 
   private async assertNoDuplicate(place: ParkingPlaceEntity): Promise<void> {
     const neighbors = await this._parkingPlaceRepository.findPlaces({
-      bounds: calculateGeoBounds(place, DUPLICATE_RADIUS_METERS),
+      bounds: calculateGeoBounds(place, PARKING_DUPLICATE_RADIUS_METERS),
       kind: place.kind,
     })
-    const candidates = neighbors
-      .map((neighbor) => ({
-        placeId: neighbor.id,
-        name: neighbor.name,
-        distanceMeters: Math.round(calculateDistanceMeters(place, neighbor)),
-      }))
-      .filter(({ distanceMeters }) => distanceMeters <= DUPLICATE_RADIUS_METERS)
-      .sort((a, b) => a.distanceMeters - b.distanceMeters)
+    const candidates = findNearbyParkingPlaces(place, neighbors).map(
+      ({ place: { id, name }, distanceMeters }) => ({
+        placeId: id,
+        name,
+        distanceMeters,
+      })
+    )
     if (candidates.length === 0) return
 
     const details: ParkingPlaceDuplicateDetails = { candidates }

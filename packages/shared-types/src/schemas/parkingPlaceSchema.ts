@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   LODGING_PARKING_LOCATIONS,
+  type LodgingParkingLocation,
   PARKING_DISPLACEMENT_LIMITS,
   PARKING_FAIL_REASONS,
   PARKING_PAYMENT_TYPES,
@@ -10,6 +11,7 @@ import {
   PARKING_ROOMINESSES,
   PARKING_SEARCH_RADIUS,
   PARKING_SURFACES,
+  type ParkingPlaceKind,
 } from '../domain/parkingPlace'
 import { requiredError } from './requiredError'
 
@@ -181,59 +183,73 @@ export type ParkingReportCreateInput = z.input<
   typeof ParkingReportCreateRequestSchema
 >
 
+const parkingPlaceFields = {
+  kind: z.enum(PARKING_PLACE_KINDS, {
+    error: requiredError('種類は必須です', '種類が正しくありません'),
+  }),
+  name: z
+    .string({ error: requiredError('名前は必須です') })
+    .trim()
+    .min(1, '名前は必須です')
+    .max(
+      PARKING_PLACE_NAME_MAX,
+      `名前は${PARKING_PLACE_NAME_MAX}文字以内で指定してください`
+    ),
+  latitude: z
+    .number({ error: requiredError('位置は必須です') })
+    .min(-90, '緯度が正しくありません')
+    .max(90, '緯度が正しくありません'),
+  longitude: z
+    .number({ error: requiredError('位置は必須です') })
+    .min(-180, '経度が正しくありません')
+    .max(180, '経度が正しくありません'),
+  address: optionalTextSchema('住所', PARKING_PLACE_ADDRESS_MAX),
+  isAllDay: optionalBooleanSchema('24時間'),
+  feeNote: optionalTextSchema('料金', PARKING_PLACE_FEE_NOTE_MAX),
+  capacity: z
+    .number({ error: '台数は数値で指定してください' })
+    .int('台数は整数で指定してください')
+    .min(1, '台数は1以上で指定してください')
+    .max(
+      PARKING_PLACE_CAPACITY_MAX,
+      `台数は${PARKING_PLACE_CAPACITY_MAX}以下で指定してください`
+    )
+    .nullable()
+    .optional()
+    .transform((value) => value ?? null),
+  lodgingParkingLocation: optionalEnumSchema(
+    '駐車場所',
+    LODGING_PARKING_LOCATIONS
+  ),
+  reservation: optionalEnumSchema('駐車の予約', PARKING_RESERVATIONS),
+}
+
+const isLodgingLocationAllowed = (data: {
+  kind: ParkingPlaceKind
+  lodgingParkingLocation: LodgingParkingLocation | null
+}): boolean => data.kind === 'LODGING' || data.lodgingParkingLocation === null
+
+const LODGING_LOCATION_ISSUE = {
+  message: '駐車場所は宿泊施設のときだけ指定できます',
+  path: ['lodgingParkingLocation'],
+}
+
+/** 場所そのものの項目（管理画面の登録・編集・CSV取り込みで使う） */
+export const ParkingPlaceFieldsSchema = z
+  .object(parkingPlaceFields)
+  .refine(isLodgingLocationAllowed, LODGING_LOCATION_ISSUE)
+export type ParkingPlaceFields = z.infer<typeof ParkingPlaceFieldsSchema>
+
 /** 駐車場・宿泊施設の登録リクエスト */
 export const ParkingPlaceCreateRequestSchema = z
   .object({
-    kind: z.enum(PARKING_PLACE_KINDS, {
-      error: requiredError('種類は必須です', '種類が正しくありません'),
-    }),
-    name: z
-      .string({ error: requiredError('名前は必須です') })
-      .trim()
-      .min(1, '名前は必須です')
-      .max(
-        PARKING_PLACE_NAME_MAX,
-        `名前は${PARKING_PLACE_NAME_MAX}文字以内で指定してください`
-      ),
-    latitude: z
-      .number({ error: requiredError('位置は必須です') })
-      .min(-90, '緯度が正しくありません')
-      .max(90, '緯度が正しくありません'),
-    longitude: z
-      .number({ error: requiredError('位置は必須です') })
-      .min(-180, '経度が正しくありません')
-      .max(180, '経度が正しくありません'),
-    address: optionalTextSchema('住所', PARKING_PLACE_ADDRESS_MAX),
-    isAllDay: optionalBooleanSchema('24時間'),
-    feeNote: optionalTextSchema('料金', PARKING_PLACE_FEE_NOTE_MAX),
-    capacity: z
-      .number({ error: '台数は数値で指定してください' })
-      .int('台数は整数で指定してください')
-      .min(1, '台数は1以上で指定してください')
-      .max(
-        PARKING_PLACE_CAPACITY_MAX,
-        `台数は${PARKING_PLACE_CAPACITY_MAX}以下で指定してください`
-      )
-      .nullable()
-      .optional()
-      .transform((value) => value ?? null),
-    lodgingParkingLocation: optionalEnumSchema(
-      '駐車場所',
-      LODGING_PARKING_LOCATIONS
-    ),
-    reservation: optionalEnumSchema('駐車の予約', PARKING_RESERVATIONS),
+    ...parkingPlaceFields,
     /** 近くに同じ種類の場所があっても登録するか */
     force: z.boolean().optional().default(false),
     /** 最初の報告（任意） */
     report: ParkingReportCreateRequestSchema.optional(),
   })
-  .refine(
-    (data) => data.kind === 'LODGING' || data.lodgingParkingLocation === null,
-    {
-      message: '駐車場所は宿泊施設のときだけ指定できます',
-      path: ['lodgingParkingLocation'],
-    }
-  )
+  .refine(isLodgingLocationAllowed, LODGING_LOCATION_ISSUE)
 export type ParkingPlaceCreateRequest = z.infer<
   typeof ParkingPlaceCreateRequestSchema
 >

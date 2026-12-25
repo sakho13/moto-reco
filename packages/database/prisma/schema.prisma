@@ -877,12 +877,13 @@ model TParkingPlaceReport {
 
 // 場所への通報（1人1件まで）
 model TParkingPlaceFlag {
-  id        String                 @id @default(cuid(2))
-  placeId   String                 @map("place_id")
-  userId    String                 @map("user_id")
-  reason    ParkingPlaceFlagReason @map("reason")
-  note      String?                @map("note") @db.VarChar(200)
-  createdAt DateTime               @default(now()) @map("created_at") @db.Timestamptz
+  id         String                 @id @default(cuid(2))
+  placeId    String                 @map("place_id")
+  userId     String                 @map("user_id")
+  reason     ParkingPlaceFlagReason @map("reason")
+  note       String?                @map("note") @db.VarChar(200)
+  resolvedAt DateTime?              @map("resolved_at") @db.Timestamptz // 運営が対応した日時（未対応なら null）
+  createdAt  DateTime               @default(now()) @map("created_at") @db.Timestamptz
 
   place MParkingPlace @relation(fields: [placeId], references: [id], onDelete: Cascade)
   user  MUser         @relation(fields: [userId], references: [id], onDelete: Cascade)

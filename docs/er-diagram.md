@@ -391,6 +391,7 @@ erDiagram
     string userId FK "placeIdと合わせて一意"
     ParkingPlaceFlagReason reason
     string note
+    datetime resolvedAt "運営が対応した日時"
     datetime createdAt
   }
 

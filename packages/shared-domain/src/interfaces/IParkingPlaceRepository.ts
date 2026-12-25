@@ -69,7 +69,8 @@ export interface IParkingPlaceRepository {
     reason: ParkingPlaceFlagReason
     note: string | null
   }): Promise<void>
-  countFlags(placeId: ParkingPlaceId): Promise<number>
+  /** 運営が対応していない通報の件数 */
+  countUnresolvedFlags(placeId: ParkingPlaceId): Promise<number>
   hidePlace(placeId: ParkingPlaceId): Promise<void>
 
   /** ユーザーの行をロックし、件数の確認から登録までを直列にする（トランザクション内で呼ぶ） */

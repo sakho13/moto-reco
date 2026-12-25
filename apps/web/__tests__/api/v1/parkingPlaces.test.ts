@@ -499,6 +499,33 @@ describe('Parking Places API Endpoints', () => {
       expect((await request(token, `/${placeId}`)).status).toBe(404)
       expect((await report(placeId)).status).toBe(404)
     })
+
+    test('運営が対応した通報は数えず、公開に戻した直後の1件では非表示にならない', async () => {
+      const placeId = await createPlace()
+      const others = [
+        await createTestUser(),
+        await createTestUser(),
+        await createTestUser(),
+      ]
+      await flag(placeId, token)
+      await flag(placeId, others[0]!.token)
+      await flag(placeId, others[1]!.token)
+      expect((await search()).places).toEqual([])
+
+      await prisma.tParkingPlaceFlag.updateMany({
+        where: { placeId },
+        data: { resolvedAt: new Date() },
+      })
+      await prisma.mParkingPlace.update({
+        where: { id: placeId },
+        data: { isHidden: false },
+      })
+
+      expect((await flag(placeId, others[2]!.token)).status).toBe(201)
+      expect((await search()).places).toHaveLength(1)
+      // 対応済みでも、同じ人は通報し直せない
+      expect((await flag(placeId, token)).status).toBe(409)
+    })
   })
 
   test('登録者が退会して完全に削除されても、場所は残り報告は消える', async () => {

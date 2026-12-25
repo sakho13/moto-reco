@@ -3,7 +3,7 @@ import { Prisma, prisma } from '@repo/database'
 import { requireAdmin } from '@/lib/api/auth'
 import { PrismaGoodsModelCsvImportRepository } from '@/lib/api/server/repositories/PrismaGoodsModelCsvImportRepository'
 import { GoodsModelCsvImportService } from '@/lib/api/server/services/GoodsModelCsvImportService'
-import { GOODS_MODEL_CSV_MAX_BYTES } from '@/lib/goodsModelCsv'
+import { CSV_IMPORT_MAX_BYTES } from '@/lib/csvImport'
 
 /**
  * グッズ型番をCSVで一括登録する
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   if ('error' in auth) return auth.error
 
   const contentLength = Number(request.headers.get('content-length') ?? 0)
-  if (contentLength > GOODS_MODEL_CSV_MAX_BYTES) {
+  if (contentLength > CSV_IMPORT_MAX_BYTES) {
     return NextResponse.json(
       { message: 'ファイルサイズが上限を超えています' },
       { status: 413 }

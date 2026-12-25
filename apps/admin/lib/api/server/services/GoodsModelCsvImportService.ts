@@ -1,26 +1,23 @@
-import { CsvError, parse } from 'csv-parse/sync'
+import type {
+  CsvImportError,
+  CsvImportResult,
+  CsvImportValidationResult,
+} from '@/lib/csvImport'
 import {
   GOODS_MODEL_CSV_COLUMNS,
-  GOODS_MODEL_CSV_MAX_BYTES,
-  GOODS_MODEL_CSV_MAX_ROWS,
   GOODS_MODEL_CSV_REQUIRED_COLUMNS,
   type GoodsCategoryValue,
   type GoodsModelCsvColumn,
   type GoodsModelCsvRow,
   GoodsModelCsvRowSchema,
 } from '@/lib/goodsModelCsv'
+import { readCsvRecords } from '../csv/readCsvRecords'
 import type {
   GoodsModelCreateInput,
   IGoodsModelCsvImportRepository,
 } from '../interfaces/IGoodsModelCsvImportRepository'
 
-export type GoodsModelCsvError = {
-  /** データ行番号（ヘッダー行を除いて1始まり）。ファイル全体のエラーは null */
-  row: number | null
-  /** エラー対象の列。特定の列に紐づかない場合は null */
-  column: GoodsModelCsvColumn | null
-  message: string
-}
+export type GoodsModelCsvError = CsvImportError<GoodsModelCsvColumn>
 
 export type GoodsModelCsvPreviewItem = {
   row: number
@@ -31,18 +28,15 @@ export type GoodsModelCsvPreviewItem = {
   isActive: boolean
 }
 
-export type GoodsModelCsvValidationResult = {
-  /** データ行数（ヘッダー行を除く） */
-  totalRows: number
-  /** 登録予定のグッズ型番（エラーのない行） */
-  items: GoodsModelCsvPreviewItem[]
-  errors: GoodsModelCsvError[]
-}
+export type GoodsModelCsvValidationResult = CsvImportValidationResult<
+  GoodsModelCsvPreviewItem,
+  GoodsModelCsvColumn
+>
 
-export type GoodsModelCsvImportResult = GoodsModelCsvValidationResult & {
-  /** 登録件数。エラーがあり登録しなかった場合は 0 */
-  createdCount: number
-}
+export type GoodsModelCsvImportResult = CsvImportResult<
+  GoodsModelCsvPreviewItem,
+  GoodsModelCsvColumn
+>
 
 type ValidatedRow = {
   row: number
@@ -52,12 +46,6 @@ type ValidatedRow = {
 
 const isCsvColumn = (value: string): value is GoodsModelCsvColumn =>
   (GOODS_MODEL_CSV_COLUMNS as readonly string[]).includes(value)
-
-const fileError = (message: string): GoodsModelCsvError => ({
-  row: null,
-  column: null,
-  message,
-})
 
 /**
  * 管理画面のグッズ型番CSV一括登録を扱うサービス
@@ -109,75 +97,33 @@ export class GoodsModelCsvImportService {
     result: GoodsModelCsvValidationResult
     validRows: ValidatedRow[]
   }> {
-    const empty = (errors: GoodsModelCsvError[], totalRows = 0) => ({
-      result: { totalRows, items: [], errors },
-      validRows: [],
+    const read = readCsvRecords(csv, {
+      columns: GOODS_MODEL_CSV_COLUMNS,
+      requiredColumns: GOODS_MODEL_CSV_REQUIRED_COLUMNS,
     })
-
-    if (csv.byteLength > GOODS_MODEL_CSV_MAX_BYTES) {
-      return empty([
-        fileError(
-          `ファイルサイズが上限（${GOODS_MODEL_CSV_MAX_BYTES / 1024 / 1024}MB）を超えています`
-        ),
-      ])
+    if ('messages' in read) {
+      return {
+        result: {
+          totalRows: read.totalRows,
+          items: [],
+          errors: read.messages.map((message) => ({
+            row: null,
+            column: null,
+            message,
+          })),
+        },
+        validRows: [],
+      }
     }
-
-    const text = this._decode(csv)
-    if (text === null) {
-      return empty([
-        fileError(
-          '文字コードがUTF-8ではありません。UTF-8（BOM付き可）で保存し直してください'
-        ),
-      ])
-    }
-
-    let records: string[][]
-    try {
-      records = parse(text, {
-        bom: true,
-        skip_empty_lines: true,
-        skip_records_with_empty_values: true,
-      }) as string[][]
-    } catch (e) {
-      const detail = e instanceof CsvError ? e.message : String(e)
-      return empty([fileError(`CSVの解析に失敗しました: ${detail}`)])
-    }
-
-    const [header, ...dataRecords] = records
-    if (!header) {
-      return empty([fileError('CSVが空です')])
-    }
-
-    const headerResult = this._validateHeader(header)
-    if ('errors' in headerResult) {
-      return empty(headerResult.errors, dataRecords.length)
-    }
-    const { columns } = headerResult
-
-    if (dataRecords.length === 0) {
-      return empty([fileError('データ行がありません')])
-    }
-    if (dataRecords.length > GOODS_MODEL_CSV_MAX_ROWS) {
-      return empty(
-        [
-          fileError(
-            `データ行数が上限（${GOODS_MODEL_CSV_MAX_ROWS}行）を超えています（${dataRecords.length}行）`
-          ),
-        ],
-        dataRecords.length
-      )
-    }
+    const { records } = read
 
     const errors: GoodsModelCsvError[] = []
 
     // 1. 各行の形式チェック
     const parsedRows: { row: number; data: GoodsModelCsvRow }[] = []
-    dataRecords.forEach((record, index) => {
+    records.forEach((record, index) => {
       const row = index + 1
-      const raw = Object.fromEntries(
-        columns.map((column, i) => [column, record[i] ?? ''])
-      )
-      const parsed = GoodsModelCsvRowSchema.safeParse(raw)
+      const parsed = GoodsModelCsvRowSchema.safeParse(record)
       if (parsed.success) {
         parsedRows.push({ row, data: parsed.data })
         return
@@ -269,7 +215,7 @@ export class GoodsModelCsvImportService {
 
     return {
       result: {
-        totalRows: dataRecords.length,
+        totalRows: records.length,
         items: validRows.map(({ row, data }) => ({
           row,
           manufacturerName: data.manufacturerName,
@@ -282,48 +228,5 @@ export class GoodsModelCsvImportService {
       },
       validRows,
     }
-  }
-
-  /**
-   * UTF-8としてデコードする（BOMは除去される）
-   *
-   * @returns UTF-8として不正なバイト列の場合は null
-   */
-  private _decode(csv: Uint8Array): string | null {
-    try {
-      return new TextDecoder('utf-8', { fatal: true }).decode(csv)
-    } catch {
-      return null
-    }
-  }
-
-  private _validateHeader(
-    header: string[]
-  ): { columns: GoodsModelCsvColumn[] } | { errors: GoodsModelCsvError[] } {
-    const errors: GoodsModelCsvError[] = []
-    const names = header.map((h) => h.trim())
-
-    const unknown = names.filter((n) => !isCsvColumn(n))
-    if (unknown.length > 0) {
-      errors.push(fileError(`不明な列があります: ${unknown.join(', ')}`))
-    }
-
-    const duplicated = [
-      ...new Set(names.filter((n, i) => names.indexOf(n) !== i)),
-    ]
-    if (duplicated.length > 0) {
-      errors.push(fileError(`列が重複しています: ${duplicated.join(', ')}`))
-    }
-
-    const missing = GOODS_MODEL_CSV_REQUIRED_COLUMNS.filter(
-      (c) => !names.includes(c)
-    )
-    if (missing.length > 0) {
-      errors.push(fileError(`必須列がありません: ${missing.join(', ')}`))
-    }
-
-    if (errors.length > 0) return { errors }
-    // 不明な列がないことは確認済みのため、列の並び順を保ったまま型を絞り込める
-    return { columns: names.filter(isCsvColumn) }
   }
 }
