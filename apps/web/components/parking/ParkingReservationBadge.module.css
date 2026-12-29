@@ -1,0 +1,32 @@
+.badge {
+  padding-inline: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-warningActive);
+  border: 1.5px solid var(--color-warning);
+  border-radius: var(--radius-sm);
+}
+
+.notice {
+  padding: var(--spacing-3) var(--spacing-4);
+  border: 2px solid var(--color-warning);
+  border-radius: var(--radius-md);
+}
+
+.title,
+.description {
+  margin: 0;
+}
+
+.title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-warningActive);
+}
+
+.description {
+  margin-top: var(--spacing-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+}

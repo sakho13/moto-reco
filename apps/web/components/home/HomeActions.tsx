@@ -11,6 +11,7 @@ import { FuelLogRegisterModal } from '@/components/fuel-log/FuelLogRegisterModal
 import { UnusedFeatureBadge } from '@/components/guideTour/UnusedFeatureBadge'
 import { FuelIcon } from '@/components/icons/FuelIcon'
 import { TouringIcon } from '@/components/icons/TouringIcon'
+import { NearbyParkingLink } from '@/components/parking/NearbyParkingLink'
 import { trackEvent } from '@/lib/analytics'
 import { apiPost } from '@/lib/api/client'
 import { mutateActiveBikeList } from '@/lib/api/mutateHistory'
@@ -163,6 +164,7 @@ export function HomeActions() {
         >
           バイクを登録
         </Button>
+        <NearbyParkingLink label="近くの駐車場を探す" />
       </div>
     )
   }
@@ -226,6 +228,8 @@ export function HomeActions() {
           {guestLimits.limitMessage('touring')}
         </p>
       )}
+
+      <NearbyParkingLink label="近くの駐車場を探す" />
 
       {isMileageModalOpen && (
         <div

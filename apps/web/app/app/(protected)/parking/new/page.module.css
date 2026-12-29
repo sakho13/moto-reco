@@ -1,0 +1,76 @@
+.page {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-12);
+}
+
+@media (min-width: 1024px) {
+  .page {
+    max-width: calc(var(--app-page-w) * 0.6);
+  }
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.locationHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.map {
+  height: 16rem;
+  margin-bottom: var(--spacing-2);
+  overflow: hidden;
+  border: 1.5px solid var(--color-cloudHover);
+  border-radius: var(--radius-lg);
+  /* Leaflet の内部の z-index が、ヘッダーより前に出ないようにする */
+  isolation: isolate;
+}
+
+.mapInner {
+  width: 100%;
+  height: 100%;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--spacing-3);
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-product);
+}

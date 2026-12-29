@@ -1,0 +1,125 @@
+.page {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-4);
+}
+
+@media (min-width: 1024px) {
+  .page {
+    max-width: calc(var(--app-page-w) * 0.6);
+  }
+}
+
+.map {
+  height: 10rem;
+  overflow: hidden;
+  border: 1.5px solid var(--color-cloudHover);
+  border-radius: var(--radius-lg);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--spacing-3);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.address,
+.muted {
+  margin: 0;
+  color: var(--color-inkLight);
+}
+
+.address {
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  font-size: var(--font-size-sm);
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger);
+}
+
+.lodging {
+  margin: 0;
+}
+
+.lodging dt {
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+}
+
+.lodging dd {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+.heading {
+  margin: 0 0 var(--spacing-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+
+/* スクロールしても押せるよう、下のナビゲーションのすぐ上に留める */
+.actions {
+  position: sticky;
+  bottom: calc(4rem + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-3);
+  margin-inline: calc(var(--spacing-4) * -1);
+  padding: var(--spacing-3) var(--spacing-4);
+  background-color: var(--color-background);
+  border-top: 1px solid var(--color-cloud);
+}
+
+@media (min-width: 640px) {
+  .actions {
+    bottom: 0;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+.routeLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  color: var(--color-product);
+  text-decoration: none;
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-md);
+}
+
+.routeLink:focus-visible {
+  outline: 2px solid var(--color-product);
+  outline-offset: 2px;
+}

@@ -16,6 +16,10 @@ import type {
   ApiResponseNotificationSetting,
   ApiResponseNotificationUnsubscribe,
   ApiResponseOngoingTouring,
+  ApiResponseParkingPlaceCreate,
+  ApiResponseParkingPlaceDetail,
+  ApiResponseParkingPlaceSearch,
+  ApiResponseParkingReportCreate,
   ApiResponseSpotDetail,
   ApiResponseSpotList,
   ApiResponseTouringDetail,
@@ -217,6 +221,30 @@ export type ApiEndpoints = {
   ]: {
     PATCH: SuccessResponse<ApiResponseTouringPlanSpotDetail>
     DELETE: SuccessResponse<undefined>
+  }
+} & {
+  [key: `/api/v1/parking-places?${string}`]: {
+    GET: SuccessResponse<ApiResponseParkingPlaceSearch>
+  }
+} & {
+  '/api/v1/parking-places': {
+    POST: SuccessResponse<ApiResponseParkingPlaceCreate>
+  }
+} & {
+  [key: `/api/v1/parking-places/${string}`]: {
+    GET: SuccessResponse<ApiResponseParkingPlaceDetail>
+  }
+} & {
+  [key: `/api/v1/parking-places/${string}/reports`]: {
+    POST: SuccessResponse<ApiResponseParkingReportCreate>
+  }
+} & {
+  [key: `/api/v1/parking-places/${string}/reports/${string}`]: {
+    DELETE: SuccessResponse<undefined>
+  }
+} & {
+  [key: `/api/v1/parking-places/${string}/flags`]: {
+    POST: SuccessResponse<undefined>
   }
 } & {
   '/api/v1/mcp/oauth/authorize': {

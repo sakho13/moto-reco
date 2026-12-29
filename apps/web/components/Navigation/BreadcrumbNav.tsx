@@ -155,6 +155,13 @@ function buildBreadcrumbs(
     return items
   }
 
+  if (segments[1] === 'parking') {
+    if (!segments[2]) return [{ label: '駐車場' }]
+    items.push({ label: '駐車場', href: '/app/parking' })
+    items.push({ label: segments[2] === 'new' ? '登録' : '詳細' })
+    return items
+  }
+
   return [{ label: 'ページ' }]
 }
 

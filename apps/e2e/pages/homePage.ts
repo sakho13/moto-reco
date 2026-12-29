@@ -1,4 +1,4 @@
-import { type Locator, type Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 /**
  * ホームページの Page Object Model
@@ -20,6 +20,8 @@ export class HomePage {
   readonly historySection: Locator
   readonly fuelButton: Locator
   readonly touringButton: Locator
+  readonly parkingLink: Locator
+  readonly disabledParkingButton: Locator
   readonly recordNavButton: Locator
 
   constructor(page: Page) {
@@ -30,6 +32,10 @@ export class HomePage {
     this.fuelButton = page.getByRole('button', { name: '給油を記録' })
     this.touringButton = page.getByRole('button', {
       name: 'ツーリングを開始',
+    })
+    this.parkingLink = page.getByRole('link', { name: '近くの駐車場を探す' })
+    this.disabledParkingButton = page.getByRole('button', {
+      name: '近くの駐車場を探す',
     })
     // exact: true でないと「給油を記録」ボタン（HomeActions）にも部分一致してしまう
     this.recordNavButton = page.getByRole('button', {

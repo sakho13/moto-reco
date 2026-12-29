@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest'
-import { buildGoogleMapsTwoPointUrl } from '@/lib/utils/googleMaps'
+import {
+  buildGoogleMapsDestinationUrl,
+  buildGoogleMapsTwoPointUrl,
+} from '@/lib/utils/googleMaps'
 
 const FROM = { lat: 35.681236, lng: 139.767125 }
 const TO = { lat: 35.170915, lng: 136.881537 }
@@ -38,5 +41,16 @@ describe('buildGoogleMapsTwoPointUrl', () => {
     const url = buildGoogleMapsTwoPointUrl(FROM, TO, 'MIXED')
 
     expect(url).not.toContain('avoid')
+  })
+})
+
+describe('buildGoogleMapsDestinationUrl', () => {
+  test('目的地だけを渡し、出発地を含まない', () => {
+    const url = buildGoogleMapsDestinationUrl(TO)
+
+    expect(url).toBe(
+      `https://www.google.com/maps/dir/?api=1&destination=${TO.lat},${TO.lng}`
+    )
+    expect(url).not.toContain('origin')
   })
 })

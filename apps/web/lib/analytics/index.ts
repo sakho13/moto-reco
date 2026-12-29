@@ -47,6 +47,12 @@ export type AnalyticsEventName =
   | 'guide_tour_step_view'
   | 'guide_tour_complete'
   | 'guide_tour_skip'
+  | 'parking_search'
+  | 'parking_route_open'
+  | 'parking_report_create'
+  | 'parking_place_create'
+  | 'parking_place_flag'
+  | 'parking_error'
 
 /**
  * Google Analyticsにカスタムイベントを送信する

@@ -38,6 +38,7 @@ export const ErrorCodeMap = {
   GUEST_EXPIRED: 'GUEST_EXPIRED',
   USER_QUIT: 'USER_QUIT',
   NOT_FOUND: 'NOT_FOUND',
+  CONFLICT: 'CONFLICT',
   TOO_MANY_REQUESTS: 'TOO_MANY_REQUESTS',
   SERVER_ERROR: 'SERVER_ERROR',
 } as const
@@ -54,6 +55,7 @@ export const ErrorCodeToHttpStatus = {
   GUEST_EXPIRED: 401,
   USER_QUIT: 403,
   NOT_FOUND: 404,
+  CONFLICT: 409,
   TOO_MANY_REQUESTS: 429,
   SERVER_ERROR: 500,
 } as const satisfies Record<ErrorCode, number>

@@ -1,0 +1,45 @@
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.text {
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.candidates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.candidate {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-1) var(--spacing-3);
+  padding: var(--spacing-3);
+  color: var(--color-ink);
+  text-decoration: none;
+  border: 1.5px solid var(--color-product);
+  border-radius: var(--radius-md);
+}
+
+.candidateName {
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.candidateDistance {
+  color: var(--color-inkLight);
+}
+
+.candidateAction {
+  grid-column: 1 / -1;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-product);
+}

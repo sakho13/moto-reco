@@ -1,0 +1,32 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+.reasons {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.legend {
+  padding: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+}
+
+.reason {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-height: 2.75rem;
+  border-bottom: 1px solid var(--color-cloud);
+  cursor: pointer;
+}
+
+.reason input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-product);
+}

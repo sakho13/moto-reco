@@ -35,6 +35,13 @@ erDiagram
 
     MGoodsModel ||--o{ TUserGoods : "紐付け"
 
+    MUser |o--o{ MParkingPlace : "登録した駐車場・宿泊施設"
+    MUser ||--o{ TParkingPlaceReport : "駐車の報告"
+    MUser ||--o{ TParkingPlaceFlag : "場所への通報"
+    MParkingPlace ||--o{ TParkingPlaceReport : "置けた / 置けなかった"
+    MParkingPlace ||--o{ TParkingPlaceFlag : "通報"
+    TMyBike |o--o{ TParkingPlaceReport : "乗っていた愛車"
+
     MUser {
         string id PK
         string name
@@ -242,6 +249,56 @@ erDiagram
         datetime createdAt
     }
 
+    MParkingPlace {
+        string id PK
+        ParkingPlaceKind kind "PARKING / LODGING"
+        string name
+        string address
+        float latitude
+        float longitude
+        string createdByUserId FK "登録者。退会したらnull"
+        boolean isAllDay "24時間出し入れできるか"
+        string feeNote "料金（自由記述）"
+        int capacity "台数"
+        LodgingParkingLocation lodgingParkingLocation "宿泊施設のみ"
+        ParkingReservation reservation "登録時の駐車の予約"
+        boolean isHidden "通報が集まって非表示にしたもの"
+        datetime createdAt
+        datetime updatedAt
+        datetime deletedAt
+    }
+
+    TParkingPlaceReport {
+        string id PK
+        string placeId FK
+        string userId FK
+        string userMyBikeId FK "愛車を消したらnull"
+        float displacement "報告時の排気量"
+        boolean couldPark
+        ParkingFailReason[] failReasons "置けなかったときは1つ以上"
+        ParkingDisplacementLimit displacementLimit
+        ParkingRoominess roominess
+        boolean isCovered
+        ParkingSurface surface
+        boolean hasEntranceStep
+        ParkingPaymentType paymentType
+        boolean canGroundLock
+        boolean hasCamera
+        ParkingReservation reservation "駐車の予約"
+        string comment
+        date visitedAt "訪問日（JSTの暦日）"
+        datetime createdAt
+    }
+
+    TParkingPlaceFlag {
+        string id PK
+        string placeId FK
+        string userId FK "placeIdと合わせて一意"
+        ParkingPlaceFlagReason reason
+        string note
+        datetime createdAt
+    }
+
     MSystemApiKey {
         string id PK
         string name
@@ -326,6 +383,14 @@ erDiagram
   - `notificationId`・`emailSentAt`はメンテナンスの通知を送った記録と同じ。
 - 送った記録と通知は、admin の内部バッチ（`POST /api/internal/insurance-reminders`、毎日GitHub Actionsからメンテナンスの通知に続けて呼び出し）が作る。
 
+### 駐車場（MParkingPlace / TParkingPlaceReport / TParkingPlaceFlag）
+
+- 考え方と判定は`01_domain/parking_place.md`を参照。
+- `MParkingPlace`はユーザー全員で共有する場所。周辺検索は`(latitude, longitude)`のインデックスで四角い範囲に絞り、距離はアプリで計算する。
+- 屋根や排気量の上限などの条件は`MParkingPlace`に持たない。`TParkingPlaceReport`から読み取るたびに集計する。
+- `TParkingPlaceReport`は訪問1回につき1行。`displacement`は報告時の値を写しておき、愛車を消しても残す。
+- `TParkingPlaceFlag`は`(placeId, userId)`で一意。3人になると`MParkingPlace.isHidden`を`true`にする。
+
 ### 使い方の案内を閉じた記録（TUserGuideTourDismissal）
 
 - 使い方の案内（吹き出しツアー）を最後まで見た、またはスキップしたユーザーだけ1行を持つ。行がなければ、未使用の機能がある間はホームで案内を出す。
@@ -364,6 +429,9 @@ erDiagram
 | TUserNotificationEmailVerification | 通知メールアドレス変更時の所有確認トークン・送信レート制限の履歴 | ✅       |
 | TUserNotificationSetting | ユーザーの通知設定（設定を保存したユーザーだけ1行。行がなければ既定値） | ✅       |
 | TNotification    | ユーザー個別のアプリ内通知（ベル・通知一覧に出す）       | ✅       |
+| MParkingPlace    | ユーザー全員で共有する駐車場・宿泊施設                   | ✅       |
+| TParkingPlaceReport | 場所に「置けた / 置けなかった」の報告（訪問1回につき1行） | ✅       |
+| TParkingPlaceFlag | 場所への通報（1つの場所につき1人1件）                    | ✅       |
 | MSystemApiKey    | 内部バッチAPI保護用のシステム共通APIキーを管理するマスターテーブル | ✅       |
 
 ### 未定義テーブル（実装予定）

@@ -1,0 +1,110 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.target {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--spacing-3);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.placeName {
+  overflow-wrap: anywhere;
+}
+
+.bike {
+  color: var(--color-inkLight);
+}
+
+.results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-3);
+}
+
+/* 炎天下・グローブでも押し間違えないよう、通常のボタンより大きくする */
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-1);
+  min-height: 5.5rem;
+  font: inherit;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  background-color: transparent;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.result:focus-visible,
+.detailToggle:focus-visible {
+  outline: 2px solid var(--color-product);
+  outline-offset: 2px;
+}
+
+.resultIcon {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ok {
+  color: var(--color-success);
+}
+
+.ng {
+  color: var(--color-danger);
+}
+
+.result[aria-pressed='true'] {
+  color: var(--color-background);
+}
+
+.ok[aria-pressed='true'] {
+  background-color: var(--color-success);
+  border-color: var(--color-success);
+}
+
+.ng[aria-pressed='true'] {
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.detailToggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0;
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+  background: none;
+  border: none;
+  border-block: 1px solid var(--color-cloud);
+  cursor: pointer;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+  text-align: center;
+}

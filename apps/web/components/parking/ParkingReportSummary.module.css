@@ -1,0 +1,16 @@
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+}
+
+.stale {
+  padding: 0 var(--spacing-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-warningActive);
+  border: 1.5px solid currentColor;
+  border-radius: var(--radius-sm);
+}
