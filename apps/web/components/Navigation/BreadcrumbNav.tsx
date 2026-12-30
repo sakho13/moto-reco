@@ -38,7 +38,7 @@ function buildBreadcrumbs(
     if (segments[3] === 'fuel-logs') {
       items.push({ label: '愛車', href: detailHref })
       items.push({
-        label: '給油履歴',
+        label: '燃費',
         href: `/app/my-bike/${bikeId}/fuel-logs`,
       })
       if (segments[4] === 'register') {
@@ -76,7 +76,7 @@ function buildBreadcrumbs(
         label: 'ツーリングプラン一覧',
         href: `/app/my-bike/${bikeId}/touring-plans`,
       })
-      // 子階層は「給油履歴 / 登録 / 編集」と同じく接頭辞を繰り返さない
+      // 子階層は「燃費 / 登録 / 編集」と同じく接頭辞を繰り返さない
       // （以前は「ツーリングプラン登録」のように親と同じ名詞を重ねていた）
       if (segments[4] === 'register') {
         items.push({ label: '登録' })
@@ -92,7 +92,7 @@ function buildBreadcrumbs(
         label: 'ツーリング一覧',
         href: `/app/my-bike/${bikeId}/tourings`,
       })
-      // 子階層は「給油履歴 / 登録 / 編集」と同じく接頭辞を繰り返さない
+      // 子階層は「燃費 / 登録 / 編集」と同じく接頭辞を繰り返さない
       // （以前は「ツーリング登録」のように親と同じ名詞を重ねていた）
       if (segments[4] === 'register') {
         items.push({ label: '登録' })

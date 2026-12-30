@@ -1,0 +1,15 @@
+.pager {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+
+.label {
+  min-width: 8.5rem;
+  text-align: center;
+  white-space: nowrap;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}

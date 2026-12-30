@@ -1,23 +1,18 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import useSWR from 'swr'
-import { ApiV1Error } from '@repo/shared-domain'
 import type {
-  ApiResponseFuelLogList,
+  ApiResponseFuelLogDetail,
   FuelLogPeriod,
-  SuccessResponse,
 } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
 import type { SelectOption } from '@repo/ui/select'
 import { Select } from '@repo/ui/select'
 import { KeywordSearchBar } from '@/components/common/KeywordSearchBar'
-import { authenticatedFetch } from '@/lib/api/client'
+import { FuelEfficiencyLedger } from '@/components/fuel-log/FuelEfficiencyLedger'
+import { useAllFuelLogs } from '@/lib/hooks/useAllFuelLogs'
 import { FUEL_LOG_PERIOD_OPTIONS } from '@/lib/statics'
-import { FuelLedgerList } from './FuelLedgerList'
 import styles from './FuelLedgerSection.module.css'
-
-const PER_SIZE = 100
 
 type SortKey = 'refueledAt' | 'mileage' | 'fuelEfficiency'
 
@@ -27,7 +22,7 @@ const SORT_ITEMS: { key: SortKey; label: string }[] = [
   { key: 'fuelEfficiency', label: '燃費' },
 ]
 
-/** 台帳自身の期間フィルタ（グラフの期間フィルタとは独立） */
+/** 台帳の期間フィルタ */
 type LedgerPeriod = FuelLogPeriod | 'all'
 
 // 「全期間」は台帳固有の選択肢のため先頭に追加し、それ以外は愛車カルテ
@@ -39,57 +34,34 @@ const PERIOD_OPTIONS: SelectOption[] = [
 
 type Props = {
   bikeId: string
+  /** 給油履歴の全件（絞り込み前） */
+  allFuelLogs: readonly ApiResponseFuelLogDetail[]
+  overallAverage: number | null
   onEdit: (fuelLogId: string) => void
 }
 
 /**
- * 給油の台帳（PC版・全件、Issue #575「05 画面案 ─ PC」）
+ * 給油の台帳（全期間）
  *
  * @remarks
- * `/app/my-bike/{id}/fuel-logs` のPC幅（1024px以上）専用の一覧。
- * カードの縦1列（`FuelLogListSection`。`components/fuel-log/` 配下のため
- * 変更していない）をやめ、罫線区切りの台帳（行）にする。モバイル/タブレット幅は
- * 従来どおり `FuelLogListSection` を表示し、本コンポーネントはCSSで
- * 非表示にする（`fuel-logs/page.module.css` の `.desktopOnly`）。
- *
- * 並べ替え（日付・ODO・燃費）はクライアント側で行う。燃費はAPIの
- * `sort-by` が対応していない（都度算出値のため）ため、日付・ODOも含めて
- * 一律クライアント側ソートに統一した。
- *
- * 期間フィルタはグラフ（`chartPeriod`）とは独立させ、台帳自身が保持する
- * （既定値は「全期間」）。1024px以上ではモバイルの `FuelLogListSection`
- * （ページングで全履歴に到達できる）が非表示になり本コンポーネントだけが
- * 台帳を提供するため、グラフの期間（最長1年）と共有すると1年以上前の
- * 給油履歴にPC版から到達できなくなる不具合があった。既存の給油履歴一覧APIの
- * `period` パラメータをそのまま使い（`all` の場合は付与しない）、新しいAPIは
- * 追加していない。
+ * キーワードと期間の絞り込みは給油履歴一覧APIで、並べ替えはクライアント側で行う
+ * （燃費は都度算出する値のため、APIの `sort-by` が対応していない）。
  */
-export function FuelLedgerSection({ bikeId, onEdit }: Props) {
+export function FuelLedgerSection({
+  bikeId,
+  allFuelLogs,
+  overallAverage,
+  onEdit,
+}: Props) {
   const [sortBy, setSortBy] = useState<SortKey>('refueledAt')
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc')
   const [keyword, setKeyword] = useState('')
   const [period, setPeriod] = useState<LedgerPeriod>('all')
 
-  const { data, isLoading, error } = useSWR(
-    bikeId
-      ? `/api/v1/user-bike/bike/${bikeId}/fuel-logs?sort-by=refueled-at&sort-order=desc&per-size=${PER_SIZE}${
-          period === 'all' ? '' : `&period=${period}`
-        }${keyword ? `&keyword=${encodeURIComponent(keyword)}` : ''}`
-      : null,
-    async (url: string) => {
-      const response = await authenticatedFetch(url, { method: 'GET' })
-      if (!response.ok) {
-        const errorData = await response.json()
-        throw new ApiV1Error(
-          errorData.errorCode || 'SERVER_ERROR',
-          errorData.message || '給油履歴の取得に失敗しました'
-        )
-      }
-      const json =
-        (await response.json()) as SuccessResponse<ApiResponseFuelLogList>
-      return json.data
-    }
-  )
+  const { data, isLoading, error } = useAllFuelLogs(bikeId, {
+    period: period === 'all' ? undefined : period,
+    keyword,
+  })
 
   const sorted = useMemo(() => {
     const logs = data ?? []
@@ -165,16 +137,23 @@ export function FuelLedgerSection({ bikeId, onEdit }: Props) {
         </div>
       </div>
 
-      {isLoading ? (
+      {isLoading && !data ? (
         <p className={styles.loading}>読み込み中...</p>
       ) : error ? (
         <p className={styles.loading}>給油履歴の取得に失敗しました</p>
+      ) : sorted.length === 0 ? (
+        <p className={styles.loading}>該当する給油履歴が見つかりませんでした</p>
       ) : (
-        <FuelLedgerList
-          fuelLogs={sorted}
-          onSelect={onEdit}
-          emptyMessage="該当する給油履歴が見つかりませんでした"
-        />
+        <>
+          <p className={styles.count}>{sorted.length}件</p>
+          <FuelEfficiencyLedger
+            fuelLogs={sorted}
+            allFuelLogs={allFuelLogs}
+            overallAverage={overallAverage}
+            showYearAndOdometer
+            onEdit={onEdit}
+          />
+        </>
       )}
     </section>
   )
