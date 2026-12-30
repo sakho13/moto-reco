@@ -2,8 +2,20 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { GOOGLE_QA_FORM_URL } from '@/lib/statics'
+import { APP_NAME, GOOGLE_QA_FORM_URL } from '@/lib/statics'
 import styles from './Footer.module.css'
+
+const FOOTER_LINKS = [
+  { href: '/about', label: 'このアプリについて' },
+  { href: '/blog', label: 'ブログ' },
+  { href: '/moped-test', label: '原付免許試験の練習問題' },
+  { href: '/faq', label: 'よくある質問' },
+  { href: '/pricing', label: '料金プラン' },
+  { href: '/docs/mcp', label: 'MCP セットアップ' },
+  { href: '/release-note', label: 'リリースノート' },
+  { href: '/contact', label: '運営者情報・お問い合わせ' },
+  { href: '/privacy-policy', label: 'プライバシーポリシー' },
+] as const
 
 export function Footer() {
   const pathname = usePathname()
@@ -14,29 +26,11 @@ export function Footer() {
 
   return (
     <footer className={styles.footer}>
-      <div>
-        <p>moto-reco Documentation</p>
-        <span>プロダクトの詳細は随時更新されます。</span>
-      </div>
-      <div className="flex flex-col md:flex-row gap-2 md:gap-4 items-center">
-        <Link
-          href="/privacy-policy"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="プライバシーポリシーを新しいタブで開く"
-        >
-          プライバシーポリシー
-        </Link>
-
-        <Link
-          href="/contact"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="運営者情報・お問い合わせを新しいタブで開く"
-        >
-          運営者情報・お問い合わせ
-        </Link>
-
+      <div className={styles.about}>
+        <p className={styles.siteName}>{APP_NAME}</p>
+        <p>
+          バイクの給油・メンテナンス・ツーリングを記録するWebアプリと、バイクに乗る人に向けた記事を公開しています。
+        </p>
         <Link
           href={GOOGLE_QA_FORM_URL}
           target="_blank"
@@ -47,6 +41,17 @@ export function Footer() {
           ご意見・ご要望はこちら
         </Link>
       </div>
+      <nav aria-label="フッターナビゲーション">
+        <ul className={styles.linkList}>
+          {FOOTER_LINKS.map((link) => (
+            <li key={link.href}>
+              <Link href={link.href} className={styles.link}>
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </footer>
   )
 }
