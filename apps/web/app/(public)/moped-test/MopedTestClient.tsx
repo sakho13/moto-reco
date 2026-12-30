@@ -79,44 +79,22 @@ function loadHistory(): TestSession[] {
   return []
 }
 
-export function MopedTestClient() {
-  const [questionSet, setQuestionSet] =
-    useState<ApiResponseMopedTestQuestionSet | null>(null)
+type Props = {
+  questionSet: ApiResponseMopedTestQuestionSet
+}
+
+export function MopedTestClient({ questionSet }: Props) {
   const [answers, setAnswers] = useState<AnswerMap>({})
   const [submitted, setSubmitted] = useState(false)
   const [score, setScore] = useState(0)
   const [history, setHistory] = useState<TestSession[]>([])
   const [showHistory, setShowHistory] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   useEffect(() => {
-    const fetchQuestions = async () => {
-      try {
-        const response = await fetch('/api/v1/public/moped-test/questions')
-        if (!response.ok) {
-          throw new Error('問題データの取得に失敗しました。')
-        }
-        const json = await response.json()
-        setQuestionSet(json.data)
-      } catch (error) {
-        setErrorMessage(
-          error instanceof Error
-            ? error.message
-            : '不明なエラーが発生しました。'
-        )
-      } finally {
-        setLoading(false)
-      }
-    }
-
     setHistory(loadHistory())
-    fetchQuestions()
   }, [])
 
   const onComplete = (finalAnswers: AnswerMap) => {
-    if (!questionSet) return
-
     const finalScore = calcScore(questionSet.questions, finalAnswers)
 
     const answerRecords: AnswerRecord[] = questionSet.questions.map((q) => ({
@@ -168,30 +146,14 @@ export function MopedTestClient() {
     setShowHistory((prev) => !prev)
   }
 
-  if (loading) {
-    return <div className={styles.page}>読み込み中...</div>
-  }
-
-  if (!questionSet || errorMessage) {
-    return (
-      <div className={styles.page}>
-        問題の取得に失敗しました: {errorMessage}
-      </div>
-    )
-  }
-
   const isPassed = score >= questionSet.passScore
   const lastSession = history[0] ?? null
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <h1>{questionSet.title}</h1>
+    <section className={styles.quiz} aria-label="練習問題">
+      <div className={styles.quizStatus}>
         <p>
           全{questionSet.questionCount}問・合格ライン {questionSet.passScore}点
-        </p>
-        <p className={styles.version}>
-          データバージョン: {questionSet.version}
         </p>
         {lastSession && (
           <p className={styles.lastResult}>
@@ -210,7 +172,7 @@ export function MopedTestClient() {
             {showHistory ? '履歴を閉じる' : `履歴を見る（${history.length}件）`}
           </Button>
         )}
-      </header>
+      </div>
 
       {showHistory && (
         <HistorySection history={history} onClearHistory={onClearHistory} />
@@ -286,6 +248,6 @@ export function MopedTestClient() {
           )}
         </div>
       )}
-    </main>
+    </section>
   )
 }
