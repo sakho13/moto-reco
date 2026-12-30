@@ -1,15 +1,26 @@
 .pager {
   display: flex;
   align-items: center;
-  gap: var(--spacing-3);
+  gap: var(--spacing-2);
 }
 
-.label {
-  min-width: 8.5rem;
-  text-align: center;
-  white-space: nowrap;
+.selects {
+  display: flex;
+  gap: var(--spacing-2);
+}
+
+.year {
+  width: 6rem;
+}
+
+.month {
+  width: 4.25rem;
+}
+
+.pager .select {
   font-family: var(--font-family-display);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   font-variant-numeric: tabular-nums;
+  cursor: pointer;
 }
