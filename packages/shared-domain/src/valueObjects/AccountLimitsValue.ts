@@ -50,6 +50,7 @@ const FEATURE_DENIED_MESSAGES: Record<FeatureKey, string> = {
   hostEvent: 'イベントの開催はプレミアムプランで利用できます',
   editMaintenanceSetting: '点検間隔の設定は本登録すると利用できます',
   maintenanceReminder: '通知は本登録すると利用できます',
+  award: 'バッジは本登録すると獲得できます',
 }
 
 /**

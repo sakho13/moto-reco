@@ -155,6 +155,11 @@ function buildBreadcrumbs(
     return items
   }
 
+  if (segments[1] === 'awards') {
+    items.push({ label: 'バッジコレクション' })
+    return items
+  }
+
   return [{ label: 'ページ' }]
 }
 

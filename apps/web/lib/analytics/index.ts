@@ -47,6 +47,8 @@ export type AnalyticsEventName =
   | 'guide_tour_step_view'
   | 'guide_tour_complete'
   | 'guide_tour_skip'
+  | 'award_unlock'
+  | 'award_book_view'
 
 /**
  * Google Analyticsにカスタムイベントを送信する

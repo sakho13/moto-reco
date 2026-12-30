@@ -1,5 +1,7 @@
+import { markAllAwardsAsSeen } from '../helpers/awardHelper'
 import { registerTestBike } from '../helpers/bikeHelper'
 import { registerTestFuelLog } from '../helpers/fuelLogHelper'
+import { AwardUnlockModalPage } from '../pages/awardUnlockModalPage'
 import { FuelLogRegisterSheetPage } from '../pages/fuelLogRegisterSheetPage'
 import { expect, test } from './demoFixtures'
 import { recordScene } from './recording'
@@ -13,7 +15,12 @@ const daysAgo = (days: number, hour: number): string => {
   return date.toISOString()
 }
 
-/** 125cc のバイクと、これまでの給油3回分を作る */
+/**
+ * 125cc のバイクと、これまでの給油4回分を作る
+ *
+ * @remarks
+ * 録画で付ける給油が5回目になり、バッジ「給油の手習い」を獲得する。
+ */
 async function registerFuelHistory(authToken: string): Promise<void> {
   const bikeId = await registerTestBike(authToken, {
     nickname: '相棒',
@@ -21,6 +28,14 @@ async function registerFuelHistory(authToken: string): Promise<void> {
     totalMileage: 12750,
   })
   const history = [
+    {
+      days: 38,
+      hour: 7,
+      mileage: 11950,
+      previous: 11690,
+      amount: 4.6,
+      price: 801,
+    },
     {
       days: 27,
       hour: 8,
@@ -59,7 +74,10 @@ async function registerFuelHistory(authToken: string): Promise<void> {
 
 test('給油の記録', async ({ demoPage: page, authToken }, testInfo) => {
   await registerFuelHistory(authToken)
+  // これまでの記録で付いたバッジの演出は映さない
+  await markAllAwardsAsSeen(authToken)
   const sheet = new FuelLogRegisterSheetPage(page)
+  const awardModal = new AwardUnlockModalPage(page)
   const recordButton = page
     .getByRole('navigation', { name: 'モバイルナビゲーション' })
     .getByRole('button', { name: '記録' })
@@ -95,10 +113,18 @@ test('給油の記録', async ({ demoPage: page, authToken }, testInfo) => {
     await pause(page, 700)
 
     await tapAdvance('記録')
-    await expect(page.getByText('給油を記録しました')).toBeVisible({
-      timeout: 10_000,
+    // バッジの獲得演出の表示中はトーストを隠す（`sonner-custom.css`）。
+    // 演出がすぐに出るとトーストは一度も見えないため、トーストではなく記入票が閉じるのを待つ
+    await expect(sheet.sheet).toBeHidden({ timeout: 10_000 })
+
+    // 5回目の給油で獲得したバッジの演出を、次の段階の棒が伸びきるまで見せる
+    await expect(awardModal.badge('給油の手習い')).toBeVisible({
+      timeout: 15_000,
     })
-    await expect(sheet.sheet).toBeHidden()
-    await pause(page, 2400)
+    await expect(awardModal.nextTier).toBeVisible()
+    await pause(page, 3600)
+    await awardModal.closeButton.tap()
+    await expect(awardModal.modal).toBeHidden()
+    await pause(page, 1400)
   })
 })

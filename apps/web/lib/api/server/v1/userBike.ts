@@ -36,6 +36,7 @@ import { PrismaUserBikeRepository } from '../repositories/PrismaUserBikeReposito
 import { FuelInsightService } from '../services/FuelInsightService'
 import { TouringService } from '../services/TouringService'
 import { UserBikeService } from '../services/UserBikeService'
+import { evaluateAwardsAfterRecord } from '../utils/evaluateAwardsAfterRecord'
 import { buildFuelEfficiencyMapsByBike } from '../utils/fuelEfficiencyMap'
 import userBikeFuelLogs from './userBike/fuelLogs'
 import userBikeInsurances from './userBike/insurances'
@@ -44,6 +45,14 @@ import userBikeMaintenanceSchedule from './userBike/maintenanceSchedule'
 import userBikeMaintenanceSettings from './userBike/maintenanceSettings'
 import userBikeTouringPlans from './userBike/touringPlans'
 import userBikeTourings from './userBike/tourings'
+
+/**
+ * 愛車の登録で値が変わりうるアワードの指標
+ *
+ * @remarks
+ * 登録した台数と、登録時に入れた総走行距離（オドメーター）で獲得できる。
+ */
+const BIKE_REGISTER_AWARD_CATEGORIES = ['BIKE_COUNT', 'BIKE_ODOMETER'] as const
 
 const userBike = new Hono()
 
@@ -103,6 +112,8 @@ userBike.post(
 
       return service.getMyUserBikeDetail(myUserBike.myUserBikeId, userEntity.id)
     })
+
+    await evaluateAwardsAfterRecord(userEntity, BIKE_REGISTER_AWARD_CATEGORIES)
 
     return c.json<SuccessResponse<ApiResponseUserBikeDetail>>(
       {
@@ -278,6 +289,10 @@ userBike.patch(
         totalMileage: body.totalMileage,
       })
     })
+
+    if (body.totalMileage !== undefined && body.totalMileage !== null) {
+      await evaluateAwardsAfterRecord(userEntity, ['BIKE_ODOMETER'])
+    }
 
     return c.json<SuccessResponse<ApiResponseUserBikeDetail>>({
       status: 'success',
