@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { estimateInitialFuelEfficiency } from '@repo/shared-domain/fuelLogSheet'
 import type {
   ApiResponseFuelLogDetail,
   FuelLogPeriod,
@@ -66,12 +67,16 @@ export function FuelLedgerSection({
   const sorted = useMemo(() => {
     const logs = data ?? []
     const copy = [...logs]
+    const initial = estimateInitialFuelEfficiency(allFuelLogs)
+    const getShownEfficiency = (log: ApiResponseFuelLogDetail) =>
+      log.fuelEfficiency ??
+      (log.fuelLogId === initial?.fuelLogId ? initial.fuelEfficiency : null)
 
     copy.sort((a, b) => {
       if (sortBy === 'fuelEfficiency') {
-        const av = a.fuelEfficiency
-        const bv = b.fuelEfficiency
-        // 燃費null（継ぎ足し・初回給油）は並べ替え方向によらず常に末尾へ
+        const av = getShownEfficiency(a)
+        const bv = getShownEfficiency(b)
+        // 燃費を表示できない給油（継ぎ足しなど）は並べ替え方向によらず常に末尾へ
         if (av === null && bv === null) return 0
         if (av === null) return 1
         if (bv === null) return -1
@@ -86,7 +91,7 @@ export function FuelLedgerSection({
     })
 
     return copy
-  }, [data, sortBy, sortOrder])
+  }, [data, allFuelLogs, sortBy, sortOrder])
 
   const handleSortClick = (key: SortKey) => {
     if (sortBy === key) {

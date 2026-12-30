@@ -96,6 +96,13 @@
   color: var(--color-background);
 }
 
+.estimateBar {
+  border: 1px solid var(--ledger-mark);
+  background-color: transparent;
+  line-height: 16px;
+  color: var(--color-ink);
+}
+
 .unmeasured {
   font-size: var(--font-size-xs);
   color: var(--color-inkLight);
@@ -142,13 +149,9 @@
 .row .edit {
   grid-area: edit;
   justify-self: end;
-  min-height: 2.75rem;
-  padding: 0;
-  padding-left: var(--spacing-2);
+  width: 2.75rem;
+  height: 2.75rem;
   border-color: transparent;
-  background: none;
-  text-decoration: underline;
-  white-space: nowrap;
 }
 
 .note {

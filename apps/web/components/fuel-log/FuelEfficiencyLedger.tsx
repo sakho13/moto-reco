@@ -1,7 +1,8 @@
 'use client'
 
-import { Map as MapIcon } from 'lucide-react'
+import { Map as MapIcon, Pencil } from 'lucide-react'
 import {
+  estimateInitialFuelEfficiency,
   resolveSavedFuelLogEfficiencyReason,
   SAVED_FUEL_LOG_EFFICIENCY_REASON_LABELS,
 } from '@repo/shared-domain/fuelLogSheet'
@@ -38,6 +39,7 @@ function formatDay(refueledAt: string): string {
  * @remarks
  * 棒の長さは0 km/Lを起点とし、全体平均の破線が全行を貫く。
  * 棒の縮尺は全件の最高値で決めるため、表示する月や絞り込みを変えても変わらない。
+ * 初回給油の燃費は参考値のため、縮尺には使わず、枠線だけの棒で区別する。
  */
 export function FuelEfficiencyLedger({
   fuelLogs,
@@ -49,14 +51,16 @@ export function FuelEfficiencyLedger({
   onEdit,
 }: Props) {
   const allByMileageAsc = [...allFuelLogs].sort((a, b) => a.mileage - b.mileage)
+  const initial = estimateInitialFuelEfficiency(allFuelLogs)
+  const highestEfficiency = Math.max(
+    0,
+    ...allFuelLogs.map((log) => log.fuelEfficiency ?? 0),
+    ...fuelLogs.map((log) => log.fuelEfficiency ?? 0)
+  )
   const barScale =
-    Math.max(
-      0,
-      ...allFuelLogs.map((log) => log.fuelEfficiency ?? 0),
-      ...fuelLogs.map((log) => log.fuelEfficiency ?? 0)
-    ) * BAR_SCALE_MARGIN
+    (highestEfficiency || (initial?.fuelEfficiency ?? 0)) * BAR_SCALE_MARGIN
   const toPercent = (value: number) =>
-    barScale > 0 ? (value / barScale) * 100 : 0
+    barScale > 0 ? Math.min((value / barScale) * 100, 100) : 0
   const averageLeft =
     overallAverage !== null ? `${toPercent(overallAverage)}%` : null
 
@@ -95,8 +99,16 @@ export function FuelEfficiencyLedger({
         {fuelLogs.map((log) => {
           const day = formatDay(log.refueledAt)
           const distance = Math.max(log.mileage - log.previousMileage, 0)
-          const mark = resolveMark(log.fuelLogId)
+          const isInitialEstimate =
+            log.fuelEfficiency === null && log.fuelLogId === initial?.fuelLogId
+          const fuelEfficiency = isInitialEstimate
+            ? initial.fuelEfficiency
+            : log.fuelEfficiency
+          const mark = isInitialEstimate
+            ? '初回給油'
+            : resolveMark(log.fuelLogId)
           const hasNote =
+            isInitialEstimate ||
             showYearAndOdometer ||
             log.memo !== null ||
             log.touringTitle !== null
@@ -113,10 +125,14 @@ export function FuelEfficiencyLedger({
               </time>
 
               <span className={styles.track}>
-                {log.fuelEfficiency !== null ? (
+                {fuelEfficiency !== null ? (
                   <span
-                    className={styles.bar}
-                    style={{ width: `${toPercent(log.fuelEfficiency)}%` }}
+                    className={
+                      isInitialEstimate
+                        ? `${styles.bar} ${styles.estimateBar}`
+                        : styles.bar
+                    }
+                    style={{ width: `${toPercent(fuelEfficiency)}%` }}
                   >
                     {mark}
                   </span>
@@ -125,7 +141,7 @@ export function FuelEfficiencyLedger({
                     {resolveUnmeasuredText(log)}
                   </span>
                 )}
-                {averageLeft !== null && log.fuelEfficiency !== null && (
+                {averageLeft !== null && fuelEfficiency !== null && (
                   <span
                     className={styles.averageLine}
                     style={{ left: averageLeft }}
@@ -134,7 +150,7 @@ export function FuelEfficiencyLedger({
               </span>
 
               <span className={styles.efficiency}>
-                {log.fuelEfficiency?.toFixed(1) ?? '—'}
+                {fuelEfficiency?.toFixed(1) ?? '—'}
               </span>
 
               <span className={styles.details}>
@@ -155,16 +171,17 @@ export function FuelEfficiencyLedger({
               <Button
                 type="button"
                 variant="quiet"
-                size="sm"
+                size="iconSm"
                 className={styles.edit}
-                aria-label={`${day}の給油を直す`}
+                aria-label={`${day}の給油を編集`}
                 onClick={() => onEdit(log.fuelLogId)}
               >
-                直す
+                <Pencil size={18} strokeWidth={2} aria-hidden="true" />
               </Button>
 
               {hasNote && (
                 <span className={styles.note}>
+                  {isInitialEstimate && <span>参考値（平均には含めない）</span>}
                   {showYearAndOdometer && (
                     <span>ODO {log.mileage.toLocaleString()}km</span>
                   )}

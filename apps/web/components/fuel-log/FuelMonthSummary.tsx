@@ -121,7 +121,7 @@ export function FuelMonthSummary({
         ) : (
           <p className={styles.note}>
             {average === null
-              ? '満タン給油を2回続けると燃費を計算できます'
+              ? '満タン給油を2回続けると平均を計算できます'
               : 'ほかの月の記録がたまると、いつもと比べられます'}
           </p>
         )}
