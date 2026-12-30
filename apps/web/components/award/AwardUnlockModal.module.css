@@ -89,6 +89,15 @@
   margin-top: var(--spacing-2);
 }
 
+/* Button は中身を span で包むため、文字と同じ行に並べる */
+.shareIcon {
+  display: inline-block;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-right: 0.375rem;
+  vertical-align: -0.2em;
+}
+
 .bookLink {
   font-size: var(--font-size-sm);
   color: var(--color-product);

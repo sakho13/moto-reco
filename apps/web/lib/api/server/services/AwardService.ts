@@ -1,5 +1,6 @@
 import {
   AWARD_DEFINITIONS,
+  AWARD_GRADE_LABELS,
   AWARD_TOURING_DISTANCE_MAX_PER_TOURING_KM,
   AWARD_USER_SCOPE_KEY,
   type AwardBikeSummary,
@@ -7,6 +8,7 @@ import {
   type AwardNextTier,
   type AwardStatistics,
   getAwardDefinition,
+  getAwardGrade,
   getBikeStatisticValue,
   getUserStatisticValue,
   type IAwardRepository,
@@ -21,6 +23,7 @@ import type {
   ApiResponseUnseenAwards,
   AwardCategory,
   AwardCategoryDefinition,
+  AwardGrade,
   MyUserBikeId,
   UserAwardId,
   UserId,
@@ -59,6 +62,27 @@ function compareUnseenAwards(a: UserAwardRecord, b: UserAwardRecord): number {
       AWARD_CATEGORY_ORDER.indexOf(b.category) ||
     a.tier - b.tier
   )
+}
+
+/**
+ * バッジの共有画像に載せる内容
+ */
+export type AwardShareCard = {
+  category: AwardCategory
+  tier: number
+  totalTierCount: number
+  grade: AwardGrade
+  /** 格の名前（例: ゴールド） */
+  gradeLabel: string
+  /** 指標の名前（例: 愛車総走行距離） */
+  categoryName: string
+  title: string
+  description: string
+  /** ライダーの名前。入れないときは null */
+  riderName: string | null
+  /** 愛車の名前（獲得したときの名前）。ライダーのバッジ、または入れないときは null */
+  bikeName: string | null
+  achievedAt: Date
 }
 
 type AwardContext = {
@@ -196,6 +220,57 @@ export class AwardService {
       awards: [...unseen]
         .sort(compareUnseenAwards)
         .map((a) => this._toUnlockedAward(a, context)),
+    }
+  }
+
+  /**
+   * 獲得したバッジの共有画像に載せる内容を作る
+   *
+   * @param riderName - 画像に入れるライダーの名前。入れないときは null
+   * @param includesBikeName - 愛車ごとのバッジで、愛車の名前を入れるか
+   * @returns ほかのユーザーのバッジ、または存在しないときは null
+   *
+   * @remarks
+   * 愛車の名前は、獲得したときの名前を使う（あとで名前を変えたり手放したりしても、当時の名前で出す）。
+   * 獲得したときの名前が残っていない古いバッジだけ、今の名前で補う。
+   */
+  async getShareCard(
+    userId: UserId,
+    userAwardId: UserAwardId,
+    riderName: string | null,
+    includesBikeName: boolean
+  ): Promise<AwardShareCard | null> {
+    const achieved = await this._awardRepository.findAwardsByUserId(userId)
+    const award = achieved.find((a) => a.id === userAwardId)
+    if (!award) return null
+
+    const definition = getAwardDefinition(award.category)
+    const tier = definition.tiers.find((t) => t.tier === award.tier)
+    const grade = getAwardGrade(award.tier, definition.tiers.length)
+
+    let bikeName: string | null = null
+    if (award.scope === 'MY_BIKE' && includesBikeName) {
+      bikeName = award.bikeNameSnapshot
+      if (!bikeName) {
+        const bikes = await this._awardRepository.findBikes(userId)
+        bikeName =
+          bikes.find((b) => b.myUserBikeId === award.myUserBikeId)?.bikeName ??
+          DELETED_BIKE_NAME
+      }
+    }
+
+    return {
+      category: award.category,
+      tier: award.tier,
+      totalTierCount: definition.tiers.length,
+      grade,
+      gradeLabel: AWARD_GRADE_LABELS[grade],
+      categoryName: definition.name,
+      title: tier?.title ?? definition.name,
+      description: tier?.description ?? '',
+      riderName,
+      bikeName,
+      achievedAt: award.achievedAt,
     }
   }
 
@@ -373,14 +448,12 @@ export class AwardService {
     currentValue: number | null,
     achieved: readonly UserAwardRecord[]
   ): ApiResponseAwardProgress {
-    const achievedAtByTier = new Map(
-      achieved.map((a) => [a.tier, a.achievedAt])
-    )
+    const achievedByTier = new Map(achieved.map((a) => [a.tier, a]))
     const nextTier: AwardNextTier | null =
       currentValue === null
         ? null
         : this._evaluationService.calculateNextTier(definition, currentValue, [
-            ...achievedAtByTier.keys(),
+            ...achievedByTier.keys(),
           ])
 
     return {
@@ -390,7 +463,7 @@ export class AwardService {
       unit: definition.unit,
       currentValue,
       achievedTierCount: definition.tiers.filter((t) =>
-        achievedAtByTier.has(t.tier)
+        achievedByTier.has(t.tier)
       ).length,
       totalTierCount: definition.tiers.length,
       tiers: definition.tiers.map((t) => ({
@@ -399,7 +472,9 @@ export class AwardService {
         title: t.title,
         description: t.description,
         analogy: t.analogy,
-        achievedAt: achievedAtByTier.get(t.tier)?.toISOString() ?? null,
+        achievedAt:
+          achievedByTier.get(t.tier)?.achievedAt.toISOString() ?? null,
+        userAwardId: achievedByTier.get(t.tier)?.id ?? null,
       })),
       nextTier,
     }

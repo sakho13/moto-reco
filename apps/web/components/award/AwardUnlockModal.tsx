@@ -1,13 +1,15 @@
 'use client'
 
+import { Share } from 'lucide-react'
 import Link from 'next/link'
-import type { CSSProperties } from 'react'
+import { type CSSProperties, useState } from 'react'
 import { getAwardGrade } from '@repo/shared-domain'
 import type { ApiResponseUnlockedAward, AwardGrade } from '@repo/shared-types'
 import { Button } from '@repo/ui/button'
 import { ModalBase } from '@/components/common/ModalBase'
 import { AwardBadge, AwardGradeChip } from './AwardBadge'
 import { AwardProgressBar } from './AwardProgressBar'
+import { AwardShareSheet } from './AwardShareSheet'
 import styles from './AwardUnlockModal.module.css'
 import { formatAwardTier, formatAwardValue } from './awardGrade'
 
@@ -51,8 +53,26 @@ type Props = {
  * 幅は確認ダイアログ用の `sm`（20rem）ではなく標準の `md`（28rem）にする。
  * `sm` だとタブレット・PC幅で見出しやまとめて並べたバッジの名前が途中で折り返すため。
  * スマホ幅では `layout="sheet"` で下から出るシートになり、幅の指定は効かない。
+ *
+ * 記録したときに獲得したバッジは、その場で共有できる。共有のシートに切り替え、
+ * 共有のシートを閉じたらこの演出も閉じたことにする（次の演出があれば次へ進む）。
  */
 export function AwardUnlockModal({ celebration, hasNext, onClose }: Props) {
+  const [isSharing, setIsSharing] = useState(false)
+
+  if (isSharing && celebration.kind === 'single') {
+    return (
+      <AwardShareSheet
+        target={{
+          userAwardId: celebration.award.userAwardId,
+          title: celebration.award.title,
+          scope: celebration.award.scope,
+        }}
+        onClose={onClose}
+      />
+    )
+  }
+
   const title =
     celebration.kind === 'single'
       ? 'バッジを獲得しました'
@@ -75,6 +95,18 @@ export function AwardUnlockModal({ celebration, hasNext, onClose }: Props) {
           <Button type="button" fullWidth onClick={onClose}>
             {hasNext ? '次のバッジへ' : '閉じる'}
           </Button>
+          {celebration.kind === 'single' && (
+            <Button
+              type="button"
+              variant="cloud"
+              outline
+              fullWidth
+              onClick={() => setIsSharing(true)}
+            >
+              <Share aria-hidden="true" className={styles.shareIcon} />
+              このバッジを共有する
+            </Button>
+          )}
           <Link
             href="/app/awards"
             className={styles.bookLink}

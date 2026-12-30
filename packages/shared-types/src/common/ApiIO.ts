@@ -627,6 +627,7 @@ export type ApiResponseAwardTier = {
   description: string
   analogy: string | null
   achievedAt: string | null // 獲得していなければ null
+  userAwardId: string | null // 獲得したバッジのID（共有画像の取得に使う）。獲得していなければ null
 }
 
 // 指標1つ分のアワードの進み具合

@@ -5,6 +5,7 @@ import {
 } from '../../helpers/awardHelper'
 import { registerTestBike } from '../../helpers/bikeHelper'
 import { AwardBookPage } from '../../pages/awardBookPage'
+import { AwardShareSheetPage } from '../../pages/awardShareSheetPage'
 import { AwardUnlockModalPage } from '../../pages/awardUnlockModalPage'
 import { FuelLogRegisterSheetPage } from '../../pages/fuelLogRegisterSheetPage'
 import { GuideTourPage } from '../../pages/guideTourPage'
@@ -55,6 +56,54 @@ test.describe('バッジの獲得演出', () => {
     await modal.closeButton.click()
     await expect(modal.modal).not.toBeVisible()
     // 閉じたバッジは確認済みになり、次に開いても演出は出ない
+    await expect.poll(() => fetchUnseenAwardTitles(authToken)).toEqual([])
+  })
+
+  test('獲得したバッジは、その場で画像にして共有・保存できる', async ({
+    authenticatedPage: page,
+    authToken,
+  }) => {
+    const myUserBikeId = await registerTestBike(authToken, {
+      nickname: 'バッジテストバイク',
+      totalMileage: 500,
+    })
+    await markAllAwardsAsSeen(authToken)
+
+    const sheet = new FuelLogRegisterSheetPage(page)
+    await sheet.goto(myUserBikeId)
+    await sheet.fillMainFields({ mileage: 650, amount: 5, totalPrice: 900 })
+    await sheet.submit()
+
+    const modal = new AwardUnlockModalPage(page)
+    await expect(modal.badge('初給油')).toBeVisible({ timeout: 15_000 })
+    await modal.shareButton.click()
+
+    const share = new AwardShareSheetPage(page)
+    await expect(share.title).toBeVisible()
+    await expect(modal.modal).not.toBeVisible()
+    // はじめは横長で、サーバーで描いた画像をそのまま見せる
+    await expect(share.wideOption).toHaveAttribute('aria-checked', 'true')
+    await expect(share.preview).toBeVisible({ timeout: 30_000 })
+    expect(await share.previewSize()).toEqual({ width: 1200, height: 630 })
+    // ライダーのバッジは、ライダーの名前だけを選べる
+    await expect(share.riderSwitch).toBeChecked()
+    await expect(share.bikeSwitch).toHaveCount(0)
+
+    await share.tallOption.click()
+    await expect(share.preview).toHaveAccessibleName(
+      '共有する画像のプレビュー（縦長）',
+      { timeout: 30_000 }
+    )
+    expect(await share.previewSize()).toEqual({ width: 1080, height: 1920 })
+
+    const downloadPromise = page.waitForEvent('download')
+    await share.saveButton.click()
+    const download = await downloadPromise
+    expect(download.suggestedFilename()).toBe('motoreco-badge-tall.png')
+
+    // 共有のシートを閉じると、獲得の演出も見たことになる
+    await share.closeButton.click()
+    await expect(share.sheet).not.toBeVisible()
     await expect.poll(() => fetchUnseenAwardTitles(authToken)).toEqual([])
   })
 

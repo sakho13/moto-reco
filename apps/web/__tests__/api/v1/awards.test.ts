@@ -1,14 +1,38 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { prisma } from '@repo/database'
 import type {
   ApiResponseAwardBook,
   ApiResponseUnlockedAward,
 } from '@repo/shared-types'
 import { app } from '@/lib/api/server/app'
-import { createTestUser, testAuthRequired } from '../../helpers/authHelper'
+import type { AwardShareCard } from '@/lib/api/server/services/AwardService'
+import {
+  createGuestUser,
+  createTestUser,
+  testAuthRequired,
+} from '../../helpers/authHelper'
 import { createTestUserBike, getTestBikeId } from '../../helpers/bikeHelper'
 import { createTestFuelLog } from '../../helpers/fuelLogHelper'
 import { createTestSpot, createTestTouring } from '../../helpers/touringHelper'
+
+/**
+ * 共有画像の描画はフォントを外から取り寄せるため、テストでは描かずに渡された内容を確かめる
+ */
+const { renderAwardShareImageMock } = vi.hoisted(() => ({
+  renderAwardShareImageMock: vi.fn(
+    async () =>
+      new Response(new Uint8Array([0x89, 0x50, 0x4e, 0x47]), {
+        headers: { 'Content-Type': 'image/png' },
+      })
+  ),
+}))
+vi.mock('@/lib/api/server/awardShare/renderAwardShareImage', () => ({
+  renderAwardShareImage: renderAwardShareImageMock,
+}))
+
+beforeEach(() => {
+  renderAwardShareImageMock.mockClear()
+})
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -82,6 +106,10 @@ describe('Awards API Endpoints', () => {
 
     test('POST /api/v1/awards/seen は認証が必要', async () => {
       await testAuthRequired('/api/v1/awards/seen', 'POST')
+    })
+
+    test('GET /api/v1/awards/:userAwardId/share-image は認証が必要', async () => {
+      await testAuthRequired('/api/v1/awards/award-1/share-image', 'GET')
     })
   })
 
@@ -495,6 +523,151 @@ describe('Awards API Endpoints', () => {
           0
         ) ?? 0
       expect(book.totalCount).toBe(userTotal + bikeTotal)
+    })
+  })
+
+  describe('GET /api/v1/awards/:userAwardId/share-image', () => {
+    async function getShareImage(
+      token: string,
+      userAwardId: string,
+      query = ''
+    ) {
+      return app.request(`/api/v1/awards/${userAwardId}/share-image${query}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+    }
+
+    /** 最後に描いた共有画像の内容と形 */
+    function getLastRendered(): [AwardShareCard, string] {
+      const call = renderAwardShareImageMock.mock.lastCall as unknown as
+        | [AwardShareCard, string]
+        | undefined
+      if (!call) throw new Error('共有画像を描いていません')
+      return call
+    }
+
+    /** 愛車を登録して「はじめての愛車」と「慣らし完了」を獲得したユーザー */
+    async function createUserWithBikeAwards() {
+      const user = await createInitializedUser()
+      await registerBike(user, { nickname: '共有号', totalMileage: 1200 })
+      const book = await getAwardBook(user)
+      const odometerTier = book.bikeAwards[0]?.categories
+        .find((c) => c.category === 'BIKE_ODOMETER')
+        ?.tiers.find((t) => t.tier === 1)
+      const bikeCountTier = book.userAwards
+        .find((c) => c.category === 'BIKE_COUNT')
+        ?.tiers.find((t) => t.tier === 1)
+      if (!odometerTier?.userAwardId || !bikeCountTier?.userAwardId) {
+        throw new Error('バッジを獲得していません')
+      }
+      return {
+        user,
+        odometerAwardId: odometerTier.userAwardId,
+        bikeCountAwardId: bikeCountTier.userAwardId,
+      }
+    }
+
+    test('バッジコレクションの獲得した段階に userAwardId が付き、未獲得は null になる', async () => {
+      const { user } = await createUserWithBikeAwards()
+      const book = await getAwardBook(user)
+      const fuelTiers = book.userAwards.find(
+        (c) => c.category === 'FUEL_COUNT'
+      )?.tiers
+      expect(fuelTiers?.every((t) => t.userAwardId === null)).toBe(true)
+    })
+
+    test('愛車ごとのバッジは、ライダーと獲得したときの愛車の名前を入れた横長の PNG を返す', async () => {
+      const { user, odometerAwardId } = await createUserWithBikeAwards()
+
+      const res = await getShareImage(user.token, odometerAwardId)
+
+      expect(res.status).toBe(200)
+      expect(res.headers.get('Content-Type')).toBe('image/png')
+      const [card, format] = getLastRendered()
+      expect(format).toBe('wide')
+      expect(card).toMatchObject({
+        category: 'BIKE_ODOMETER',
+        tier: 1,
+        grade: 'BRONZE',
+        bikeName: '共有号',
+      })
+      expect(card.riderName).toMatch(/^テストユーザー_/)
+    })
+
+    test('名前を入れないと選ぶと、ライダーも愛車も null で縦長に描く', async () => {
+      const { user, odometerAwardId } = await createUserWithBikeAwards()
+
+      const res = await getShareImage(
+        user.token,
+        odometerAwardId,
+        '?format=tall&rider=0&bike=0'
+      )
+
+      expect(res.status).toBe(200)
+      const [card, format] = getLastRendered()
+      expect(format).toBe('tall')
+      expect(card.riderName).toBeNull()
+      expect(card.bikeName).toBeNull()
+    })
+
+    test('ライダーのバッジには愛車の名前を入れない', async () => {
+      const { user, bikeCountAwardId } = await createUserWithBikeAwards()
+
+      const res = await getShareImage(user.token, bikeCountAwardId)
+
+      expect(res.status).toBe(200)
+      const [card] = getLastRendered()
+      expect(card.category).toBe('BIKE_COUNT')
+      expect(card.bikeName).toBeNull()
+    })
+
+    test('ゲストは仮の名前のため、ライダーの名前を入れない', async () => {
+      const guest = await createGuestUser()
+      await registerBike({ ...guest, email: '' })
+      const book = await getAwardBook({ ...guest, email: '' })
+      const userAwardId = book.userAwards
+        .find((c) => c.category === 'BIKE_COUNT')
+        ?.tiers.find((t) => t.tier === 1)?.userAwardId
+      expect(userAwardId).toBeTruthy()
+
+      const res = await getShareImage(guest.token, userAwardId ?? '')
+
+      expect(res.status).toBe(200)
+      expect(getLastRendered()[0].riderName).toBeNull()
+    })
+
+    test('ほかのユーザーのバッジは 404 を返し、描かない', async () => {
+      const { odometerAwardId } = await createUserWithBikeAwards()
+      const other = await createInitializedUser()
+
+      const res = await getShareImage(other.token, odometerAwardId)
+
+      expect(res.status).toBe(404)
+      expect(renderAwardShareImageMock).not.toHaveBeenCalled()
+    })
+
+    test('形の指定が誤っていればバリデーションエラーになる', async () => {
+      const { user, odometerAwardId } = await createUserWithBikeAwards()
+
+      const res = await getShareImage(
+        user.token,
+        odometerAwardId,
+        '?format=square'
+      )
+
+      expect(res.status).toBe(400)
+    })
+
+    test('描けなかったときは 500 を返す', async () => {
+      const { user, odometerAwardId } = await createUserWithBikeAwards()
+      renderAwardShareImageMock.mockRejectedValueOnce(
+        new Error('フォントを取得できませんでした')
+      )
+      vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+      const res = await getShareImage(user.token, odometerAwardId)
+
+      expect(res.status).toBe(500)
     })
   })
 })

@@ -16,6 +16,8 @@ export class AwardUnlockModalPage {
   readonly closeButton: Locator
   readonly nextButton: Locator
   readonly bookLink: Locator
+  /** 記録したときに獲得したバッジを共有するシートを開くボタン */
+  readonly shareButton: Locator
   /** 獲得したバッジの次の段階（あといくつで獲得できるか） */
   readonly nextTier: Locator
   /** 最上段を獲得したときの「すべて獲得しました」 */
@@ -38,6 +40,9 @@ export class AwardUnlockModalPage {
     this.nextButton = this.modal.getByRole('button', { name: '次のバッジへ' })
     this.bookLink = this.modal.getByRole('link', {
       name: 'バッジコレクションを見る',
+    })
+    this.shareButton = this.modal.getByRole('button', {
+      name: 'このバッジを共有する',
     })
     this.nextTier = page.getByTestId('award-unlock-next')
     this.completeMessage = page.getByTestId('award-unlock-complete')

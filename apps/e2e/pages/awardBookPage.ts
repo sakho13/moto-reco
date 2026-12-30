@@ -53,4 +53,12 @@ export class AwardBookPage {
       ),
     })
   }
+  /**
+   * 獲得済みのバッジを共有するシートを開くボタンを取得する
+   *
+   * @param title - バッジの名前（例: 慣らし完了）
+   */
+  shareButton(title: string): Locator {
+    return this.page.getByRole('button', { name: `「${title}」を共有する` })
+  }
 }

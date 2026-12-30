@@ -35,3 +35,29 @@ export type AwardSeenRequest = z.infer<typeof AwardSeenRequestSchema>
 export const AwardBookQuerySchema = z.object({
   myBikeId: z.string().min(1).optional(),
 })
+
+/**
+ * バッジの共有画像の形
+ *
+ * - wide: 横長（1200×630。X などのリンクの見た目）
+ * - tall: 縦長（1080×1920。ストーリー）
+ */
+export const AWARD_SHARE_IMAGE_FORMATS = ['wide', 'tall'] as const
+
+export type AwardShareImageFormat = (typeof AWARD_SHARE_IMAGE_FORMATS)[number]
+
+/** 共有画像に名前を入れるか（"1" で入れる、"0" で入れない） */
+const AwardShareImageFlagSchema = z.enum(['0', '1']).default('1')
+
+/**
+ * バッジの共有画像のクエリのバリデーションスキーマ
+ */
+export const AwardShareImageQuerySchema = z.object({
+  format: z.enum(AWARD_SHARE_IMAGE_FORMATS).default('wide'),
+  /** ライダーの名前を入れるか */
+  rider: AwardShareImageFlagSchema,
+  /** 愛車の名前を入れるか（愛車ごとのバッジのみ） */
+  bike: AwardShareImageFlagSchema,
+})
+
+export type AwardShareImageQuery = z.infer<typeof AwardShareImageQuerySchema>

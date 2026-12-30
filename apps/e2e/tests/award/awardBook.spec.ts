@@ -1,7 +1,9 @@
 import { expect, test } from '../../fixtures/authenticatedPage'
+import { markAllAwardsAsSeen } from '../../helpers/awardHelper'
 import { registerTestBike } from '../../helpers/bikeHelper'
 import { registerTestFuelLog } from '../../helpers/fuelLogHelper'
 import { AwardBookPage } from '../../pages/awardBookPage'
+import { AwardShareSheetPage } from '../../pages/awardShareSheetPage'
 import { HomePage } from '../../pages/homePage'
 
 /**
@@ -58,6 +60,48 @@ test.describe('バッジコレクション', () => {
     await expect(
       page.getByText(/あと\s*4回\s*で「給油の手習い」/)
     ).toBeVisible()
+  })
+
+  test('獲得済みのバッジから共有のシートを開き、愛車の名前を外せる', async ({
+    authenticatedPage: page,
+    authToken,
+  }) => {
+    await registerTestBike(authToken, {
+      nickname: '共有テストバイク',
+      totalMileage: 1200,
+    })
+    // 登録で獲得したバッジの演出が、共有のシートの操作に重ならないようにする
+    await markAllAwardsAsSeen(authToken)
+
+    const awardBook = new AwardBookPage(page)
+    await awardBook.goto()
+
+    // 未獲得のバッジは共有できない
+    await expect(awardBook.badge('五千キロ', false)).toBeVisible()
+    await expect(awardBook.shareButton('五千キロ')).toHaveCount(0)
+
+    await awardBook.shareButton('慣らし完了').click()
+    const share = new AwardShareSheetPage(page)
+    await expect(share.title).toBeVisible()
+    await expect(share.preview).toBeVisible({ timeout: 30_000 })
+    // 愛車ごとのバッジは、ライダーと愛車の名前を選べる
+    await expect(share.riderSwitch).toBeChecked()
+    await expect(share.bikeSwitch).toBeChecked()
+
+    // 愛車の名前を外すと、名前を入れない画像を取り直す
+    const imageRequest = page.waitForRequest(
+      (request) =>
+        request.url().includes('/share-image?') &&
+        request.url().includes('bike=0')
+    )
+    await share.bikeSwitch.uncheck()
+    await imageRequest
+    await expect(share.bikeSwitch).not.toBeChecked()
+    await expect(share.preview).toBeVisible({ timeout: 30_000 })
+
+    await share.closeButton.click()
+    await expect(share.sheet).not.toBeVisible()
+    await expect(awardBook.heading).toBeVisible()
   })
 
   test('ホームの「次のバッジ」からバッジコレクションへ移動できる', async ({

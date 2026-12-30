@@ -16,6 +16,11 @@ import {
 import type { AwardCategory, AwardGrade } from '@repo/shared-types'
 import styles from './AwardBadge.module.css'
 import { formatAwardTier } from './awardGrade'
+import {
+  getTierDotPositions,
+  MEDAL_GLINT_PATH,
+  SPROCKET_PATH,
+} from './awardMedalShape'
 
 type Props = {
   category: AwardCategory
@@ -47,51 +52,6 @@ const GRADE_CLASS_NAMES: Readonly<Record<AwardGrade, string>> = {
 
 /** 獲得の演出で、着地したメダルから飛ぶ火花の数（ゴールドはこの半分） */
 const SPARK_COUNT = 16
-
-/** スプロケットの歯の数 */
-const SPROCKET_TEETH = 16
-/** 歯先の半径 */
-const SPROCKET_OUTER_RADIUS = 49
-/** 歯元の半径 */
-const SPROCKET_ROOT_RADIUS = 43
-
-/**
- * バイクのスプロケット（歯車）の輪郭を作る
- *
- * @remarks
- * 1歯ぶんを「歯元 → 歯先の立ち上がり → 歯先 → 歯元へ下がる」の台形で刻み、
- * 中心 (50, 50) のまわりに並べる。
- */
-function buildSprocketPath(): string {
-  const pitch = (Math.PI * 2) / SPROCKET_TEETH
-  const toPoint = (radius: number, angle: number) =>
-    `${(50 + radius * Math.cos(angle)).toFixed(2)},${(50 + radius * Math.sin(angle)).toFixed(2)}`
-  const points: string[] = []
-  for (let i = 0; i < SPROCKET_TEETH; i++) {
-    const start = i * pitch - Math.PI / 2
-    points.push(toPoint(SPROCKET_ROOT_RADIUS, start))
-    points.push(toPoint(SPROCKET_OUTER_RADIUS, start + pitch * 0.18))
-    points.push(toPoint(SPROCKET_OUTER_RADIUS, start + pitch * 0.5))
-    points.push(toPoint(SPROCKET_ROOT_RADIUS, start + pitch * 0.68))
-  }
-  return `M${points.join('L')}Z`
-}
-
-const SPROCKET_PATH = buildSprocketPath()
-
-/**
- * 段階を示す粒の位置を求める（エナメルの下側に弧を描いて並べる）
- */
-function getTierDotPositions(totalTierCount: number) {
-  const spread = (Math.PI * 0.5 * (totalTierCount - 1)) / 6
-  return Array.from({ length: totalTierCount }, (_, index) => {
-    const angle =
-      Math.PI / 2 +
-      spread / 2 -
-      (totalTierCount === 1 ? 0 : (spread * index) / (totalTierCount - 1))
-    return { cx: 50 + 25 * Math.cos(angle), cy: 50 + 25 * Math.sin(angle) }
-  })
-}
 
 /**
  * バッジ（アワード1段階分）
@@ -212,7 +172,7 @@ export function AwardBadge({
             />
           ))}
 
-        <path d="M22 30 A34 34 0 0 1 44 14" className={styles.glint} />
+        <path d={MEDAL_GLINT_PATH} className={styles.glint} />
 
         {animate && achieved && (
           <g clipPath={`url(#${clipId})`}>

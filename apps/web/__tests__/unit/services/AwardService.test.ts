@@ -454,4 +454,100 @@ describe('AwardService', () => {
       expect(book.bikeAwards).toEqual([])
     })
   })
+
+  describe('getShareCard', () => {
+    const odometerAward = buildRecord({
+      id: createUserAwardId('award-odo'),
+      category: 'BIKE_ODOMETER',
+      tier: 1,
+      scope: 'MY_BIKE',
+      scopeKey: bikeId,
+      myUserBikeId: bikeId,
+      bikeNameSnapshot: '獲得したときの名前',
+    })
+
+    test('獲得したバッジの格・名前・ライダーと愛車の名前を返す', async () => {
+      repository.findAwardsByUserId.mockResolvedValue([odometerAward])
+
+      const card = await createService(repository).getShareCard(
+        userId,
+        createUserAwardId('award-odo'),
+        'ハルカ',
+        true
+      )
+
+      expect(card).toEqual({
+        category: 'BIKE_ODOMETER',
+        tier: 1,
+        totalTierCount: expect.any(Number),
+        grade: 'BRONZE',
+        gradeLabel: 'ブロンズ',
+        categoryName: '愛車総走行距離',
+        title: '慣らし完了',
+        description: '愛車のオドメーターが1,000kmに届いた',
+        riderName: 'ハルカ',
+        bikeName: '獲得したときの名前',
+        achievedAt: odometerAward.achievedAt,
+      })
+      // 獲得したときの名前があれば、今の愛車の名前は読まない
+      expect(repository.findBikes).not.toHaveBeenCalled()
+    })
+
+    test('獲得したときの名前が残っていなければ、今の愛車の名前で補う', async () => {
+      repository.findAwardsByUserId.mockResolvedValue([
+        { ...odometerAward, bikeNameSnapshot: null },
+      ])
+      repository.findBikes.mockResolvedValue([ownedBike])
+
+      const card = await createService(repository).getShareCard(
+        userId,
+        createUserAwardId('award-odo'),
+        null,
+        true
+      )
+
+      expect(card?.bikeName).toBe('相棒')
+      expect(card?.riderName).toBeNull()
+    })
+
+    test('愛車の名前を入れないときは null にする', async () => {
+      repository.findAwardsByUserId.mockResolvedValue([odometerAward])
+
+      const card = await createService(repository).getShareCard(
+        userId,
+        createUserAwardId('award-odo'),
+        'ハルカ',
+        false
+      )
+
+      expect(card?.bikeName).toBeNull()
+    })
+
+    test('ライダーのバッジには、指定があっても愛車の名前を入れない', async () => {
+      repository.findAwardsByUserId.mockResolvedValue([buildRecord({})])
+
+      const card = await createService(repository).getShareCard(
+        userId,
+        createUserAwardId('award-1'),
+        'ハルカ',
+        true
+      )
+
+      expect(card?.bikeName).toBeNull()
+      expect(card?.title).toBe('初給油')
+    })
+
+    test('本人のバッジにないIDなら null を返す', async () => {
+      repository.findAwardsByUserId.mockResolvedValue([buildRecord({})])
+
+      const card = await createService(repository).getShareCard(
+        userId,
+        createUserAwardId('someone-else'),
+        'ハルカ',
+        true
+      )
+
+      expect(card).toBeNull()
+    })
+  })
 })

@@ -128,6 +128,7 @@ const nextConfig = {
     '@repo/shared-types',
     '@repo/shared-domain',
     '@repo/database',
+    '@repo/theme',
   ],
 
   // トンネル経由でのローカルOAuth検証用（開発時のクロスオリジンアクセス許可）
