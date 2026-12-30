@@ -1,0 +1,214 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+}
+
+/* 共有する画像を紙のように置く台（アイボリーより一段濃い地で、画像の縁を見せる） */
+.preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 18.75rem;
+  padding: var(--spacing-3);
+  border-radius: var(--radius-md);
+  background: oklch(from var(--color-cloud) calc(l + 0.06) c h);
+}
+
+.previewImage {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  /* アプリの影と同じく、ぼかさない硬いオフセットの影 */
+  box-shadow: 3px 4px 0 oklch(from var(--color-ink) l c h / 0.18);
+}
+
+.previewWide {
+  aspect-ratio: 1200 / 630;
+  width: 100%;
+  height: auto;
+}
+
+.previewTall {
+  aspect-ratio: 1080 / 1920;
+  height: 100%;
+  width: auto;
+}
+
+.previewMessage {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-inkLight);
+}
+
+.previewError {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+/* 形の切り替え（2つを1本の枠に収めた切り替えスイッチ） */
+.formats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.formatOption {
+  min-height: 2.75rem;
+  padding: 0 var(--spacing-2);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-base),
+    color var(--transition-base);
+}
+
+.formatOption[aria-checked='true'] {
+  background: var(--color-ink);
+  color: var(--color-background);
+}
+
+.formatOption:focus-visible {
+  outline: 2px solid var(--color-product);
+  outline-offset: -4px;
+}
+
+.switches {
+  display: flex;
+  flex-direction: column;
+}
+
+.switchRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  min-height: 3.25rem;
+  border-bottom: 1px solid var(--color-cloud);
+  cursor: pointer;
+}
+
+.switchRow:last-child {
+  border-bottom: none;
+}
+
+.switchText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.switchLabel {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-ink);
+}
+
+.switchCaption {
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* 見た目はつまみが担い、操作と読み上げは行全体に重ねたチェックボックスが受ける */
+.switchInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switchTrack {
+  display: flex;
+  flex: none;
+  align-items: center;
+  width: 3rem;
+  height: 1.75rem;
+  padding: 0 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-cloudHover);
+  transition: background-color var(--transition-base);
+}
+
+.switchThumb {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: var(--radius-full);
+  background: var(--color-productInk);
+  transition: transform var(--transition-base);
+}
+
+.switchInput:checked + .switchTrack {
+  background: var(--color-product);
+}
+
+.switchInput:checked + .switchTrack .switchThumb {
+  transform: translateX(calc(3rem - 6px - 1.375rem));
+}
+
+.switchInput:focus-visible + .switchTrack {
+  outline: 2px solid var(--color-product);
+  outline-offset: 3px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-2);
+}
+
+/* 共有できる端末では、共有するを主に、保存を従に並べる */
+.actionsWithShare {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+/* Button は中身を span で包むため、文字と同じ行に並べる */
+.actionIcon {
+  display: inline-block;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-right: 0.375rem;
+  vertical-align: -0.2em;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+  text-align: center;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formatOption,
+  .switchTrack,
+  .switchThumb {
+    transition: none;
+  }
+}

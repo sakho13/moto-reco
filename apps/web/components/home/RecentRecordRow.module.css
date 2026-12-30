@@ -50,9 +50,7 @@
 }
 
 /*
- * 継ぎ足し給油の表示（「継ぎ足し」＋「次回に繰越」）。
- * `components/fuel-log/FuelLogItem.tsx` の `.continuationRefuel` /
- * `.continuationRefuelNote` と同じ2行構成にして表記を揃える。
+ * 継ぎ足し給油の表示（「継ぎ足し」＋「次回に繰越」の2行）。
  */
 .kpiNoteStack {
   display: flex;

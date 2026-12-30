@@ -26,7 +26,7 @@ type Props = {
  *
  * @remarks
  * 直近 {@link EXCERPT_COUNT} 件のみを表示し、「すべて見る →」で
- * `/app/my-bike/{id}/fuel-logs`（PC版の全件台帳）へ遷移する。
+ * `/app/my-bike/{id}/fuel-logs?view=all`（全期間の台帳）へ遷移する。
  * リンク文言は `components/RecentHistorySection.tsx`（ホームの記帳）と揃えている。
  * 行をクリックすると既存の `FuelLogEditModal`（`components/fuel-log/`。
  * 変更はしていない）を開いて編集できる。
@@ -59,7 +59,10 @@ export function BikeFuelLedgerExcerpt({ bikeId, period, fuelLogs }: Props) {
 
       <div className={styles.head}>
         <h2 className={styles.title}>給油の台帳</h2>
-        <Link href={`/app/my-bike/${bikeId}/fuel-logs`} className={styles.more}>
+        <Link
+          href={`/app/my-bike/${bikeId}/fuel-logs?view=all`}
+          className={styles.more}
+        >
           すべて見る →
         </Link>
       </div>

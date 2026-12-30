@@ -6,7 +6,7 @@
 
 このパッケージは以下を提供します：
 
-- **UIコンポーネント**: Button, Input, Textarea, Checkbox, Select, Label, ErrorMessage, FormField, BaseCard, ToggleSection, FuelEfficiencyChart
+- **UIコンポーネント**: Button, Input, Textarea, Checkbox, Select, Label, ErrorMessage, FormField, BaseCard, ToggleSection, FuelEfficiencyChart, MonthlyFuelEfficiencyChart
 - **テーマシステム**: `ThemeProvider` と `useTheme` フックによるテーマ管理
 - **CSS変数**: 61個のデザイントークンベースのCSS変数
 - **TypeScript対応**: 完全な型定義

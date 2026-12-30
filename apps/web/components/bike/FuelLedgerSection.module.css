@@ -14,8 +14,14 @@
 }
 
 .toolbar :global(form) {
+  flex: 0 0 100%;
   margin-bottom: 0;
-  min-width: 16rem;
+}
+
+@media (min-width: 640px) {
+  .toolbar :global(form) {
+    flex-basis: 20rem;
+  }
 }
 
 .filters {
@@ -34,6 +40,13 @@
   display: flex;
   gap: var(--spacing-1);
   flex-shrink: 0;
+}
+
+.count {
+  margin: 0;
+  text-align: right;
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
 }
 
 .loading {

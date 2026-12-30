@@ -7,6 +7,7 @@ import {
   calculateDaysAgo,
   calculateFuelEfficiencyComparison,
   calculateLiveGauges,
+  estimateInitialFuelEfficiency,
   formatFuelEfficiencyComparisonNote,
   formatIntegerDisplay,
   formatPreviousStubHeading,
@@ -413,6 +414,51 @@ describe('resolveSavedFuelLogEfficiencyReason', () => {
     expect(resolveSavedFuelLogEfficiencyReason(logs, 'b')).toBe(
       'no-previous-log'
     )
+  })
+})
+
+describe('estimateInitialFuelEfficiency', () => {
+  const initialLog = {
+    fuelLogId: 'initial',
+    mileage: 595,
+    previousMileage: 300,
+    amount: 5,
+    isFullTank: true,
+    refueledAt: '2026-02-02T03:00:00.000Z',
+  }
+  const nextLog = {
+    fuelLogId: 'next',
+    mileage: 895,
+    previousMileage: 595,
+    amount: 4.6,
+    isFullTank: true,
+    refueledAt: '2026-02-05T03:00:00.000Z',
+  }
+
+  test('並び順によらず、初回給油の記録開始時からの距離 ÷ 給油量を返す', () => {
+    expect(estimateInitialFuelEfficiency([nextLog, initialLog])).toEqual({
+      fuelLogId: 'initial',
+      fuelEfficiency: 59,
+    })
+  })
+
+  test('初回給油が継ぎ足しなら null を返す', () => {
+    expect(
+      estimateInitialFuelEfficiency([
+        { ...initialLog, isFullTank: false },
+        nextLog,
+      ])
+    ).toBeNull()
+  })
+
+  test('記録開始時から走行距離の差が無ければ null を返す', () => {
+    expect(
+      estimateInitialFuelEfficiency([{ ...initialLog, previousMileage: 595 }])
+    ).toBeNull()
+  })
+
+  test('給油履歴が無ければ null を返す', () => {
+    expect(estimateInitialFuelEfficiency([])).toBeNull()
   })
 })
 

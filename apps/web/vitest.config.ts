@@ -6,6 +6,10 @@ import { defineConfig } from 'vitest/config'
 dotenv.config({ path: path.resolve(__dirname, '../../.env.local') })
 
 export default defineConfig({
+  // tsconfig は Next.js 向けに jsx: preserve のため、テストでは JSX（共有画像の描画）をここで変換する
+  oxc: {
+    jsx: { runtime: 'automatic' },
+  },
   test: {
     globals: true,
     environment: 'node',
@@ -41,6 +45,7 @@ export default defineConfig({
         '../../packages/shared-utils/src'
       ),
       '@repo/database': path.resolve(__dirname, '../../packages/database/src'),
+      '@repo/theme': path.resolve(__dirname, '../../packages/theme/src'),
       '@repo/firebase-auth-server': path.resolve(
         __dirname,
         '../../packages/firebase-auth-server/src'

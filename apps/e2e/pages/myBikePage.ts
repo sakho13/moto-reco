@@ -116,7 +116,7 @@ export class MyBikePage {
     await this.editSubmitButton.waitFor({ state: 'detached' })
   }
 
-  /** 記録へのリンク行（例:「給油履歴」「ツーリング」「メンテナンス」）のロケーターを取得する */
+  /** 記録へのリンク行（例:「燃費」「ツーリング」「メンテナンス」）のロケーターを取得する */
   recordLink(label: string): Locator {
     return this.recordLinksSection.getByRole('link', {
       name: new RegExp(label),

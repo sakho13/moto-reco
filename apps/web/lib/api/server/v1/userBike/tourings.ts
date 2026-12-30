@@ -34,6 +34,23 @@ import { PrismaTouringPlanSpotRepository } from '../../repositories/PrismaTourin
 import { PrismaTouringRepository } from '../../repositories/PrismaTouringRepository'
 import { SpotService } from '../../services/SpotService'
 import { TouringService } from '../../services/TouringService'
+import { evaluateAwardsAfterRecord } from '../../utils/evaluateAwardsAfterRecord'
+
+/** ツーリングの記録で値が変わりうるアワードの指標 */
+const TOURING_AWARD_CATEGORIES = [
+  'TOURING_COUNT',
+  'TOURING_SPOT',
+  'TOURING_DISTANCE',
+] as const
+
+/**
+ * スポットの記録で値が変わりうるアワードの指標
+ *
+ * @remarks
+ * 数えるのは完了したツーリングのスポットだけ。走行中のスポットはツーリングを終えたときに判定される。
+ * 完了したツーリングにあとからスポットを足したり、スキップを取り消したりしたときのためにここでも判定する。
+ */
+const SPOT_AWARD_CATEGORIES = ['TOURING_SPOT'] as const
 
 const userBikeTourings = new Hono().basePath('/bike/:myUserBikeId/tourings')
 
@@ -149,6 +166,10 @@ userBikeTourings.post(
 
       return touring
     })
+
+    if (result.status === 'COMPLETED') {
+      await evaluateAwardsAfterRecord(userEntity, TOURING_AWARD_CATEGORIES)
+    }
 
     return c.json<SuccessResponse<ApiResponseTouringDetail>>(
       {
@@ -273,6 +294,10 @@ userBikeTourings.post(
 
       return touring
     })
+
+    if (body.action === 'end') {
+      await evaluateAwardsAfterRecord(userEntity, TOURING_AWARD_CATEGORIES)
+    }
 
     const status = body.action === 'start' ? 201 : 200
     const message =
@@ -418,6 +443,10 @@ userBikeTourings.patch(
       return updated
     })
 
+    if (result.status === 'COMPLETED') {
+      await evaluateAwardsAfterRecord(userEntity, TOURING_AWARD_CATEGORIES)
+    }
+
     // 更新後の紐づいている給油履歴IDを取得
     const fuelLogRecords = await prisma.tUserMyBikeFuelLog.findMany({
       where: {
@@ -526,6 +555,8 @@ userBikeTourings.post(
       departedAt: body.departedAt,
     })
 
+    await evaluateAwardsAfterRecord(userEntity, SPOT_AWARD_CATEGORIES)
+
     return c.json<SuccessResponse<ApiResponseSpotDetail>>(
       {
         status: 'success',
@@ -616,6 +647,8 @@ userBikeTourings.patch(
       departedAt: body.departedAt,
       isSkipped: body.isSkipped,
     })
+
+    await evaluateAwardsAfterRecord(userEntity, SPOT_AWARD_CATEGORIES)
 
     return c.json<SuccessResponse<ApiResponseSpotDetail>>(
       {
