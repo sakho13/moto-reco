@@ -34,6 +34,12 @@
   color: var(--color-inkLight);
 }
 
+.author {
+  color: var(--color-product);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .keywords {
   display: flex;
   flex-wrap: wrap;
