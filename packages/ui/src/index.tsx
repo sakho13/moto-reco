@@ -27,6 +27,11 @@ export type { InputProps } from './input'
 export { Input } from './input'
 export type { LabelProps } from './label'
 export { Label } from './label'
+export type {
+  MonthlyFuelEfficiencyChartItem,
+  MonthlyFuelEfficiencyChartProps,
+} from './monthlyFuelEfficiencyChart'
+export { MonthlyFuelEfficiencyChart } from './monthlyFuelEfficiencyChart'
 export type { SelectOption, SelectProps } from './select'
 export { Select } from './select'
 export { Toaster, toast } from './sonner'

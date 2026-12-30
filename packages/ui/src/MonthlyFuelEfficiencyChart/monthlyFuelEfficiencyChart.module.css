@@ -1,0 +1,169 @@
+.chart {
+  --chart-axis-w: 26px;
+  --chart-mark: color-mix(
+    in srgb,
+    var(--color-cloudActive) 62%,
+    var(--color-ink)
+  );
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  width: 100%;
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+}
+
+/* 上端の目盛りの文字がはみ出さないよう、上に半行分の余白を取る */
+.plotRow {
+  display: flex;
+  padding-top: var(--spacing-2);
+}
+
+.axis {
+  position: relative;
+  flex: 0 0 var(--chart-axis-w);
+}
+
+.tick {
+  position: absolute;
+  right: 6px;
+  transform: translateY(50%);
+  font-variant-numeric: tabular-nums;
+}
+
+.plot {
+  position: relative;
+  flex: 1;
+  height: 170px;
+  border-bottom: 1.5px solid var(--color-ink);
+}
+
+@media (min-width: 1024px) {
+  .plot {
+    height: 240px;
+  }
+}
+
+.gridLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--color-cloud);
+}
+
+.columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.column {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.column:disabled {
+  cursor: default;
+}
+
+.column:hover:not(:disabled, [aria-pressed='true']) {
+  background-color: color-mix(in srgb, var(--color-cloud) 30%, transparent);
+}
+
+.column[aria-pressed='true'] {
+  background-color: color-mix(in srgb, var(--color-cloud) 55%, transparent);
+}
+
+.column:focus-visible {
+  outline: 2px solid var(--color-product);
+  outline-offset: -2px;
+}
+
+.range {
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  margin-left: -6px;
+  border-radius: var(--radius-sm);
+  background-color: var(--chart-mark);
+}
+
+/* 地色の縁取りで、同じ色の帯から平均の線を浮かせる */
+.average {
+  position: absolute;
+  left: 50%;
+  width: 24px;
+  height: 8px;
+  transform: translate(-50%, 50%);
+  border: 2px solid var(--color-background);
+  border-radius: var(--radius-sm);
+  background-color: var(--chart-mark);
+}
+
+.column[aria-pressed='true'] .range,
+.column[aria-pressed='true'] .average {
+  background-color: var(--color-product);
+}
+
+.overallLine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1.5px dashed var(--color-ink);
+  pointer-events: none;
+}
+
+.months {
+  display: flex;
+  padding-left: var(--chart-axis-w);
+}
+
+.month {
+  flex: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.month[data-selected='true'] {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-bold);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendRange {
+  width: 8px;
+  height: 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--chart-mark);
+}
+
+.legendAverage {
+  width: 18px;
+  height: 4px;
+  border-radius: var(--radius-sm);
+  background-color: var(--chart-mark);
+}
+
+.legendOverall {
+  width: 18px;
+  border-top: 1.5px dashed var(--color-ink);
+}
