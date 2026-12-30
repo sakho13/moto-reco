@@ -113,6 +113,57 @@ describe('Awards API Endpoints', () => {
     })
   })
 
+  describe('ゲスト', () => {
+    test('愛車の登録と給油の記録はできるが、バッジは獲得しない', async () => {
+      const guest = await createGuestUser()
+      const { myUserBikeId } = await createTestUserBike(guest.token, {
+        bikeId: await getTestBikeId(),
+        totalMileage: 1200,
+      })
+      await createTestFuelLog(guest.token, myUserBikeId, {
+        refueledAt: '2026-12-01T10:00:00Z',
+        mileage: 1300,
+        amount: 5,
+        totalPrice: 900,
+      })
+
+      expect(
+        await prisma.tUserMyBikeFuelLog.count({
+          where: { userMyBikeId: myUserBikeId },
+        })
+      ).toBe(1)
+      expect(
+        await prisma.tUserAward.count({ where: { userId: guest.userId } })
+      ).toBe(0)
+      const user = await prisma.mUser.findUniqueOrThrow({
+        where: { id: guest.userId },
+      })
+      expect(user.awardsInitializedAt).toBeNull()
+    })
+
+    test.each([
+      ['GET', '/api/v1/awards', undefined],
+      ['GET', '/api/v1/awards/unseen', undefined],
+      ['POST', '/api/v1/awards/seen', { userAwardIds: ['award-1'] }],
+    ])('%s %s は 403 を返す', async (method, path, body) => {
+      const guest = await createGuestUser()
+      const res = await app.request(path, {
+        method,
+        headers: {
+          Authorization: `Bearer ${guest.token}`,
+          'Content-Type': 'application/json',
+        },
+        body: body ? JSON.stringify(body) : undefined,
+      })
+
+      expect(res.status).toBe(403)
+      expect(await res.json()).toMatchObject({
+        errorCode: 'FORBIDDEN',
+        message: 'バッジは本登録すると獲得できます',
+      })
+    })
+  })
+
   describe('記録したときの獲得', () => {
     test('はじめての給油で「初給油」を獲得し、未確認として返る', async () => {
       const user = await createInitializedUser()
@@ -621,19 +672,13 @@ describe('Awards API Endpoints', () => {
       expect(card.bikeName).toBeNull()
     })
 
-    test('ゲストは仮の名前のため、ライダーの名前を入れない', async () => {
+    test('ゲストはバッジを獲得できないため 403 を返し、描かない', async () => {
       const guest = await createGuestUser()
-      await registerBike({ ...guest, email: '' })
-      const book = await getAwardBook({ ...guest, email: '' })
-      const userAwardId = book.userAwards
-        .find((c) => c.category === 'BIKE_COUNT')
-        ?.tiers.find((t) => t.tier === 1)?.userAwardId
-      expect(userAwardId).toBeTruthy()
 
-      const res = await getShareImage(guest.token, userAwardId ?? '')
+      const res = await getShareImage(guest.token, 'award-1')
 
-      expect(res.status).toBe(200)
-      expect(getLastRendered()[0].riderName).toBeNull()
+      expect(res.status).toBe(403)
+      expect(renderAwardShareImageMock).not.toHaveBeenCalled()
     })
 
     test('ほかのユーザーのバッジは 404 を返し、描かない', async () => {

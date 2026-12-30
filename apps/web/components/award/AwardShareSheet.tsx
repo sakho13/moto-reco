@@ -46,7 +46,6 @@ const FORMAT_OPTIONS: readonly {
  * プレビューにはサーバーで描いた共有画像そのものを出す（保存・共有する画像と見た目がずれないように）。
  * 画像を渡せる端末（主にスマホ）では「共有する」で SNS などのアプリへ渡し、
  * 渡せない端末（多くの PC）では「保存」だけを出す。
- * ゲストの名前は自動で付けた仮の名前のため、ライダーの名前は選ばせない（サーバーでも入れない）。
  */
 export function AwardShareSheet({ target, onClose }: Props) {
   const [format, setFormat] = useState<AwardShareImageFormat>('wide')
@@ -60,12 +59,11 @@ export function AwardShareSheet({ target, onClose }: Props) {
     const response = await apiGet(url)
     return response.data
   })
-  const canIncludeRider = profile !== undefined && profile.role !== 'GUEST'
   const canIncludeBike = target.scope === 'MY_BIKE'
 
   const image = useAwardShareImage(target.userAwardId, {
     format,
-    includesRider: canIncludeRider && includesRider,
+    includesRider,
     includesBike: canIncludeBike && includesBike,
   })
 
@@ -155,26 +153,22 @@ export function AwardShareSheet({ target, onClose }: Props) {
           ))}
         </div>
 
-        {(canIncludeRider || canIncludeBike) && (
-          <div className={styles.switches}>
-            {canIncludeRider && (
-              <ShareSwitch
-                label="ライダーの名前を入れる"
-                caption={profile.name}
-                checked={includesRider}
-                onChange={setIncludesRider}
-              />
-            )}
-            {canIncludeBike && (
-              <ShareSwitch
-                label="愛車の名前を入れる"
-                caption="獲得したときの名前で入れます"
-                checked={includesBike}
-                onChange={setIncludesBike}
-              />
-            )}
-          </div>
-        )}
+        <div className={styles.switches}>
+          <ShareSwitch
+            label="ライダーの名前を入れる"
+            caption={profile?.name ?? ''}
+            checked={includesRider}
+            onChange={setIncludesRider}
+          />
+          {canIncludeBike && (
+            <ShareSwitch
+              label="愛車の名前を入れる"
+              caption="獲得したときの名前で入れます"
+              checked={includesBike}
+              onChange={setIncludesBike}
+            />
+          )}
+        </div>
 
         <div
           className={`${styles.actions} ${support === 'files' ? styles.actionsWithShare : ''}`}

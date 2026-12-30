@@ -34,10 +34,25 @@ export function buildAwardCelebrations(
   ]
 }
 
-function getAwardIds(celebration: AwardCelebration): string[] {
+function getAwards(celebration: AwardCelebration): ApiResponseUnlockedAward[] {
   return celebration.kind === 'single'
-    ? [celebration.award.userAwardId]
-    : celebration.awards.map((a) => a.userAwardId)
+    ? [celebration.award]
+    : celebration.awards
+}
+
+function getAwardIds(celebration: AwardCelebration): string[] {
+  return getAwards(celebration).map((a) => a.userAwardId)
+}
+
+function trackAwardUnlocks(awards: readonly ApiResponseUnlockedAward[]): void {
+  awards.forEach((award) => {
+    trackEvent('award_unlock', {
+      category: award.category,
+      scope: award.scope,
+      tier: award.tier,
+      is_retroactive: award.isRetroactive,
+    })
+  })
 }
 
 /**
@@ -46,7 +61,8 @@ function getAwardIds(celebration: AwardCelebration): string[] {
  * @remarks
  * 未確認のバッジ（`/api/v1/awards/unseen`）を購読し、あれば順番にモーダルで見せる。
  * 記録の保存後に `mutateAwards()` を呼ぶと取り直され、獲得していれば演出が出る。
- * 閉じたバッジは確認済みとして記録する。記録に失敗しても同じ画面では二度見せない。
+ * 続けて獲得したときは、残りの演出をまとめてスキップできる。
+ * 閉じたバッジとスキップしたバッジは確認済みとして記録する。記録に失敗しても同じ画面では二度見せない。
  * 使い方の案内とは重ねて出さず、先に出ている方を優先する。
  * 案内の表示中は案内が閉じてから見せ、演出の表示中は案内を待たせる。
  * `GuideTourProvider` の配下に置くこと。
@@ -80,21 +96,19 @@ export function AwardCelebrationProvider({ children }: Props) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: 同じ演出を出している間は送り直さない
   useEffect(() => {
     if (!current) return
-    const awards = current.kind === 'single' ? [current.award] : current.awards
-    awards.forEach((award) => {
-      trackEvent('award_unlock', {
-        category: award.category,
-        scope: award.scope,
-        tier: award.tier,
-        is_retroactive: award.isRetroactive,
-      })
-    })
+    trackAwardUnlocks(getAwards(current))
   }, [currentKey])
 
-  const handleClose = async () => {
-    if (!current) return
-    const ids = getAwardIds(current)
-    const isLast = celebrations.length === 1
+  /** この後に控えている演出のバッジ */
+  const remainingAwards = celebrations.slice(1).flatMap(getAwards)
+
+  /**
+   * 演出を閉じ、バッジを確認済みにする
+   *
+   * @param ids - 閉じるバッジ
+   * @param isLast - この後に演出が残らないか
+   */
+  const closeAwards = async (ids: readonly string[], isLast: boolean) => {
     setClosedIds((prev) => new Set([...prev, ...ids]))
     for (const chunk of splitAwardSeenIds(ids)) {
       await apiPost('/api/v1/awards/seen', { userAwardIds: chunk }).catch(
@@ -106,6 +120,17 @@ export function AwardCelebrationProvider({ children }: Props) {
     }
   }
 
+  const handleClose = async () => {
+    if (!current) return
+    await closeAwards(getAwardIds(current), celebrations.length === 1)
+  }
+
+  const handleSkipRemaining = async () => {
+    // 演出を見せないバッジも、獲得したことは計測に残す
+    trackAwardUnlocks(remainingAwards)
+    await closeAwards(celebrations.flatMap(getAwardIds), true)
+  }
+
   return (
     <>
       {children}
@@ -113,8 +138,9 @@ export function AwardCelebrationProvider({ children }: Props) {
         <AwardUnlockModal
           key={currentKey}
           celebration={current}
-          hasNext={celebrations.length > 1}
+          remainingCount={remainingAwards.length}
           onClose={handleClose}
+          onSkipRemaining={handleSkipRemaining}
         />
       )}
     </>

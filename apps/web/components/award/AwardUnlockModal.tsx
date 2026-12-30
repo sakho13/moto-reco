@@ -41,9 +41,11 @@ export type AwardCelebration =
 
 type Props = {
   celebration: AwardCelebration
-  /** この後にまだ演出が控えているか */
-  hasNext: boolean
+  /** この後に演出が控えているバッジの数 */
+  remainingCount: number
   onClose: () => void
+  /** 表示中の演出を閉じ、控えている演出も見せずに終える */
+  onSkipRemaining: () => void
 }
 
 /**
@@ -53,12 +55,19 @@ type Props = {
  * 幅は確認ダイアログ用の `sm`（20rem）ではなく標準の `md`（28rem）にする。
  * `sm` だとタブレット・PC幅で見出しやまとめて並べたバッジの名前が途中で折り返すため。
  * スマホ幅では `layout="sheet"` で下から出るシートになり、幅の指定は効かない。
+ * 続けて獲得したときは、残りの数を添えたスキップのボタンを出す。
  *
  * 記録したときに獲得したバッジは、その場で共有できる。共有のシートに切り替え、
  * 共有のシートを閉じたらこの演出も閉じたことにする（次の演出があれば次へ進む）。
  */
-export function AwardUnlockModal({ celebration, hasNext, onClose }: Props) {
+export function AwardUnlockModal({
+  celebration,
+  remainingCount,
+  onClose,
+  onSkipRemaining,
+}: Props) {
   const [isSharing, setIsSharing] = useState(false)
+  const hasNext = remainingCount > 0
 
   if (isSharing && celebration.kind === 'single') {
     return (
@@ -105,6 +114,11 @@ export function AwardUnlockModal({ celebration, hasNext, onClose }: Props) {
             >
               <Share aria-hidden="true" className={styles.shareIcon} />
               このバッジを共有する
+            </Button>
+          )}
+          {hasNext && (
+            <Button type="button" outline fullWidth onClick={onSkipRemaining}>
+              残り{remainingCount}個をスキップ
             </Button>
           )}
           <Link

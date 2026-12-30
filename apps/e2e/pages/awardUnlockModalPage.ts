@@ -15,6 +15,8 @@ export class AwardUnlockModalPage {
   readonly retroactiveTitle: Locator
   readonly closeButton: Locator
   readonly nextButton: Locator
+  /** 残りの演出をまとめてスキップするボタン（続けて獲得したときだけ出る） */
+  readonly skipButton: Locator
   readonly bookLink: Locator
   /** 記録したときに獲得したバッジを共有するシートを開くボタン */
   readonly shareButton: Locator
@@ -38,6 +40,9 @@ export class AwardUnlockModalPage {
       exact: true,
     })
     this.nextButton = this.modal.getByRole('button', { name: '次のバッジへ' })
+    this.skipButton = this.modal.getByRole('button', {
+      name: /^残り\d+個をスキップ$/,
+    })
     this.bookLink = this.modal.getByRole('link', {
       name: 'バッジコレクションを見る',
     })

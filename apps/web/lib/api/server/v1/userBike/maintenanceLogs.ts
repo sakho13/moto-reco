@@ -100,7 +100,7 @@ userBikeMaintenanceLogs.post(
     })
 
     if (body.updateTotalMileage) {
-      await evaluateAwardsAfterRecord(userEntity.id, ['BIKE_ODOMETER'])
+      await evaluateAwardsAfterRecord(userEntity, ['BIKE_ODOMETER'])
     }
 
     return c.json<SuccessResponse<ApiResponseMaintenanceLogDetail>>(
@@ -150,7 +150,7 @@ userBikeMaintenanceLogs.patch(
     })
 
     if (body.updateTotalMileage) {
-      await evaluateAwardsAfterRecord(userEntity.id, ['BIKE_ODOMETER'])
+      await evaluateAwardsAfterRecord(userEntity, ['BIKE_ODOMETER'])
     }
 
     return c.json<SuccessResponse<ApiResponseMaintenanceLogDetail>>(

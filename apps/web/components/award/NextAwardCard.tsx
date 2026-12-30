@@ -15,7 +15,7 @@ import styles from './NextAwardCard.module.css'
  * @remarks
  * いちばん近い目標を1つだけ見せ、「あと少し」で記録を続けたくなるようにする。
  * 愛車ごとのバッジは、選択中の愛車の分だけを候補にする。
- * 取得中・取得エラーのときは何も出さない。
+ * 取得中・取得エラーのときと、バッジを獲得できないゲストには何も出さない。
  */
 export function NextAwardCard() {
   const { activeBike } = useActiveBike()

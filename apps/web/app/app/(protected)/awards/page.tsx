@@ -1,7 +1,11 @@
 'use client'
 
 import { useEffect } from 'react'
-import { AWARD_GRADE_LABELS, getAwardGrade } from '@repo/shared-domain'
+import {
+  AccountLimitsValue,
+  AWARD_GRADE_LABELS,
+  getAwardGrade,
+} from '@repo/shared-domain'
 import {
   type ApiResponseAwardBikeGroup,
   type ApiResponseAwardBook,
@@ -13,6 +17,7 @@ import { AwardCategoryRow } from '@/components/award/AwardCategoryRow'
 import { AwardProgressBar } from '@/components/award/AwardProgressBar'
 import { trackEvent } from '@/lib/analytics'
 import { withAuth } from '@/lib/hoc/withAuth'
+import { useAuth } from '@/lib/hooks/useAuth'
 import { useAwardBook } from '@/lib/hooks/useAwards'
 import styles from './page.module.css'
 
@@ -60,13 +65,31 @@ function countAchievedByGrade(
  * @remarks
  * ライダーのバッジ（全愛車の合計で集める）と、愛車ごとのバッジを並べる。
  * 未獲得のバッジも色を抜いた影で見せ、次に何を目指せばいいかが分かるようにする。
+ * ゲストはバッジを獲得できないため、本登録の案内だけを出す。
  */
 function AwardBookPage() {
+  const { isGuest } = useAuth()
   const { data, error, isLoading } = useAwardBook()
 
   useEffect(() => {
+    if (isGuest) return
     trackEvent('award_book_view')
-  }, [])
+  }, [isGuest])
+
+  if (isGuest) {
+    return (
+      <div className={styles.page}>
+        <header className={styles.cover}>
+          <h1 className={styles.title}>バッジコレクション</h1>
+          <p className={styles.lead}>
+            {AccountLimitsValue.from('GUEST', null).featureDeniedMessage(
+              'award'
+            )}
+          </p>
+        </header>
+      </div>
+    )
+  }
 
   if (error) {
     return (
