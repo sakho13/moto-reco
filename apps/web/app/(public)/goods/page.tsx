@@ -35,6 +35,10 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/goods',
   },
+  robots: {
+    index: false,
+    follow: true,
+  },
 }
 
 function toGoodsCategory(value: string | undefined): GoodsCategory | undefined {
