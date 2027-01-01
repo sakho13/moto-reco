@@ -16,6 +16,21 @@ export const APP_NAME = 'MotoReco'
 export const OPERATOR_NAME = 'SaKho'
 
 /**
+ * 運営者の紹介のパス
+ */
+export const OPERATOR_PROFILE_PATH = '/contact#operator'
+
+/**
+ * 運営者の個人サイトのURL
+ */
+export const OPERATOR_SITE_URL = 'https://sakho.jp/'
+
+/**
+ * 運営者のGitHubアカウントのURL
+ */
+export const OPERATOR_GITHUB_URL = 'https://github.com/sakho13'
+
+/**
  * サイトURL
  */
 export const SITE_URL = 'https://moto-reco.com'

@@ -4,7 +4,9 @@ import type { ReactNode } from 'react'
 import {
   APP_NAME,
   GOOGLE_QA_FORM_URL,
+  OPERATOR_GITHUB_URL,
   OPERATOR_NAME,
+  OPERATOR_SITE_URL,
   SITE_URL,
 } from '@/lib/statics'
 import styles from './page.module.css'
@@ -92,6 +94,31 @@ export default function ContactPage() {
               </dd>
             </div>
           </dl>
+        </section>
+
+        <section
+          id="operator"
+          className={`${styles.section} ${styles.operator}`}
+          aria-labelledby="operator-heading"
+        >
+          <h2 id="operator-heading" className={styles.sectionTitle}>
+            運営者について
+          </h2>
+          <div className={styles.sectionBody}>
+            <p>
+              {OPERATOR_NAME}
+              は、普通自動二輪免許を持つ個人開発者です。{APP_NAME}
+              の開発・運営と、ブログ記事の作成を個人で行っています。
+            </p>
+            <ul className={styles.list}>
+              <li>
+                <ExternalLink href={OPERATOR_SITE_URL}>個人サイト</ExternalLink>
+              </li>
+              <li>
+                <ExternalLink href={OPERATOR_GITHUB_URL}>GitHub</ExternalLink>
+              </li>
+            </ul>
+          </div>
         </section>
 
         <section className={styles.section}>

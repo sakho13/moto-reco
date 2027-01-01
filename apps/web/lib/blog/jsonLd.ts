@@ -1,5 +1,10 @@
 import type { Blog } from '@/lib/microcms/types'
-import { APP_NAME, OPERATOR_NAME, SITE_URL } from '@/lib/statics'
+import {
+  APP_NAME,
+  OPERATOR_NAME,
+  OPERATOR_PROFILE_PATH,
+  SITE_URL,
+} from '@/lib/statics'
 
 type BlogPostingSource = Pick<
   Blog,
@@ -32,7 +37,7 @@ export function buildBlogPostingJsonLd(blog: BlogPostingSource): string {
     author: {
       '@type': 'Person',
       name: OPERATOR_NAME,
-      url: `${SITE_URL}/contact`,
+      url: `${SITE_URL}${OPERATOR_PROFILE_PATH}`,
     },
     publisher: {
       '@type': 'Organization',

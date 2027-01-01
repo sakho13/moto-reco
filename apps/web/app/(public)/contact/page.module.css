@@ -32,6 +32,10 @@
   gap: 12px;
 }
 
+.operator {
+  scroll-margin-top: 96px;
+}
+
 .sectionTitle {
   font-family: var(--font-family-display);
   font-size: 20px;

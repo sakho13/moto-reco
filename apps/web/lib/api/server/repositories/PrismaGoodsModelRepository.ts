@@ -2,7 +2,6 @@ import type { Prisma } from '@repo/database'
 import {
   GoodsModelEntity,
   type GoodsModelSearchParams,
-  type GoodsModelSitemapEntry,
   type IGoodsModelRepository,
 } from '@repo/shared-domain'
 import {
@@ -97,17 +96,5 @@ export class PrismaGoodsModelRepository
       rakutenItemId: model.rakutenItemId,
       officialUrl: model.officialUrl,
     })
-  }
-
-  async findAllForSitemap(): Promise<GoodsModelSitemapEntry[]> {
-    const models = await this.connection.mGoodsModel.findMany({
-      where: { isActive: true },
-      select: { id: true, updatedAt: true },
-    })
-
-    return models.map((model) => ({
-      id: createGoodsModelId(model.id),
-      updatedAt: model.updatedAt,
-    }))
   }
 }
