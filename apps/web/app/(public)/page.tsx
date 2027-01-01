@@ -93,7 +93,7 @@ const features: readonly Feature[] = [
     icon: Wrench,
     title: 'メンテナンス管理',
     description:
-      '作業内容・費用・写真を記録し、次回の整備タイミングをプッシュ通知でリマインド。整備履歴をいつでも確認できます。',
+      '整備した項目・実施日・走行距離を記録。点検間隔から次の時期を計算し、近づくとアプリ内のお知らせとメールで知らせます。',
     image: '/images/featureMaintenance.svg',
     link: '/about#feature-maintenance',
     color: 'orange',
@@ -244,7 +244,7 @@ export default function Home() {
               愛車の管理に必要な機能が揃っています
             </h2>
             <p className={styles.sectionDesc}>
-              日々のメンテナンスを支える4つの中核機能
+              日々のメンテナンスを支える3つの中核機能
             </p>
           </header>
 

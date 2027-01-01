@@ -10,7 +10,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./fuelLogSheet": "./src/fuelLogSheet.ts"
+    "./fuelLogSheet": "./src/fuelLogSheet.ts",
+    "./monthlyFuelEfficiency": "./src/monthlyFuelEfficiency.ts"
   },
   "devDependencies": {
     "@types/node": "catalog:",

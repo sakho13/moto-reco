@@ -50,7 +50,7 @@ export class FuelLogRegisterSheetPage {
       .and(page.locator('button[type="submit"]'))
   }
 
-  /** バイクの給油履歴ページから、給油登録シートを開く */
+  /** バイクの燃費ページから、給油登録シートを開く */
   async goto(bikeId: string): Promise<void> {
     await this.page.goto(`/app/my-bike/${bikeId}/fuel-logs`)
     await this.page.getByRole('button', { name: '給油を記録' }).click()

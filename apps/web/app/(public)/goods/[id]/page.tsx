@@ -47,6 +47,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: {
       canonical: `/goods/${id}`,
     },
+    robots: {
+      index: false,
+      follow: true,
+    },
   }
 }
 

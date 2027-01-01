@@ -27,15 +27,13 @@ test.describe('給油履歴一覧 - キーワード検索', () => {
     const fuelLogListPage = new FuelLogListPage(page)
     await fuelLogListPage.goto(myUserBikeId)
 
-    await expect(fuelLogListPage.fuelLogCard(/E2E ENEOSで給油/)).toBeVisible()
-    await expect(fuelLogListPage.fuelLogCard(/E2E 出光で給油/)).toBeVisible()
+    await expect(fuelLogListPage.fuelLogRow(/E2E ENEOSで給油/)).toBeVisible()
+    await expect(fuelLogListPage.fuelLogRow(/E2E 出光で給油/)).toBeVisible()
 
     await fuelLogListPage.searchByKeyword('ENEOS')
 
-    await expect(fuelLogListPage.fuelLogCard(/E2E ENEOSで給油/)).toBeVisible()
-    await expect(
-      fuelLogListPage.fuelLogCard(/E2E 出光で給油/)
-    ).not.toBeVisible()
+    await expect(fuelLogListPage.fuelLogRow(/E2E ENEOSで給油/)).toBeVisible()
+    await expect(fuelLogListPage.fuelLogRow(/E2E 出光で給油/)).not.toBeVisible()
   })
 
   test('該当する給油履歴がない場合は空状態メッセージが表示される', async ({
@@ -79,6 +77,6 @@ test.describe('給油履歴一覧 - キーワード検索', () => {
     await expect(fuelLogListPage.noResultMessage).toBeVisible()
 
     await fuelLogListPage.clearSearch()
-    await expect(fuelLogListPage.fuelLogCard(/E2Eクリア確認給油/)).toBeVisible()
+    await expect(fuelLogListPage.fuelLogRow(/E2Eクリア確認給油/)).toBeVisible()
   })
 })

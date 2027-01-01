@@ -1,0 +1,218 @@
+.ledger {
+  --ledger-columns: 48px minmax(0, 1fr) 48px;
+  --ledger-gap: var(--spacing-2);
+  --ledger-mark: color-mix(
+    in srgb,
+    var(--color-cloudActive) 62%,
+    var(--color-ink)
+  );
+  width: 100%;
+}
+
+.header,
+.row {
+  display: grid;
+  grid-template-columns: var(--ledger-columns);
+  column-gap: var(--ledger-gap);
+  align-items: center;
+}
+
+.header {
+  padding-bottom: var(--spacing-1);
+  border-bottom: 1px solid var(--color-ink);
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+}
+
+.headTrack {
+  position: relative;
+  height: 1.125rem;
+}
+
+.averageLabel {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-ink);
+}
+
+.headNumber {
+  text-align: right;
+}
+
+.headDetail {
+  display: none;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  grid-template-areas:
+    'date track efficiency'
+    '. details edit'
+    '. note edit';
+  padding-bottom: var(--spacing-2);
+  border-bottom: 1px solid var(--color-cloudHover);
+}
+
+.date {
+  grid-area: date;
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.year {
+  display: block;
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-tight);
+  color: var(--color-inkLight);
+}
+
+.track {
+  grid-area: track;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 38px;
+}
+
+.bar {
+  box-sizing: border-box;
+  height: 18px;
+  padding-left: 6px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background-color: var(--ledger-mark);
+  font-size: var(--font-size-xs);
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--color-background);
+}
+
+.estimateBar {
+  border: 1px solid var(--ledger-mark);
+  background-color: transparent;
+  line-height: 16px;
+  color: var(--color-ink);
+}
+
+.unmeasured {
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+}
+
+.averageLine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1.5px dashed var(--color-ink);
+}
+
+.efficiency {
+  grid-area: efficiency;
+  text-align: right;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+}
+
+.details {
+  grid-area: details;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-inkLight);
+}
+
+.detail {
+  white-space: nowrap;
+}
+
+.detail + .detail::before {
+  content: '／';
+  margin-inline: 2px;
+}
+
+.pricePerLiter {
+  display: none;
+}
+
+.row .edit {
+  grid-area: edit;
+  justify-self: end;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-color: transparent;
+}
+
+.note {
+  grid-area: note;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--spacing-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-inkLight);
+  overflow-wrap: anywhere;
+}
+
+.touring {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+@media (min-width: 1024px) {
+  .ledger {
+    --ledger-columns: 56px minmax(0, 1fr) 56px 76px 60px 72px 76px 48px;
+    --ledger-gap: var(--spacing-4);
+  }
+
+  .headDetail {
+    display: block;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .row {
+    grid-template-areas:
+      'date track efficiency distance amount price unit edit'
+      '. note note note note note note note';
+    padding-bottom: 0;
+  }
+
+  .track {
+    height: 46px;
+  }
+
+  .details {
+    display: contents;
+  }
+
+  .detail {
+    text-align: right;
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+
+  .detail + .detail::before {
+    content: none;
+  }
+
+  .pricePerLiter {
+    display: inline;
+  }
+
+  .note {
+    padding-bottom: var(--spacing-2);
+  }
+}

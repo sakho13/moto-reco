@@ -30,6 +30,7 @@
     "@repo/shared-domain": "workspace:*",
     "@repo/shared-types": "workspace:*",
     "@repo/shared-utils": "workspace:*",
+    "@repo/theme": "workspace:*",
     "@repo/ui": "workspace:*",
     "@scalar/nextjs-api-reference": "0.12.2",
     "@vercel/mcp-adapter": "0.3.2",

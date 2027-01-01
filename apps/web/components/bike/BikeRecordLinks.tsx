@@ -83,7 +83,7 @@ export function BikeRecordLinks({
     {
       href: `/app/my-bike/${bikeId}/fuel-logs`,
       icon: <FuelIcon />,
-      label: '給油履歴',
+      label: '燃費',
       count: formatRecordCount(fuelLogCount),
     },
     {

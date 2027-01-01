@@ -11,6 +11,7 @@ import { completeEmulatorGoogleSignIn } from '../helpers/googleEmulatorPopup'
  * - `button[type="submit"]`: ログインボタン
  * - `[role="alert"]`: ErrorMessage コンポーネント
  * - 「Googleでログイン」ボタン
+ * - 「ゲストとして始める」ボタン
  */
 export class LoginPage {
   readonly page: Page
@@ -20,6 +21,7 @@ export class LoginPage {
   readonly errorMessage: Locator
   readonly googleLoginButton: Locator
   readonly googlePolicyNote: Locator
+  readonly guestLoginButton: Locator
 
   constructor(page: Page) {
     this.page = page
@@ -33,6 +35,9 @@ export class LoginPage {
       name: 'Googleでログイン',
     })
     this.googlePolicyNote = page.getByText('Googleでログインすることで')
+    this.guestLoginButton = page.getByRole('button', {
+      name: 'ゲストとして始める',
+    })
   }
 
   /** ログインページへ遷移する */
@@ -62,6 +67,26 @@ export class LoginPage {
     const popupPromise = this.page.waitForEvent('popup')
     await this.googleLoginButton.click()
     await completeEmulatorGoogleSignIn(await popupPromise, email, displayName)
+  }
+
+  /**
+   * ゲストとしてログインし、ホームページへのリダイレクトを待つ
+   *
+   * @returns ゲストの Firebase ID トークン（API操作用）
+   */
+  async loginAsGuest(): Promise<string> {
+    const registerRequest = this.page.waitForRequest(
+      '**/api/v1/user/auth/guest/register'
+    )
+    await this.guestLoginButton.click()
+    const authorization = await (await registerRequest).headerValue(
+      'authorization'
+    )
+    await this.waitForRedirectToHome()
+    if (!authorization) {
+      throw new Error('ゲスト登録のリクエストに ID トークンがありません')
+    }
+    return authorization.replace('Bearer ', '')
   }
 
   /** ホームページへのリダイレクトを待つ */

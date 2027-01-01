@@ -49,9 +49,10 @@ export const PREMIUM_USER_LIMITS = {
  * - `hostEvent`: イベントの開催（#345）
  * - `editMaintenanceSetting`: マイバイクのメンテナンス項目の点検間隔・通知の編集
  * - `maintenanceReminder`: メンテナンス・保険の満了の通知の受け取りと通知設定の編集
+ * - `award`: バッジの獲得とバッジコレクションの閲覧
  */
 export type FeatureKey =
-  'hostEvent' | 'editMaintenanceSetting' | 'maintenanceReminder'
+  'hostEvent' | 'editMaintenanceSetting' | 'maintenanceReminder' | 'award'
 
 /**
  * ロール・プラン別に利用できる機能（true = 利用可）
@@ -68,21 +69,25 @@ export const PLAN_FEATURES: Record<
     hostEvent: false,
     editMaintenanceSetting: false,
     maintenanceReminder: false,
+    award: false,
   },
   FREE: {
     hostEvent: false,
     editMaintenanceSetting: true,
     maintenanceReminder: true,
+    award: true,
   },
   PREMIUM: {
     hostEvent: true,
     editMaintenanceSetting: true,
     maintenanceReminder: true,
+    award: true,
   },
   ADMIN: {
     hostEvent: true,
     editMaintenanceSetting: true,
     maintenanceReminder: true,
+    award: true,
   },
 }
 

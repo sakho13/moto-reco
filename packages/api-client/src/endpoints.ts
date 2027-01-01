@@ -1,4 +1,6 @@
 import type {
+  ApiResponseAwardBook,
+  ApiResponseAwardSeen,
   ApiResponseBikesOngoingTourings,
   ApiResponseFuelInsight,
   ApiResponseFuelLogDetail,
@@ -25,6 +27,7 @@ import type {
   ApiResponseTouringPlanLocation,
   ApiResponseTouringPlanSpotDetail,
   ApiResponseTouringPlanSpotList,
+  ApiResponseUnseenAwards,
   ApiResponseUserAuthProviderSwitch,
   ApiResponseUserBikeDetail,
   ApiResponseUserBikeList,
@@ -52,6 +55,15 @@ export type ApiEndpoints = {
   '/api/v1/user/notification-settings': {
     GET: SuccessResponse<ApiResponseNotificationSetting>
     PUT: SuccessResponse<ApiResponseNotificationSetting>
+  }
+  '/api/v1/awards': {
+    GET: SuccessResponse<ApiResponseAwardBook>
+  }
+  '/api/v1/awards/unseen': {
+    GET: SuccessResponse<ApiResponseUnseenAwards>
+  }
+  '/api/v1/awards/seen': {
+    POST: SuccessResponse<ApiResponseAwardSeen>
   }
   '/api/v1/user/guide-tour': {
     GET: SuccessResponse<ApiResponseGuideTour>

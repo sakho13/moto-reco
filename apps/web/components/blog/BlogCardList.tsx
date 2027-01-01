@@ -1,7 +1,18 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { getBlogDates } from '@/lib/blog/date'
 import type { BlogSummary } from '@/lib/microcms/types'
 import styles from './BlogCardList.module.css'
+
+function BlogPublishedDate({ blog }: Readonly<{ blog: BlogSummary }>) {
+  const { publishedAt, publishedLabel } = getBlogDates(blog)
+
+  return (
+    <time className={styles.date} dateTime={publishedAt}>
+      {publishedLabel}
+    </time>
+  )
+}
 
 /**
  * ブログ記事のカード一覧
@@ -29,18 +40,7 @@ export function BlogCardList({
             <div className={styles.cardBody}>
               <p className={styles.cardTitle}>{blog.title}</p>
               <div className={styles.meta}>
-                <time
-                  className={styles.date}
-                  dateTime={blog.publishedAt ?? blog.createdAt}
-                >
-                  {new Date(
-                    blog.publishedAt ?? blog.createdAt
-                  ).toLocaleDateString('ja-JP', {
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric',
-                  })}
-                </time>
+                <BlogPublishedDate blog={blog} />
                 {blog.keyword.length > 0 && (
                   <ul className={styles.keywords}>
                     {blog.keyword.map((kw) => (

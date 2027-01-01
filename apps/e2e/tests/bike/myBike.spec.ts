@@ -83,7 +83,7 @@ test.describe('愛車ページ', () => {
     ).toBeVisible()
 
     // 記録へのリンク（件数付きの行リスト）
-    await expect(myBikePage.recordLink('給油履歴')).toBeVisible()
+    await expect(myBikePage.recordLink('燃費')).toBeVisible()
     await expect(myBikePage.recordLink('ツーリング')).toBeVisible()
     await expect(myBikePage.recordLink('メンテナンス')).toBeVisible()
 

@@ -19,6 +19,7 @@ erDiagram
     enum    status      "ACTIVE | INACTIVE | SUSPENDED"
     enum    role        "USER | ADMIN | GUEST"
     enum    plan        "FREE | PREMIUM"
+    datetime awardsInitializedAt
     datetime createdAt
     datetime updatedAt
   }
@@ -261,6 +262,21 @@ erDiagram
     datetime updatedAt
   }
 
+  TUserAward {
+    string   id               PK
+    string   userId           FK
+    enum     category         "FUEL_COUNT | TOURING_COUNT | TOURING_DISTANCE | BIKE_ODOMETER"
+    int      tier
+    enum     scope            "USER | MY_BIKE"
+    string   scopeKey         "unique(userId, category, tier, scopeKey)"
+    string   userMyBikeId     FK
+    string   bikeNameSnapshot
+    datetime achievedAt
+    datetime seenAt
+    boolean  isRetroactive
+    datetime createdAt
+  }
+
   TUserGuideTourDismissal {
     string   userId      PK, FK
     datetime dismissedAt
@@ -313,6 +329,7 @@ erDiagram
   MUser             ||--o{ TUserFollow             : "follows as follower (1:N)"
   MUser             ||--o{ TUserFollow             : "followed as following (1:N)"
   MUser             ||--o{ TNotification           : "receives (1:N)"
+  MUser             ||--o{ TUserAward              : "earns awards (1:N)"
   MUser             ||--o{ TSystemAnnouncementRead : "reads (1:N)"
   MUser             ||--o{ MSystemAnnouncement     : "creates (1:N)"
 
@@ -328,6 +345,7 @@ erDiagram
   TUserMyBike       ||--o{ TUserMyBikeMaintenanceReminder : "has maintenance reminders (1:N)"
   TUserMyBike       ||--o{ TUserMyBikeTouring      : "has tourings (1:N)"
   TUserMyBike       ||--o{ TUserMyBikeTouringPlan  : "has touring plans (1:N)"
+  TUserMyBike       |o--o{ TUserAward              : "earns bike awards (0..1:N)"
   TUserMyBike       ||--o{ TUserMyBikeHistory      : "has histories (1:N)"
 
   TUserMyBikeMaintenance    ||--o{ TUserMyBikeMaintenanceItem : "contains items (1:N)"

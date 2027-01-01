@@ -3,11 +3,17 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { BlogCardList } from '@/components/blog/BlogCardList'
+import { getBlogDates } from '@/lib/blog/date'
 import { buildBlogPostingJsonLd } from '@/lib/blog/jsonLd'
 import { findAdjacentBlogs, selectRelatedBlogs } from '@/lib/blog/related'
 import { parseHeadings } from '@/lib/blog/toc'
 import { getBlogBySlug, getBlogs } from '@/lib/microcms/blog'
-import { APP_NAME, SITE_URL } from '@/lib/statics'
+import {
+  APP_NAME,
+  OPERATOR_NAME,
+  OPERATOR_PROFILE_PATH,
+  SITE_URL,
+} from '@/lib/statics'
 import { BlogToc } from './BlogToc'
 import styles from './page.module.css'
 
@@ -62,6 +68,7 @@ export default async function BlogDetailPage({ params }: Props) {
   const { newer, older } = findAdjacentBlogs(slug, blogs)
 
   const { headings, contentHtml } = parseHeadings(blog.content)
+  const dates = getBlogDates(blog)
 
   return (
     <div className="public-page-container">
@@ -87,19 +94,26 @@ export default async function BlogDetailPage({ params }: Props) {
         <header className={styles.header}>
           <h1 className={styles.articleTitle}>{blog.title}</h1>
           <div className={styles.meta}>
-            <time
-              className={styles.date}
-              dateTime={blog.publishedAt ?? blog.createdAt}
-            >
-              {new Date(blog.publishedAt ?? blog.createdAt).toLocaleDateString(
-                'ja-JP',
-                {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                }
-              )}
-            </time>
+            <span className={styles.date}>
+              公開日{' '}
+              <time dateTime={dates.publishedAt}>{dates.publishedLabel}</time>
+            </span>
+            {dates.updated && (
+              <span className={styles.date}>
+                更新日{' '}
+                <time dateTime={dates.updated.at}>{dates.updated.label}</time>
+              </span>
+            )}
+            <span className={styles.date}>
+              著者{' '}
+              <Link
+                href={OPERATOR_PROFILE_PATH}
+                className={styles.author}
+                rel="author"
+              >
+                {OPERATOR_NAME}
+              </Link>
+            </span>
             {blog.keyword.length > 0 && (
               <ul className={styles.keywords}>
                 {blog.keyword.map((kw: string) => (

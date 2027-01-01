@@ -54,7 +54,7 @@ function formatLedgerDate(occurredAt: string): {
  * @remarks
  * 走行距離・給油量・金額という入力値の再掲ではなく、燃費（給油）・区間距離
  * （ツーリング）という導出値を主役にする（Issue #575「03 再設計の原則」）。
- * 継ぎ足し給油の出し分けは `components/fuel-log/FuelLogItem.tsx` と揃える。
+ * 継ぎ足し給油の表記は `components/fuel-log/FuelEfficiencyLedger.tsx` と揃える。
  *
  * PC幅では「記帳（台帳）」の一部として、日付バッジ（曜日・月/日）と
  * 給油の内訳（区間・給油量・単価）を追加で出す（CSSでのみ出し分け、

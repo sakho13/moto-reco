@@ -12,7 +12,7 @@ test.describe('給油履歴一覧 - 燃費null時の表示', () => {
       nickname: '燃費表示テスト',
     })
 
-    // 1件目: 直前の満タン給油が無いため燃費null（初回給油）
+    // 1件目: 直前の満タン給油が無い（初回給油）
     await registerTestFuelLog(authToken, myUserBikeId, {
       refueledAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
       mileage: 10000,
@@ -45,20 +45,22 @@ test.describe('給油履歴一覧 - 燃費null時の表示', () => {
     const fuelLogListPage = new FuelLogListPage(page)
     await fuelLogListPage.goto(myUserBikeId)
 
-    // 初回給油（直前の満タン給油が無い）
-    const initialCard = fuelLogListPage.fuelLogCard(/10,000km/)
-    await expect(initialCard).toBeVisible()
-    await expect(initialCard).toContainText('初回給油')
+    // 初回給油は参考値の燃費を表示する
+    const initialRow = fuelLogListPage.fuelLogRow(/10,000km/)
+    await expect(initialRow).toBeVisible()
+    await expect(initialRow).toContainText('初回給油')
+    // 記録開始時からの距離で求めた参考値: 200km ÷ 10L = 20.0km/L
+    await expect(initialRow).toContainText('20.0')
 
     // 継ぎ足し給油は「初回給油」ではなく「継ぎ足し」と表示される
-    const continuationCard = fuelLogListPage.fuelLogCard(/10,050km/)
-    await expect(continuationCard).toBeVisible()
-    await expect(continuationCard).toContainText('継ぎ足し')
-    await expect(continuationCard).not.toContainText('初回給油')
+    const continuationRow = fuelLogListPage.fuelLogRow(/10,050km/)
+    await expect(continuationRow).toBeVisible()
+    await expect(continuationRow).toContainText('継ぎ足し')
+    await expect(continuationRow).not.toContainText('初回給油')
 
     // 満タン給油は継ぎ足し分を合算した燃費が算出される: 300km ÷ (3L+10L) = 23.1km/L
-    const calculatedCard = fuelLogListPage.fuelLogCard(/10,300km/)
-    await expect(calculatedCard).toBeVisible()
-    await expect(calculatedCard).toContainText('23.1')
+    const calculatedRow = fuelLogListPage.fuelLogRow(/10,300km/)
+    await expect(calculatedRow).toBeVisible()
+    await expect(calculatedRow).toContainText('23.1')
   })
 })

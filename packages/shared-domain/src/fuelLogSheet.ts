@@ -224,6 +224,52 @@ export const SAVED_FUEL_LOG_EFFICIENCY_REASON_LABELS: Record<
   'previous-was-continuation': '前回が継ぎ足し',
 }
 
+/** 初回給油の燃費の参考値を求めるのに必要な最小情報 */
+export type InitialFuelLogTarget = {
+  fuelLogId: string
+  mileage: number
+  previousMileage: number
+  amount: number
+  isFullTank: boolean
+  refueledAt: string
+}
+
+export type InitialFuelEfficiency = {
+  fuelLogId: string
+  /** 燃費の参考値 (km/L, 丸めなし) */
+  fuelEfficiency: number
+}
+
+/**
+ * 初回給油の燃費の参考値を求める
+ *
+ * @remarks
+ * 初回給油は直前の満タン給油が無く、満タン法では燃費を算出できない。
+ * 代わりに、記録開始時の走行距離（`previousMileage`）からの距離 ÷ 給油量で求める。
+ * 記録開始時に満タンだったとは限らないため、平均や最高・最低の集計には使わない。
+ *
+ * @param allLogs 同一バイクの給油履歴の全件（順不同で可）
+ * @returns 初回が継ぎ足しの場合や、走行距離の差が無い場合は null
+ */
+export function estimateInitialFuelEfficiency(
+  allLogs: readonly InitialFuelLogTarget[]
+): InitialFuelEfficiency | null {
+  const [initialLog] = [...allLogs].sort(
+    (a, b) =>
+      a.mileage - b.mileage ||
+      new Date(a.refueledAt).getTime() - new Date(b.refueledAt).getTime()
+  )
+  if (!initialLog?.isFullTank) return null
+
+  const distance = initialLog.mileage - initialLog.previousMileage
+  if (distance <= 0 || initialLog.amount <= 0) return null
+
+  return {
+    fuelLogId: initialLog.fuelLogId,
+    fuelEfficiency: distance / initialLog.amount,
+  }
+}
+
 /**
  * 直近の給油ログ群から平均燃費を算出する（PC版「給油記入票」控え欄の「平均より」比較に使用）
  *

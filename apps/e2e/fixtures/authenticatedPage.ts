@@ -1,5 +1,6 @@
 import { test as base, expect, type Page } from '@playwright/test'
 import { createTestUserAndGetToken } from '../helpers/authHelper'
+import { dismissAwardCelebrationAutomatically } from '../helpers/awardHelper'
 import { createRandomEmail } from '../helpers/createRandomEmail'
 import { BASE_URL } from '../helpers/env'
 import { dismissGuideTour } from '../helpers/guideTourHelper'
@@ -15,6 +16,8 @@ type AuthenticatedFixtures = {
   authToken: string
   /** ログイン前に使い方の案内を閉じた状態にするか（既定: true。案内自体のテストでは false にする） */
   isGuideTourDismissed: boolean
+  /** バッジの獲得演出が出たら自動で閉じるか（既定: true。演出自体のテストでは false にする） */
+  isAwardCelebrationDismissed: boolean
 }
 
 /**
@@ -27,6 +30,7 @@ type AuthenticatedFixtures = {
  */
 export const test = base.extend<AuthenticatedFixtures>({
   isGuideTourDismissed: [true, { option: true }],
+  isAwardCelebrationDismissed: [true, { option: true }],
 
   testUserEmail: async ({}, use) => {
     const email = createRandomEmail()
@@ -39,7 +43,13 @@ export const test = base.extend<AuthenticatedFixtures>({
   },
 
   authenticatedPage: async (
-    { page, testUserEmail, authToken, isGuideTourDismissed },
+    {
+      page,
+      testUserEmail,
+      authToken,
+      isGuideTourDismissed,
+      isAwardCelebrationDismissed,
+    },
     use
   ) => {
     // 1. アプリにユーザーを登録
@@ -60,6 +70,10 @@ export const test = base.extend<AuthenticatedFixtures>({
 
     if (isGuideTourDismissed) {
       await dismissGuideTour(authToken)
+    }
+
+    if (isAwardCelebrationDismissed) {
+      await dismissAwardCelebrationAutomatically(page)
     }
 
     // 2. UIログインフローで認証済みページを取得
